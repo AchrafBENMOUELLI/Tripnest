@@ -1,0 +1,7 @@
+# AI assistant files
+.claude/
+.agents/
+**/.claude/
+**/.agents/
+CLAUDE.md
+AGENTS.md

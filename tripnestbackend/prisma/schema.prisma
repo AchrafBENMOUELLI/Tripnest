@@ -1,0 +1,174 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  TRAVELER
+  PROVIDER
+  ADMIN
+}
+
+enum ListingType {
+  STAY // hotel, guesthouse, apartment... (price per night)
+  EXPERIENCE // tour, activity, workshop... (price per person)
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+// Payments are simulated: no real gateway, just a status on the booking.
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  passwordHash String // scrypt hash from PasswordHasher, never returned by the API
+  firstName String
+  lastName  String
+  phone     String?
+  avatarUrl String?
+  role      Role     @default(TRAVELER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings  Listing[] // as a provider
+  bookings  Booking[]
+  trips     Trip[]
+  reviews   Review[]
+  favorites Favorite[]
+}
+
+// Countries are the top level: Country -> Destination -> Listing.
+// Prices are in the country's currency, so adding a country needs no code change.
+model Country {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique // ISO 3166-1 alpha-2, e.g. "TN"
+  name      String
+  slug      String   @unique
+  currency  String // ISO 4217, e.g. "TND"
+  createdAt DateTime @default(now())
+
+  destinations Destination[]
+}
+
+model Destination {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  region      String // region / state / governorate inside the country, e.g. "Médenine"
+  description String
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+
+  countryId Int
+  country   Country @relation(fields: [countryId], references: [id])
+
+  listings Listing[]
+  trips    Trip[]
+
+  @@index([countryId])
+}
+
+model Listing {
+  id            Int         @id @default(autoincrement())
+  type          ListingType
+  title         String
+  description   String
+  price         Decimal     @db.Decimal(10, 2) // in the destination country's currency
+  maxGuests     Int         @default(2)
+  durationHours Int? // experiences only
+  address       String?
+  imageUrls     String[]
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  providerId    Int
+  provider      User        @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  destinationId Int
+  destination   Destination @relation(fields: [destinationId], references: [id])
+
+  bookings  Booking[]
+  reviews   Review[]
+  favorites Favorite[]
+
+  @@index([destinationId])
+  @@index([providerId])
+}
+
+model Booking {
+  id            Int           @id @default(autoincrement())
+  startDate     DateTime
+  endDate       DateTime? // null for single-day experiences
+  guests        Int           @default(1)
+  totalPrice    Decimal       @db.Decimal(10, 2)
+  status        BookingStatus @default(PENDING)
+  paymentStatus PaymentStatus @default(UNPAID)
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId Int
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  tripId    Int?
+  trip      Trip?   @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([listingId])
+}
+
+model Trip {
+  id        Int      @id @default(autoincrement())
+  title     String
+  startDate DateTime
+  endDate   DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destinations Destination[]
+  bookings     Booking[]
+
+  @@index([userId])
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int // 1 to 5
+  comment   String
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId Int
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId]) // one review per user per listing
+}
+
+model Favorite {
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId Int
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listingId])
+}

@@ -1,0 +1,160 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { countrySelect } from '../../common/country-select.js';
+import { isPrismaError } from '../../common/prisma-errors.js';
+import { DAY_MS } from '../../common/validation.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { User } from '../auth/auth.types.js';
+import type { CreateBookingDto } from './dto/booking.dto.js';
+
+const bookingInclude = {
+  listing: {
+    select: {
+      id: true,
+      type: true,
+      title: true,
+      imageUrls: true,
+      providerId: true,
+      destination: { select: { name: true, slug: true, country: { select: countrySelect } } },
+    },
+  },
+  user: { select: { id: true, firstName: true, lastName: true, email: true } },
+  trip: { select: { id: true, title: true } },
+} satisfies Prisma.BookingInclude;
+
+@Injectable()
+export class BookingsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(user: User, dto: CreateBookingDto) {
+    try {
+      // Serializable: two people booking the same dates at the same moment
+      // can't both pass the availability check.
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const listing = await tx.listing.findFirst({ where: { id: dto.listingId, isActive: true } });
+          if (!listing) throw new NotFoundException('Listing not found');
+          if (listing.providerId === user.id) throw new BadRequestException('You cannot book your own listing');
+          if (dto.guests > listing.maxGuests) {
+            throw new BadRequestException(`This listing allows at most ${listing.maxGuests} guests`);
+          }
+          if (dto.tripId) {
+            const trip = await tx.trip.findFirst({ where: { id: dto.tripId, userId: user.id } });
+            if (!trip) throw new NotFoundException('Trip not found');
+          }
+
+          const notCancelled = { listingId: listing.id, status: { not: 'CANCELLED' as const } };
+          let endDate: Date | null = null;
+          let totalPrice: Prisma.Decimal;
+
+          if (listing.type === 'STAY') {
+            if (!dto.endDate) throw new BadRequestException('endDate is required for stays');
+            endDate = dto.endDate;
+            const nights = Math.round((endDate.getTime() - dto.startDate.getTime()) / DAY_MS);
+            const overlapping = await tx.booking.count({
+              where: { ...notCancelled, startDate: { lt: endDate }, endDate: { gt: dto.startDate } },
+            });
+            if (overlapping > 0) throw new ConflictException('These dates are not available');
+            totalPrice = listing.price.mul(nights);
+          } else {
+            // Experience: one day, limited places per day.
+            const dayEnd = new Date(dto.startDate.getTime() + DAY_MS);
+            const taken = await tx.booking.aggregate({
+              _sum: { guests: true },
+              where: { ...notCancelled, startDate: { gte: dto.startDate, lt: dayEnd } },
+            });
+            const left = listing.maxGuests - (taken._sum.guests ?? 0);
+            if (dto.guests > left) throw new ConflictException(`Only ${Math.max(left, 0)} place(s) left on this date`);
+            totalPrice = listing.price.mul(dto.guests);
+          }
+
+          return tx.booking.create({
+            data: {
+              userId: user.id,
+              listingId: listing.id,
+              tripId: dto.tripId,
+              startDate: dto.startDate,
+              endDate,
+              guests: dto.guests,
+              totalPrice,
+            },
+            include: bookingInclude,
+          });
+        },
+        { isolationLevel: 'Serializable' },
+      );
+    } catch (e) {
+      if (isPrismaError(e, 'P2034')) {
+        throw new ConflictException('Someone booked at the same time, please try again');
+      }
+      throw e;
+    }
+  }
+
+  /** The traveler's own bookings. */
+  findMine(user: User) {
+    return this.prisma.booking.findMany({
+      where: { userId: user.id },
+      include: bookingInclude,
+      orderBy: { startDate: 'desc' },
+    });
+  }
+
+  /** Bookings on the provider's listings (admins: every booking). */
+  findReceived(user: User) {
+    return this.prisma.booking.findMany({
+      where: user.role === 'ADMIN' ? {} : { listing: { providerId: user.id } },
+      include: bookingInclude,
+      orderBy: { startDate: 'desc' },
+    });
+  }
+
+  findOne(user: User, id: number) {
+    return this.findVisible(user, id);
+  }
+
+  /**
+   * Simulated payment: always succeeds. PENDING + UNPAID -> CONFIRMED + PAID.
+   * Replace this with a real payment gateway later.
+   */
+  async pay(user: User, id: number) {
+    const booking = await this.prisma.booking.findFirst({ where: { id, userId: user.id } });
+    if (!booking) throw new NotFoundException('Booking not found');
+    // Conditional update: paying twice (double click, two tabs) only charges once.
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id, status: 'PENDING', paymentStatus: 'UNPAID' },
+      data: { status: 'CONFIRMED', paymentStatus: 'PAID', paidAt: new Date() },
+    });
+    if (count === 0) throw new ConflictException(`This booking can't be paid (${booking.status}, ${booking.paymentStatus})`);
+    return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
+  }
+
+  /** The traveler, the listing's provider or an admin can cancel. A paid booking is refunded. */
+  async cancel(user: User, id: number) {
+    const booking = await this.findVisible(user, id);
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id, status: { not: 'CANCELLED' } },
+      data: {
+        status: 'CANCELLED',
+        paymentStatus: booking.paymentStatus === 'PAID' ? 'REFUNDED' : booking.paymentStatus,
+      },
+    });
+    if (count === 0) throw new ConflictException('Booking is already cancelled');
+    return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
+  }
+
+  /** A booking the user may see: their own, one on their listing, or any for admins. Others are 404. */
+  private async findVisible(user: User, id: number) {
+    const booking = await this.prisma.booking.findUnique({ where: { id }, include: bookingInclude });
+    const allowed =
+      booking &&
+      (user.role === 'ADMIN' || booking.userId === user.id || booking.listing.providerId === user.id);
+    if (!allowed) throw new NotFoundException('Booking not found');
+    return booking;
+  }
+}

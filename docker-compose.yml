@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: tripnest-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tripnest
+      POSTGRES_PASSWORD: tripnest
+      POSTGRES_DB: tripnest
+    ports:
+      - "5433:5432" # 5432 is already used by a local PostgreSQL install
+    volumes:
+      - tripnest-db-data:/var/lib/postgresql/data
+
+volumes:
+  tripnest-db-data:
