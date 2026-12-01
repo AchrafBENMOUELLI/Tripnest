@@ -8,8 +8,8 @@ import { MobileNav } from "./mobile-nav";
 import { mainNav } from "./nav-links";
 import { UserMenu } from "./user-menu";
 
-/** Reads the session cookie, so it streams in after the static header. */
-async function HeaderActions() {
+/** Reads the session cookie, so it streams in after the static header (wrap it in Suspense). */
+export async function HeaderActions() {
   const me = await getCurrentUser().catch(() => null); // API down: show the signed-out header
   const user = me && { firstName: me.firstName, lastName: me.lastName, email: me.email, role: me.role };
   return (

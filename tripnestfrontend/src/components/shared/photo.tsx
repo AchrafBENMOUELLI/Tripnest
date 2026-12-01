@@ -11,6 +11,8 @@ type PhotoProps = {
   seed?: number;
   kind?: keyof typeof icons;
   className?: string;
+  /** Small thumbnails: the placeholder shows only the icon (the arch needs room). */
+  compact?: boolean;
   children?: React.ReactNode;
 };
 
@@ -18,7 +20,7 @@ type PhotoProps = {
  * A listing / destination photo. Seed data has no images yet, so without a src
  * it draws a calm branded placeholder (tone + arch + icon) instead of a broken image.
  */
-export function Photo({ src, alt, seed = 0, kind = "place", className, children }: PhotoProps) {
+export function Photo({ src, alt, seed = 0, kind = "place", className, compact = false, children }: PhotoProps) {
   const Icon = icons[kind];
   return (
     <div className={cn("relative overflow-hidden bg-muted", className)}>
@@ -28,9 +30,13 @@ export function Photo({ src, alt, seed = 0, kind = "place", className, children 
         <img src={src} alt={alt} className="size-full object-cover" loading="lazy" />
       ) : (
         <div role="img" aria-label={alt} className={cn("flex size-full items-center justify-center", tones[seed % tones.length])}>
-          <div className="flex h-1/2 w-1/3 min-w-16 items-center justify-center rounded-t-full border-2 border-forest/15 text-forest/40">
-            <Icon className="size-8" strokeWidth={1.5} aria-hidden="true" />
-          </div>
+          {compact ? (
+            <Icon className="size-5 text-forest/50" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <div className="flex h-1/2 w-1/3 min-w-16 items-center justify-center rounded-t-full border-2 border-forest/15 text-forest/40">
+              <Icon className="size-8" strokeWidth={1.5} aria-hidden="true" />
+            </div>
+          )}
         </div>
       )}
       {children}

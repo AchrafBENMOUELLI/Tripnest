@@ -47,6 +47,7 @@ export async function cancelBooking(id: number): Promise<BookingResult> {
   try {
     const booking = await authApi<Booking>(`/bookings/${id}/cancel`, { method: "POST" });
     revalidatePath("/bookings");
+    revalidatePath("/provider", "layout"); // hosts can cancel bookings on their listings too
     return { ok: true, booking };
   } catch (e) {
     return failure(e, "We couldn't cancel this booking. Please try again.");

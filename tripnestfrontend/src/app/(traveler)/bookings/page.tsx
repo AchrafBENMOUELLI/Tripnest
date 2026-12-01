@@ -5,6 +5,7 @@ import { CalendarIcon } from "lucide-react";
 import { BookingRow } from "@/components/bookings/booking-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isUpcoming } from "@/lib/booking-status";
 import { pageApi } from "@/lib/session";
 import type { Booking } from "@/types";
 
@@ -12,10 +13,8 @@ export const metadata: Metadata = { title: "My bookings" };
 
 async function BookingsList() {
   const bookings = await pageApi<Booking[]>("/bookings/mine", "/bookings");
-  const today = new Date().toISOString().slice(0, 10);
-  const lastDay = (b: Booking) => (b.endDate ?? b.startDate).slice(0, 10);
   const upcoming = bookings
-    .filter((b) => b.status !== "CANCELLED" && lastDay(b) >= today)
+    .filter((b) => isUpcoming(b))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const past = bookings.filter((b) => !upcoming.includes(b));
 

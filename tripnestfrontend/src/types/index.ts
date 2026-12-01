@@ -84,4 +84,13 @@ export type Booking = {
     destination: { name: string; slug: string; country: Country };
   };
   trip: { id: number; title: string } | null;
+  /** The traveler: included in the provider's "received" list. */
+  user?: { id: number; firstName: string; lastName: string; email: string };
+};
+
+/** GET /listings/mine: the provider's own listings, hidden ones included. */
+export type ProviderListing = ListingSummary & {
+  isActive: boolean;
+  address: string | null;
+  createdAt: string;
 };

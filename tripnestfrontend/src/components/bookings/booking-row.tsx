@@ -1,24 +1,17 @@
 import Link from "next/link";
 import { Photo } from "@/components/shared/photo";
 import { Badge } from "@/components/ui/badge";
+import { bookingStatus } from "@/lib/booking-status";
 import { formatDays, nightsBetween } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
 import type { Booking } from "@/types";
 import { BookingActions } from "./booking-actions";
 
-function status(b: Booking) {
-  if (b.status === "CANCELLED") {
-    return { label: b.paymentStatus === "REFUNDED" ? "Cancelled · refunded" : "Cancelled", variant: "danger" as const };
-  }
-  if (b.paymentStatus === "PAID") return { label: "Confirmed · paid", variant: "success" as const };
-  return { label: "Awaiting payment", variant: "warning" as const };
-}
-
 export function BookingRow({ booking, upcoming }: { booking: Booking; upcoming: boolean }) {
   const { listing } = booking;
   const { country } = listing.destination;
   const isStay = listing.type === "STAY";
-  const s = status(booking);
+  const s = bookingStatus(booking);
   const total = formatPrice(booking.totalPrice, country.currency);
   const detail = isStay && booking.endDate
     ? `${nightsBetween(booking.startDate, booking.endDate)} nights`
