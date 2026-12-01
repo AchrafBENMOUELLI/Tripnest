@@ -42,3 +42,18 @@ export type ListingSummary = {
 };
 
 export type Paginated<T> = { items: T[]; total: number; page: number; pageSize: number };
+
+export type Review = {
+  id: number;
+  rating: number; // 1 to 5
+  comment: string;
+  createdAt: string;
+  user: { id: number; firstName: string; lastName: string };
+};
+
+/** GET /listings/:id: the summary plus the details shown on the listing page. */
+export type ListingDetail = ListingSummary & {
+  address: string | null;
+  createdAt: string;
+  reviews: Review[];
+};
