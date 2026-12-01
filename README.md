@@ -1,0 +1,211 @@
+# TripNest
+
+A travel platform where travelers find **stays and local experiences**, book them, and organize them into **trips** with a day-by-day plan. Hosts manage their listings and bookings from their own dashboard, and admins manage users, content and the list of countries.
+
+TripNest is a **local training project**. It runs entirely on your machine, and payments and emails are simulated, not real. It starts with Tunisia and is built to add more countries, each with its own currency.
+
+![Stack](https://img.shields.io/badge/NestJS-12-E0234E) ![Stack](https://img.shields.io/badge/Next.js-16-000000) ![Stack](https://img.shields.io/badge/PostgreSQL-17-336791) ![Stack](https://img.shields.io/badge/Prisma-7-2D3748)
+
+---
+
+## Features
+
+### Travelers
+- **Search** stays and experiences by place, dates, number of guests, country, destination and price (in the country's currency).
+- **Listing pages**: photos, host, details, reviews and a booking card that calculates the total.
+- **Book** with an availability check: dates already taken can't be booked twice, and experiences can't go over their group size.
+- **Simulated payment**: pay to confirm a booking, or cancel it for a refund.
+- **Trips**: group bookings into a trip, see every day at a glance, add notes.
+- **Favorites**, **reviews** after a confirmed booking, and a **profile** with an optional photo.
+
+### Hosts
+- **Dashboard** with revenue (per currency), upcoming bookings and average rating.
+- **Listings**: create, edit, hide/show and delete stays and experiences.
+- **Bookings received**, with the option to cancel one.
+
+### Admins
+- **Users**: change roles, delete accounts.
+- **Listings** and **reviews** moderation.
+- **Countries and destinations**: add, edit and delete them. A new country appears on the site right away, with its own currency.
+
+### Everyone
+- Sign up as a traveler or a host, sign in, and reset a forgotten password.
+- Responsive design that works on phones, tablets and desktops.
+
+---
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Backend API | [NestJS 12](https://nestjs.com) (TypeScript, ESM), `@nestjs/authentication` (JWT), `@nestjs/authorization` (roles), Zod validation |
+| Database | PostgreSQL 17 in Docker, [Prisma 7](https://www.prisma.io) ORM |
+| Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
+| UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
+| Tests | Vitest (backend), a curl smoke test of the whole API |
+
+---
+
+## Project structure
+
+```
+Tripnest/
+├── docker-compose.yml      PostgreSQL database (port 5433)
+├── tripnestbackend/        NestJS API (port 3000)
+│   ├── prisma/             schema, migrations, seed data
+│   ├── src/modules/        auth, users, countries, destinations,
+│   │                       listings, bookings, trips, reviews
+│   └── test/api-smoke.sh   curl test of every endpoint
+└── tripnestfrontend/       Next.js website (port 3001)
+    └── src/
+        ├── app/            pages: (public), (auth), (traveler), provider, admin
+        ├── components/     UI components (shadcn/ui in components/ui)
+        └── lib/            API client, session, server actions, helpers
+```
+
+---
+
+## Getting started
+
+### Requirements
+- **Node.js 22** or newer
+- **Docker Desktop** (for the database)
+- Git
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/AchrafBENMOUELLI/Tripnest.git
+cd Tripnest
+```
+
+### 2. Start the database
+```bash
+docker compose up -d
+```
+This starts PostgreSQL on port **5433**, so it doesn't conflict with a PostgreSQL already installed on port 5432.
+
+### 3. Set up the backend
+```bash
+cd tripnestbackend
+cp .env.example .env
+```
+Open `.env` and set `JWT_SECRET` to a long random value. You can generate one with:
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
+```
+Then install the dependencies, create the tables and load the demo data:
+```bash
+npm install
+npm run db:migrate
+npm run db:seed
+npm run start:dev
+```
+The API runs on **http://localhost:3000**.
+
+> If `npm install` crashes with an `edgesOut` error (a bug in npm 10.9), run `npx npm@11 install` instead.
+
+### 4. Set up the frontend
+In a second terminal:
+```bash
+cd tripnestfrontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+The website runs on **http://localhost:3001**.
+
+---
+
+## Demo accounts
+
+All demo accounts use the password **`password123`**.
+
+| Role | Email | Start at |
+|---|---|---|
+| Traveler | `traveler@tripnest.tn` | http://localhost:3001/trips |
+| Host | `provider@tripnest.tn` | http://localhost:3001/provider/dashboard |
+| Admin | `admin@tripnest.tn` | http://localhost:3001/admin/users |
+
+The seed data includes Tunisia (TND) with 6 destinations and 9 listings, Morocco (MAD) with Marrakech, a sample trip with two bookings, a review and a favorite.
+
+---
+
+## What is simulated
+
+This project is for training, so a few things are simulated:
+
+| Feature | How it works here |
+|---|---|
+| **Payments** | Clicking **Pay** marks the booking as paid and confirmed. No card, no payment provider. |
+| **Emails** | "Forgot password" doesn't send an email. The reset link is printed in the terminal where the API runs, on a line starting with `[simulated email to …]`. Copy it into your browser. |
+| **Photos** | Listings and destinations use photo **links**. There's no file upload. |
+
+---
+
+## Useful commands
+
+Backend (`tripnestbackend/`):
+
+| Command | What it does |
+|---|---|
+| `npm run start:dev` | Start the API and restart it on code changes |
+| `npm run db:up` | Start the database container |
+| `npm run db:migrate` | Apply database migrations |
+| `npm run db:seed` | **Erase all data** and reload the demo data |
+| `npm run db:studio` | Open Prisma Studio to browse the database |
+| `npm test` | Run the unit tests |
+| `npm run lint` | Check the code |
+| `bash test/api-smoke.sh` | Test every endpoint (run `db:seed` first, and again after) |
+
+Frontend (`tripnestfrontend/`):
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the website in development mode |
+| `npm run build` | Production build |
+| `npm run lint` | Check the code |
+
+---
+
+## API overview
+
+All routes are under `http://localhost:3000`. Signed-in requests send `Authorization: Bearer <token>`. The token comes from `/auth/login` and is valid for one day.
+
+| Area | Main routes | Who |
+|---|---|---|
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password` | Public / signed in |
+| Countries | `GET /countries`, `GET /countries/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
+| Destinations | `GET /destinations?country=`, `GET /destinations/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
+| Listings | `GET /listings?type=&q=&country=&destination=&checkIn=&checkOut=&guests=&minPrice=&maxPrice=`, `GET /listings/:id`, `GET /listings/mine`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / host |
+| Bookings | `POST /bookings`, `GET /bookings/mine`, `GET /bookings/received`, `POST /bookings/:id/pay`, `POST /bookings/:id/cancel`, `PATCH /bookings/:id/trip` | Signed in / host |
+| Trips | `GET /trips`, `GET /trips/:id`, `POST`, `PATCH /:id`, `DELETE /:id` | Signed in (own trips) |
+| Reviews | `GET /reviews?listingId=`, `POST /reviews`, `DELETE /reviews/:id` | Public / signed in |
+| Users | `PATCH /users/me`, `GET/PUT/DELETE /users/me/favorites/:listingId`, `GET /users`, `PATCH /users/:id/role`, `DELETE /users/:id` | Signed in / admin |
+
+---
+
+## Adding a new country
+
+No code change is needed:
+1. Sign in as the admin and open **Countries & places** (`/admin/places`).
+2. Add the country with its 2-letter code (for example `FR`) and its currency (for example `EUR`).
+3. Add its destinations.
+
+Hosts can then list stays and experiences there, and their prices are shown in that country's currency.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The site shows "We couldn't load…" | Check that Docker Desktop is running and the API is started (`npm run start:dev`). |
+| `npm install` fails with `edgesOut` | Use `npx npm@11 install`. |
+| Port 3001 opens another app | Another program uses that port. Open `http://localhost:3001` (not `127.0.0.1`), or stop the other program. |
+| The API refuses to start because of `JWT_SECRET` | The secret must be at least 32 bytes. Generate one with the command in step 3. |
+
+---
+
+## Credits
+
+The destination and listing photos come from [Wikimedia Commons](https://commons.wikimedia.org) and are used under their free licenses. Authors and licenses are listed on the site's **Photo credits** page (`/credits`).

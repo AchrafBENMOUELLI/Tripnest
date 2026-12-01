@@ -1,4 +1,4 @@
-// Seed photos from Wikimedia Commons (free licenses; authors and licenses in PHOTO-CREDITS.md).
+// Seed photos from Wikimedia Commons (free licenses; authors and licenses on the site's /credits page).
 // Linked, not copied: they load from upload.wikimedia.org.
 
 export const destinationPhotos: Record<string, string> = {
