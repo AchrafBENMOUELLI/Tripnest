@@ -83,6 +83,11 @@ r "unknown destination -> 400" -X POST $U/trips -H "$T" -H "$J" -d '{"title":"Ba
 r "patch end before existing start -> 400" -X PATCH $U/trips/1 -H "$T" -H "$J" -d '{"endDate":"2027-01-01"}'
 js "'patch destinations -> '+b.destinations.map(d=>d.name)" "$(curl -s -X PATCH $U/trips/1 -H "$T" -H "$J" -d '{"destinationIds":[3]}')"
 r "delete trip 2 -> 204" -X DELETE $U/trips/2 -H "$T"
+r "booking 1 out of its trip -> 200" -X PATCH $U/bookings/1/trip -H "$T" -H "$J" -d '{"tripId":null}'
+r "booking 1 back into trip 1 -> 200" -X PATCH $U/bookings/1/trip -H "$T" -H "$J" -d '{"tripId":1}'
+r "booking into unknown trip -> 404" -X PATCH $U/bookings/1/trip -H "$T" -H "$J" -d '{"tripId":999}'
+r "someone else's booking into a trip -> 404" -X PATCH $U/bookings/1/trip -H "$P" -H "$J" -d '{"tripId":null}'
+js "'trip 1 booking currency: '+b.bookings[0].listing.destination.country.currency" "$(curl -s $U/trips/1 -H "$T")"
 echo "== users"
 r "update my profile -> 200" -X PATCH $U/users/me -H "$T" -H "$J" -d '{"phone":"+216 55 123 456"}'
 r "add favorite 5 -> 204" -X PUT $U/users/me/favorites/5 -H "$T"

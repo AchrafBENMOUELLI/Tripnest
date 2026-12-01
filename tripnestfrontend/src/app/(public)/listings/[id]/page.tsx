@@ -5,12 +5,14 @@ import { notFound } from "next/navigation";
 import { ChevronRightIcon, ClockIcon, MapPinIcon, StarIcon, UsersIcon } from "lucide-react";
 import { BookingCard } from "@/components/listings/booking-card";
 import { ListingGallery } from "@/components/listings/listing-gallery";
+import { FavoriteButton } from "@/components/shared/favorite-button";
 import { ReviewsList } from "@/components/listings/reviews-list";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
+import { getFavoriteIds } from "@/lib/session";
 import { formatPrice, priceUnit } from "@/lib/format";
 import type { ListingDetail } from "@/types";
 
@@ -32,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 async function ListingContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const listing = await getListing(id);
+  const [listing, favorites] = await Promise.all([getListing(id), getFavoriteIds()]);
   const { destination, provider } = listing;
   const { country } = destination;
   const isStay = listing.type === "STAY";
@@ -82,6 +84,13 @@ async function ListingContent({ params }: { params: Promise<{ id: string }> }) {
             <span className="text-muted-foreground">
               {destination.name}, {country.name}
             </span>
+            <FavoriteButton
+              listingId={listing.id}
+              title={listing.title}
+              initialSaved={favorites.has(listing.id)}
+              variant="inline"
+              className="ml-auto"
+            />
           </div>
         </div>
 

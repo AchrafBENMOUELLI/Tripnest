@@ -2,20 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheckIcon, ExternalLinkIcon, LayoutDashboardIcon, HouseIcon } from "lucide-react";
+import { CalendarCheckIcon, ExternalLinkIcon, HouseIcon, LayoutDashboardIcon, MapPinIcon, StarIcon, UsersIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const items = [
-  { href: "/provider/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
-  { href: "/provider/listings", label: "Listings", icon: HouseIcon },
-  { href: "/provider/bookings", label: "Bookings", icon: CalendarCheckIcon },
-];
+// Icons are components, so the lists live here (a server layout can't pass them to a client component).
+const navs = {
+  provider: {
+    label: "Hosting",
+    items: [
+      { href: "/provider/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
+      { href: "/provider/listings", label: "Listings", icon: HouseIcon },
+      { href: "/provider/bookings", label: "Bookings", icon: CalendarCheckIcon },
+    ],
+  },
+  admin: {
+    label: "Admin",
+    items: [
+      { href: "/admin/users", label: "Users", icon: UsersIcon },
+      { href: "/admin/listings", label: "Listings", icon: HouseIcon },
+      { href: "/admin/reviews", label: "Reviews", icon: StarIcon },
+      { href: "/admin/places", label: "Countries & places", icon: MapPinIcon },
+    ],
+  },
+};
 
-/** Sidebar on desktop, a scrollable row of tabs on phones. */
-export function ProviderNav() {
+/** Workspace navigation (host or admin): sidebar on desktop, a scrollable row of tabs on phones. */
+export function WorkspaceNav({ variant }: { variant: keyof typeof navs }) {
   const pathname = usePathname();
+  const { label, items } = navs[variant];
   return (
-    <nav aria-label="Hosting" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
+    <nav aria-label={label} className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0">
       <ul className="flex gap-1 lg:flex-col">
         {items.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);

@@ -148,6 +148,17 @@ export class BookingsService {
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 
+  /** Puts one of the traveler's bookings into one of their trips (or takes it out with null). */
+  async setTrip(user: User, id: number, tripId: number | null) {
+    const booking = await this.prisma.booking.findFirst({ where: { id, userId: user.id } });
+    if (!booking) throw new NotFoundException('Booking not found');
+    if (tripId !== null) {
+      const trip = await this.prisma.trip.findFirst({ where: { id: tripId, userId: user.id } });
+      if (!trip) throw new NotFoundException('Trip not found');
+    }
+    return this.prisma.booking.update({ where: { id }, data: { tripId }, include: bookingInclude });
+  }
+
   /** A booking the user may see: their own, one on their listing, or any for admins. Others are 404. */
   private async findVisible(user: User, id: number) {
     const booking = await this.prisma.booking.findUnique({ where: { id }, include: bookingInclude });

@@ -1,11 +1,16 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { RolesPolicy } from '../../common/policies/roles.policy.js';
 import { idSchema } from '../../common/validation.js';
 import type { User } from '../auth/auth.types.js';
 import { BookingsService } from './bookings.service.js';
-import { createBookingSchema, type CreateBookingDto } from './dto/booking.dto.js';
+import {
+  createBookingSchema,
+  setBookingTripSchema,
+  type CreateBookingDto,
+  type SetBookingTripDto,
+} from './dto/booking.dto.js';
 
 @Controller('bookings')
 export class BookingsController {
@@ -47,5 +52,15 @@ export class BookingsController {
   @Can.Anyone()
   cancel(@CurrentUser() user: User, @Param('id', { schema: idSchema }) id: number) {
     return this.bookingsService.cancel(user, id);
+  }
+
+  @Patch(':id/trip')
+  @Can.Anyone() // the traveler's own bookings and trips only (checked in the service)
+  setTrip(
+    @CurrentUser() user: User,
+    @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: setBookingTripSchema }) body: SetBookingTripDto,
+  ) {
+    return this.bookingsService.setTrip(user, id, body.tripId);
   }
 }

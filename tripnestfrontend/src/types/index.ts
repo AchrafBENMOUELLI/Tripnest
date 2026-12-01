@@ -63,7 +63,9 @@ export type User = {
   email: string;
   firstName: string;
   lastName: string;
+  phone?: string | null;
   role: Role;
+  createdAt?: string;
 };
 
 export type Booking = {
@@ -94,3 +96,41 @@ export type ProviderListing = ListingSummary & {
   address: string | null;
   createdAt: string;
 };
+
+/** The fields a listing card needs: search results have them all, favorites only the basics. */
+export type ListingCardData = Pick<ListingSummary, "id" | "type" | "title" | "price" | "imageUrls"> & {
+  destination: { name: string; slug: string; country: Country };
+} & Partial<Pick<ListingSummary, "averageRating" | "reviewCount" | "maxGuests" | "durationHours">>;
+
+/** GET /users/me/favorites */
+export type Favorite = {
+  listingId: number;
+  createdAt: string;
+  listing: ListingCardData & { isActive: boolean };
+};
+
+/** GET /reviews (admin moderation list) */
+export type ReviewWithListing = Review & { listing: { id: number; title: string } };
+
+type TripDestination = { id: number; name: string; slug: string; imageUrl: string | null; country: Country };
+
+/** GET /trips */
+export type TripSummary = {
+  id: number;
+  title: string;
+  startDate: string;
+  endDate: string;
+  notes: string | null;
+  destinations: TripDestination[];
+  _count: { bookings: number };
+};
+
+/** GET /trips/:id */
+export type Trip = Omit<TripSummary, "_count"> & {
+  bookings: (Omit<Booking, "listing" | "trip" | "user"> & {
+    listing: Booking["listing"];
+  })[];
+};
+
+/** GET /countries/:slug */
+export type CountryDetail = Country & { destinations: Omit<Destination, "country">[] };

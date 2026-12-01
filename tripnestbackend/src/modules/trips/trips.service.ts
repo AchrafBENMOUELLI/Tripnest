@@ -10,7 +10,17 @@ const tripInclude = {
   destinations: { select: { id: true, name: true, slug: true, imageUrl: true, country: { select: countrySelect } } },
   bookings: {
     orderBy: { startDate: 'asc' },
-    include: { listing: { select: { id: true, type: true, title: true, imageUrls: true } } },
+    include: {
+      listing: {
+        select: {
+          id: true,
+          type: true,
+          title: true,
+          imageUrls: true,
+          destination: { select: { name: true, slug: true, country: { select: countrySelect } } },
+        },
+      },
+    },
   },
 } satisfies Prisma.TripInclude;
 

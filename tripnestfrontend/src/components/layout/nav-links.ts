@@ -24,6 +24,7 @@ export function accountNav(role: Role): NavLink[] {
       { href: "/admin/users", label: "Users" },
       { href: "/admin/listings", label: "Listings" },
       { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/places", label: "Countries & places" },
       { href: "/profile", label: "Profile" },
     ];
   }

@@ -6,7 +6,18 @@ import { EyeIcon, EyeOffIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { deleteListing, setListingActive } from "@/lib/actions/listings";
 import { Button, buttonVariants } from "@/components/ui/button";
 
-export function ListingRowActions({ id, title, isActive }: { id: number; title: string; isActive: boolean }) {
+/** Edit / Hide-Show / Delete for a listing row. Admins (editable=false) moderate without the host's edit form. */
+export function ListingRowActions({
+  id,
+  title,
+  isActive,
+  editable = true,
+}: {
+  id: number;
+  title: string;
+  isActive: boolean;
+  editable?: boolean;
+}) {
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,19 +36,35 @@ export function ListingRowActions({ id, title, isActive }: { id: number; title: 
       <div className="flex flex-wrap gap-2">
         {confirmDelete ? (
           <>
-            <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(() => deleteListing(id))}>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={pending}
+              onClick={() => run(() => deleteListing(id))}
+            >
               Yes, delete
             </Button>
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setConfirmDelete(false)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => setConfirmDelete(false)}
+            >
               Keep it
             </Button>
           </>
         ) : (
           <>
-            <Link href={`/provider/listings/${id}/edit`} className={buttonVariants({ size: "sm", variant: "outline" })} aria-label={`Edit ${title}`}>
-              <PencilIcon data-icon="inline-start" aria-hidden="true" />
-              Edit
-            </Link>
+            {editable && (
+              <Link
+                href={`/provider/listings/${id}/edit`}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+                aria-label={`Edit ${title}`}
+              >
+                <PencilIcon data-icon="inline-start" aria-hidden="true" />
+                Edit
+              </Link>
+            )}
             <Button
               size="sm"
               variant="outline"
@@ -45,10 +72,20 @@ export function ListingRowActions({ id, title, isActive }: { id: number; title: 
               onClick={() => run(() => setListingActive(id, !isActive))}
               aria-label={`${isActive ? "Hide" : "Show"} ${title}`}
             >
-              {isActive ? <EyeOffIcon data-icon="inline-start" aria-hidden="true" /> : <EyeIcon data-icon="inline-start" aria-hidden="true" />}
+              {isActive ? (
+                <EyeOffIcon data-icon="inline-start" aria-hidden="true" />
+              ) : (
+                <EyeIcon data-icon="inline-start" aria-hidden="true" />
+              )}
               {isActive ? "Hide" : "Show"}
             </Button>
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setConfirmDelete(true)} aria-label={`Delete ${title}`}>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => setConfirmDelete(true)}
+              aria-label={`Delete ${title}`}
+            >
               <Trash2Icon aria-hidden="true" />
             </Button>
           </>

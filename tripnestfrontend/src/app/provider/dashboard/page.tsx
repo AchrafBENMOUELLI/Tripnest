@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, PlusIcon } from "lucide-react";
-import { PageHeader } from "@/components/provider/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
 import { ReceivedBookingRow } from "@/components/provider/received-booking-row";
 import { Photo } from "@/components/shared/photo";
 import { buttonVariants } from "@/components/ui/button";

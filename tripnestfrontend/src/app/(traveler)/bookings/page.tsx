@@ -6,13 +6,28 @@ import { BookingRow } from "@/components/bookings/booking-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isUpcoming } from "@/lib/booking-status";
-import { pageApi } from "@/lib/session";
-import type { Booking } from "@/types";
+import { tryApi } from "@/lib/api";
+import { getCurrentUser, pageApi } from "@/lib/session";
+import type { Booking, Review } from "@/types";
 
 export const metadata: Metadata = { title: "My bookings" };
 
 async function BookingsList() {
-  const bookings = await pageApi<Booking[]>("/bookings/mine", "/bookings");
+  const [bookings, me] = await Promise.all([pageApi<Booking[]>("/bookings/mine", "/bookings"), getCurrentUser()]);
+
+  // The API accepts one review per listing, from travelers with a confirmed booking.
+  const confirmedListings = [...new Set(bookings.filter((b) => b.status === "CONFIRMED").map((b) => b.listing.id))];
+  const reviewLists = await Promise.all(confirmedListings.map((id) => tryApi<Review[]>(`/reviews?listingId=${id}`)));
+  const reviewed = new Set(confirmedListings.filter((_, i) => reviewLists[i]?.some((r) => r.user.id === me?.id)));
+  // Offer it once per listing, on its most recent confirmed booking (the API sorts newest first).
+  const reviewOn = new Set<number>();
+  const offered = new Set<number>(reviewed);
+  for (const b of bookings) {
+    if (b.status === "CONFIRMED" && !offered.has(b.listing.id)) {
+      reviewOn.add(b.id);
+      offered.add(b.listing.id);
+    }
+  }
   const upcoming = bookings
     .filter((b) => isUpcoming(b))
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -44,7 +59,7 @@ async function BookingsList() {
         {upcoming.length > 0 ? (
           <ul className="flex flex-col gap-3">
             {upcoming.map((b) => (
-              <BookingRow key={b.id} booking={b} upcoming />
+              <BookingRow key={b.id} booking={b} upcoming canReview={reviewOn.has(b.id)} />
             ))}
           </ul>
         ) : (
@@ -58,7 +73,7 @@ async function BookingsList() {
           </h2>
           <ul className="flex flex-col gap-3">
             {past.map((b) => (
-              <BookingRow key={b.id} booking={b} upcoming={false} />
+              <BookingRow key={b.id} booking={b} upcoming={false} canReview={reviewOn.has(b.id)} />
             ))}
           </ul>
         </section>

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/provider/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
 import { ReceivedBookingRow } from "@/components/provider/received-booking-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isUpcoming } from "@/lib/booking-status";

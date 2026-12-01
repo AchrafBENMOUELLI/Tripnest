@@ -15,3 +15,9 @@ export const createBookingSchema = z
     path: ['endDate'],
   });
 export type CreateBookingDto = z.infer<typeof createBookingSchema>;
+
+// Attach a booking to one of your trips, or detach it (null).
+export const setBookingTripSchema = z.object({
+  tripId: z.number().int().positive().nullable(),
+});
+export type SetBookingTripDto = z.infer<typeof setBookingTripSchema>;

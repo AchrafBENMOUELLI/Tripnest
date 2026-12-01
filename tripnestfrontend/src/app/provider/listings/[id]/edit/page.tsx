@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/provider/listing-form";
-import { PageHeader } from "@/components/provider/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { pageApi } from "@/lib/session";

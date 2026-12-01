@@ -129,6 +129,7 @@ export async function setListingActive(id: number, isActive: boolean): Promise<S
     return { ok: false, error: "We couldn't update this listing. Please try again." };
   }
   revalidatePath("/provider", "layout");
+  revalidatePath("/admin/listings");
   return { ok: true };
 }
 
@@ -142,5 +143,6 @@ export async function deleteListing(id: number): Promise<SimpleResult> {
     return { ok: false, error: "We couldn't delete this listing. Please try again." };
   }
   revalidatePath("/provider", "layout");
+  revalidatePath("/admin/listings");
   return { ok: true };
 }

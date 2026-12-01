@@ -70,3 +70,14 @@ export async function pageApi<T>(path: string, returnTo: string): Promise<T> {
     throw e;
   }
 }
+
+/** Ids of the signed-in user's saved listings (empty when signed out). Once per request. */
+export const getFavoriteIds = cache(async (): Promise<Set<number>> => {
+  if (!(await getToken())) return new Set();
+  try {
+    const favorites = await authApi<{ listingId: number }[]>("/users/me/favorites");
+    return new Set(favorites.map((f) => f.listingId));
+  } catch {
+    return new Set();
+  }
+});

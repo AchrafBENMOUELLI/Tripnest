@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleCheckIcon, PlusIcon, StarIcon } from "lucide-react";
 import { ListingRowActions } from "@/components/provider/listing-row-actions";
-import { PageHeader } from "@/components/provider/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
 import { Photo } from "@/components/shared/photo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
