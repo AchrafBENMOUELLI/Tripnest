@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,8 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
     if (destination && !destinations.some((d) => d.slug === destination && d.country.slug === slug)) setDestination("");
   }
 
-  const id = (name: string) => `${idPrefix}-${name}`;
+  const uid = useId(); // unique even if an earlier /listings page is still mounted (hidden)
+  const id = (name: string) => `${idPrefix}${uid}-${name}`;
 
   return (
     <form onSubmit={onSubmit} role="search" aria-label="Filter listings" className={cn("flex flex-col gap-3", className)}>

@@ -57,3 +57,31 @@ export type ListingDetail = ListingSummary & {
   createdAt: string;
   reviews: Review[];
 };
+
+export type User = {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: Role;
+};
+
+export type Booking = {
+  id: number;
+  startDate: string;
+  endDate: string | null;
+  guests: number;
+  totalPrice: string; // in listing.destination.country.currency
+  status: BookingStatus;
+  paymentStatus: PaymentStatus;
+  paidAt: string | null;
+  createdAt: string;
+  listing: {
+    id: number;
+    type: ListingType;
+    title: string;
+    imageUrls: string[];
+    destination: { name: string; slug: string; country: Country };
+  };
+  trip: { id: number; title: string } | null;
+};

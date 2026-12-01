@@ -1,3 +1,13 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { RegisterForm } from "@/components/auth/register-form";
+
+export const metadata: Metadata = { title: "Create an account" };
+
 export default function RegisterPage() {
-  return <h1 className="text-2xl font-semibold">Register</h1>;
+  return (
+    <Suspense>
+      <RegisterForm />
+    </Suspense>
+  );
 }

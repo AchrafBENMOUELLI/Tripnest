@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { CircleCheckIcon } from "lucide-react";
+import { createBooking } from "@/lib/actions/bookings";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { formatPrice, priceUnit } from "@/lib/format";
@@ -35,11 +38,14 @@ function nightsBetween(start: string, end: string) {
 export function BookingCard({ listingId, type, price, currency, maxGuests, className }: BookingCardProps) {
   const router = useRouter();
   const isStay = type === "STAY";
+  const uid = useId(); // unique ids: earlier visited listing pages stay mounted (hidden)
   const [today] = useState(() => isoDate(new Date()));
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [guests, setGuests] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [booked, setBooked] = useState<{ id: number; total: string } | null>(null);
+  const [pending, startTransition] = useTransition();
 
   const nights = isStay && start && end ? nightsBetween(start, end) : 0;
   const units = isStay ? nights : guests; // what the price is multiplied by
@@ -58,15 +64,43 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
     if (start < today) return setError("This date is in the past.");
     if (isStay && !end) return setError("Choose your check-out date.");
     if (isStay && nights < 1) return setError("Check-out must be after check-in.");
-    // Booking needs an account: sign in first, then come back to this listing.
-    router.push(`/login?next=${encodeURIComponent(`/listings/${listingId}`)}`);
+    startTransition(async () => {
+      const result = await createBooking({ listingId, startDate: start, endDate: isStay ? end : undefined, guests });
+      if (result.ok) return setBooked({ id: result.booking.id, total: result.booking.totalPrice });
+      // Booking needs an account: sign in first, then come back to this listing.
+      if (result.needsLogin) return router.push(`/login?next=${encodeURIComponent(`/listings/${listingId}`)}`);
+      setError(result.error);
+    });
+  }
+
+  if (booked) {
+    return (
+      <div
+        id={`book-${listingId}`}
+        role="status"
+        className={cn("flex scroll-mt-24 flex-col gap-4 rounded-3xl border border-border bg-white p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
+      >
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-mint text-forest">
+          <CircleCheckIcon className="size-6" aria-hidden="true" />
+        </span>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xl font-extrabold">Booking requested</h2>
+          <p className="text-muted-foreground">
+            Your dates are held. Pay {formatPrice(booked.total, currency)} from your bookings to confirm.
+          </p>
+        </div>
+        <Link href="/bookings" className={buttonVariants({ size: "lg" })}>
+          Go to my bookings
+        </Link>
+      </div>
+    );
   }
 
   const minEnd = start ? isoDate(new Date(Date.parse(start) + DAY_MS)) : today;
 
   return (
     <form
-      id="book"
+      id={`book-${listingId}`}
       onSubmit={onSubmit}
       noValidate
       aria-label="Reserve"
@@ -80,11 +114,11 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
       <div className="overflow-hidden rounded-2xl border border-input">
         <div className={cn("grid", isStay && "grid-cols-2")}>
           <div className={fieldBox}>
-            <Label htmlFor="book-start" className={fieldLabel}>
+            <Label htmlFor={`${uid}-start`} className={fieldLabel}>
               {isStay ? "Check-in" : "Date"}
             </Label>
             <input
-              id="book-start"
+              id={`${uid}-start`}
               type="date"
               min={today}
               value={start}
@@ -94,11 +128,11 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
           </div>
           {isStay && (
             <div className={cn(fieldBox, "border-l border-input")}>
-              <Label htmlFor="book-end" className={fieldLabel}>
+              <Label htmlFor={`${uid}-end`} className={fieldLabel}>
                 Check-out
               </Label>
               <input
-                id="book-end"
+                id={`${uid}-end`}
                 type="date"
                 min={minEnd}
                 value={end}
@@ -112,11 +146,11 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
           )}
         </div>
         <div className={cn(fieldBox, "border-t border-input")}>
-          <Label htmlFor="book-guests" className={fieldLabel}>
+          <Label htmlFor={`${uid}-guests`} className={fieldLabel}>
             Guests
           </Label>
           <select
-            id="book-guests"
+            id={`${uid}-guests`}
             value={guests}
             onChange={(e) => setGuests(Number(e.target.value))}
             className={bareControl}
@@ -136,8 +170,8 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
         </p>
       )}
 
-      <Button type="submit" size="lg" className="w-full">
-        Reserve
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        {pending ? "Reserving..." : "Reserve"}
       </Button>
       <p className="-mt-2 text-center text-sm text-muted-foreground">You won&apos;t pay anything yet.</p>
 

@@ -1,8 +1,38 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getCurrentUser } from "@/lib/session";
 import { MobileNav } from "./mobile-nav";
 import { mainNav } from "./nav-links";
+import { UserMenu } from "./user-menu";
+
+/** Reads the session cookie, so it streams in after the static header. */
+async function HeaderActions() {
+  const me = await getCurrentUser().catch(() => null); // API down: show the signed-out header
+  const user = me && { firstName: me.firstName, lastName: me.lastName, email: me.email, role: me.role };
+  return (
+    <div className="flex items-center gap-2">
+      {user?.role !== "PROVIDER" && user?.role !== "ADMIN" && (
+        <Link
+          href="/register?role=PROVIDER"
+          className="hidden rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-muted lg:block"
+        >
+          List your place
+        </Link>
+      )}
+      {user ? (
+        <UserMenu user={user} />
+      ) : (
+        <Link href="/login" className={buttonVariants({ size: "sm", className: "sm:h-11 sm:px-5 sm:text-[15px]" })}>
+          Sign in
+        </Link>
+      )}
+      <MobileNav user={user} />
+    </div>
+  );
+}
 
 export function SiteHeader() {
   return (
@@ -20,18 +50,9 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/register?role=PROVIDER"
-            className="hidden rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-muted lg:block"
-          >
-            List your place
-          </Link>
-          <Link href="/login" className={buttonVariants({ size: "sm", className: "sm:h-11 sm:px-5 sm:text-[15px]" })}>
-            Sign in
-          </Link>
-          <MobileNav />
-        </div>
+        <Suspense fallback={<Skeleton className="h-11 w-28 rounded-full" />}>
+          <HeaderActions />
+        </Suspense>
       </div>
     </header>
   );

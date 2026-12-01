@@ -1,3 +1,13 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { LoginForm } from "@/components/auth/login-form";
+
+export const metadata: Metadata = { title: "Sign in" };
+
 export default function LoginPage() {
-  return <h1 className="text-2xl font-semibold">Login</h1>;
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
 }

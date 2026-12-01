@@ -149,7 +149,7 @@ async function ListingContent({ params }: { params: Promise<{ id: string }> }) {
             <span className="text-lg font-extrabold">{formatPrice(listing.price, country.currency)}</span>{" "}
             <span className="text-muted-foreground">/ {priceUnit(listing.type)}</span>
           </p>
-          <a href="#book" className={buttonVariants()}>
+          <a href={`#book-${listing.id}`} className={buttonVariants()}>
             {isStay ? "Choose dates" : "Choose a date"}
           </a>
         </div>
