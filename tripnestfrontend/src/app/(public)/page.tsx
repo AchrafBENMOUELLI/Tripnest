@@ -14,6 +14,9 @@ import { Photo } from "@/components/shared/photo";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { buttonVariants } from "@/components/ui/button";
 
+const HERO_PHOTO =
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Hammamet-Sud_beach_R03.jpg/1920px-Hammamet-Sud_beach_R03.jpg";
+
 const promises = [
   {
     icon: CalendarCheckIcon,
@@ -46,7 +49,8 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <Photo alt="Coastline photo" seed={2} className="h-64 rounded-[32px] sm:h-80 lg:h-[420px]" />
+        {/* Hero photo: Mediterranean coastline (Hammamet) from Wikimedia Commons, credited on /credits */}
+        <Photo src={HERO_PHOTO} alt="Turquoise sea and a sandy beach on the Mediterranean coast" seed={2} className="h-64 rounded-[32px] sm:h-80 lg:h-[420px]" />
         <SearchForm className="relative mx-auto -mt-16 max-w-4xl sm:-mt-20" />
       </section>
 

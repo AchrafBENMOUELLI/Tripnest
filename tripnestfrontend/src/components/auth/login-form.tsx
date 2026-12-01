@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Field, FormError } from "./form-parts";
 
 export function LoginForm() {
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const justReset = params.get("reset") === "done";
   const [state, action, pending] = useActionState(login, undefined);
   const registerHref = next ? `/register?next=${encodeURIComponent(next)}` : "/register";
 
@@ -23,9 +25,19 @@ export function LoginForm() {
 
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next} />
+        {justReset && !state?.error && (
+          <p role="status" className="rounded-xl bg-mint px-4 py-3 text-sm font-semibold text-forest">
+            Your password has been changed. Sign in with the new one.
+          </p>
+        )}
         <FormError message={state?.error} />
         <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={state?.values?.email} />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+        <div className="flex flex-col gap-2">
+          <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+          <Link href="/forgot-password" className="w-fit text-sm font-semibold text-forest hover:underline">
+            Forgot your password?
+          </Link>
+        </div>
         <Button type="submit" size="lg" disabled={pending} className="mt-1">
           {pending ? "Signing in..." : "Sign in"}
         </Button>

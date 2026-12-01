@@ -103,5 +103,17 @@ r "admin deletes user 4 -> 204" -X DELETE $U/users/4 -H "$A"
 r "deleted user's token -> 401" $U/auth/me -H "$OTHERP"
 js "'admin all listings: '+b.length" "$(curl -s $U/listings/all -H "$A")"
 r "delete listing with bookings -> 409" -X DELETE $U/listings/1 -H "$P"
+echo "== availability search"
+js "'stays free 11-12 Apr 2027 (no bungalow): '+b.items.map(l=>l.title)" "$(curl -s "$U/listings?type=STAY&checkIn=2027-04-11&checkOut=2027-04-12")"
+js "'djerba stays 13-15 Apr (bungalow free again): '+b.items.map(l=>l.title)" "$(curl -s "$U/listings?type=STAY&destination=djerba&checkIn=2027-04-13&checkOut=2027-04-15")"
+js "'sahara 14 Apr for 5 (full -> none): '+b.items.length" "$(curl -s "$U/listings?destination=tozeur&type=EXPERIENCE&checkIn=2027-04-14&guests=5")"
+r "checkOut before checkIn -> 400" "$U/listings?checkIn=2027-04-14&checkOut=2027-04-10"
+echo "== countries delete"
+r "delete Tunisia (has destinations) -> 409" -X DELETE $U/countries/1 -H "$A"
+r "traveler deletes a country -> 403" -X DELETE $U/countries/1 -H "$T"
+echo "== password reset (the link is printed in the API log)"
+r "forgot, unknown email -> 200 (same answer)" -X POST $U/auth/forgot-password -H "$J" -d '{"email":"nobody@example.com"}'
+r "forgot, real email -> 200" -X POST $U/auth/forgot-password -H "$J" -d '{"email":"traveler@tripnest.tn"}'
+r "reset with a bad token -> 400" -X POST $U/auth/reset-password -H "$J" -d '{"token":"aaaaaaaaaaaaaaaaaaaaaaaaaaaa","password":"newpass123"}'
 r "no token on trips -> 401" $U/trips
 echo "== hash leak check:"; for path in users users/me/favorites bookings/received reviews auth/me; do curl -s $U/$path -H "$A" | grep -c passwordHash; done | tr '\n' ' '; echo

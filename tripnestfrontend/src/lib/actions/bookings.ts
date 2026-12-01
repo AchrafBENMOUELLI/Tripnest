@@ -9,7 +9,7 @@ export type BookingResult =
   | { ok: true; booking: Booking }
   | { ok: false; error: string; needsLogin?: boolean };
 
-export type NewBooking = { listingId: number; startDate: string; endDate?: string; guests: number };
+export type NewBooking = { listingId: number; startDate: string; endDate?: string; guests: number; tripId?: number };
 
 function failure(e: unknown, fallback: string): BookingResult {
   if (e instanceof ApiError) {
@@ -26,6 +26,7 @@ export async function createBooking(input: NewBooking): Promise<BookingResult> {
   try {
     const booking = await authApi<Booking>("/bookings", { method: "POST", body: JSON.stringify(input) });
     revalidatePath("/bookings");
+    if (input.tripId) revalidatePath("/trips/[id]", "page");
     return { ok: true, booking };
   } catch (e) {
     return failure(e, "We couldn't save your booking. Please try again in a moment.");

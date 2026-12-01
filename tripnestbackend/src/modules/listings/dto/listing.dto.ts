@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateSchema } from '../../../common/validation.js';
 
 const listingFields = z.object({
   type: z.enum(['STAY', 'EXPERIENCE']),
@@ -32,7 +33,8 @@ export const updateListingSchema = listingFields
   .partial();
 export type UpdateListingDto = z.infer<typeof updateListingSchema>;
 
-export const listingQuerySchema = z.object({
+export const listingQuerySchema = z
+  .object({
   type: z.enum(['STAY', 'EXPERIENCE']).optional(),
   country: z.string().optional(), // country slug
   destination: z.string().optional(), // destination slug
@@ -40,7 +42,15 @@ export const listingQuerySchema = z.object({
   minPrice: z.coerce.number().nonnegative().optional(),
   maxPrice: z.coerce.number().nonnegative().optional(),
   guests: z.coerce.number().int().positive().optional(),
+  // Availability: stays free from checkIn to checkOut (one night if no checkOut),
+  // experiences with room for `guests` (default 1) on the checkIn day.
+  checkIn: dateSchema.optional(),
+  checkOut: dateSchema.optional(),
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(12),
-});
+})
+  .refine((q) => !q.checkOut || (q.checkIn !== undefined && q.checkOut > q.checkIn), {
+    message: 'checkOut must be after checkIn',
+    path: ['checkOut'],
+  });
 export type ListingQueryDto = z.infer<typeof listingQuerySchema>;

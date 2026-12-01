@@ -17,6 +17,7 @@ const tabs: { value: ListingType; label: string }[] = [
 export function SearchForm({ className }: { className?: string }) {
   const router = useRouter();
   const [type, setType] = useState<ListingType>("STAY");
+  const [checkIn, setCheckIn] = useState("");
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,7 +25,11 @@ export function SearchForm({ className }: { className?: string }) {
     const params = new URLSearchParams({ type });
     const where = String(data.get("q") ?? "").trim();
     const guests = String(data.get("guests") ?? "");
+    const checkIn = String(data.get("checkIn") ?? "");
+    const checkOut = type === "STAY" ? String(data.get("checkOut") ?? "") : "";
     if (where) params.set("q", where);
+    if (checkIn) params.set("checkIn", checkIn);
+    if (checkIn && checkOut > checkIn) params.set("checkOut", checkOut);
     if (guests) params.set("guests", guests);
     router.push(`/listings?${params}`);
   }
@@ -52,7 +57,7 @@ export function SearchForm({ className }: { className?: string }) {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <div className="flex min-w-56 flex-[2] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
+        <div className="flex min-w-56 flex-[1.6] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
           <Label htmlFor="search-q" className="text-xs font-bold text-muted-foreground">
             Where
           </Label>
@@ -62,6 +67,35 @@ export function SearchForm({ className }: { className?: string }) {
             placeholder="A country, a city or a place"
             className="h-7 border-0 p-0 text-base font-medium shadow-none focus-visible:ring-0"
           />
+        </div>
+        <div className="flex min-w-72 flex-[1.8] divide-x divide-border rounded-2xl border border-border focus-within:border-forest">
+          <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
+            <Label htmlFor="search-checkin" className="text-xs font-bold text-muted-foreground">
+              {type === "STAY" ? "Check-in" : "Date"}
+            </Label>
+            <input
+              id="search-checkin"
+              name="checkIn"
+              type="date"
+              value={checkIn}
+              onChange={(e) => setCheckIn(e.target.value)}
+              className="h-7 w-full min-w-0 bg-transparent text-base font-medium outline-none"
+            />
+          </div>
+          {type === "STAY" && (
+            <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
+              <Label htmlFor="search-checkout" className="text-xs font-bold text-muted-foreground">
+                Check-out
+              </Label>
+              <input
+                id="search-checkout"
+                name="checkOut"
+                type="date"
+                min={checkIn || undefined}
+                className="h-7 w-full min-w-0 bg-transparent text-base font-medium outline-none"
+              />
+            </div>
+          )}
         </div>
         <div className="flex min-w-36 flex-1 flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
           <Label htmlFor="search-guests" className="text-xs font-bold text-muted-foreground">

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/session";
@@ -17,10 +18,7 @@ async function Profile() {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
       <div className="flex flex-col items-start gap-3 rounded-3xl border border-border bg-white p-6">
-        <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full bg-forest text-xl font-bold text-white">
-          {me.firstName[0]}
-          {me.lastName[0]}
-        </span>
+        <UserAvatar user={me} className="size-16 text-xl" />
         <div>
           <p className="text-lg font-bold">
             {me.firstName} {me.lastName}
@@ -32,7 +30,7 @@ async function Profile() {
       </div>
       <div className="rounded-3xl border border-border bg-white p-6 sm:p-8">
         <h2 className="pb-5 text-xl font-extrabold">Personal details</h2>
-        <ProfileForm firstName={me.firstName} lastName={me.lastName} phone={me.phone ?? ""} />
+        <ProfileForm firstName={me.firstName} lastName={me.lastName} phone={me.phone ?? ""} avatarUrl={me.avatarUrl ?? ""} />
         <p className="pt-6 text-sm text-muted-foreground">Your email is your sign-in and can&apos;t be changed here.</p>
       </div>
     </div>

@@ -30,6 +30,8 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
   const router = useRouter();
   const [country, setCountry] = useState(filters.country ?? "");
   const [destination, setDestination] = useState(filters.destination ?? "");
+  const [checkIn, setCheckIn] = useState(filters.checkIn ?? "");
+  const oneDay = filters.type === "EXPERIENCE"; // experiences happen on one day
 
   // Destinations of the chosen country only; with no country, every destination grouped by country.
   const visibleDestinations = country ? destinations.filter((d) => d.country.slug === country) : destinations;
@@ -47,6 +49,8 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
         q: text("q"),
         country: country || undefined,
         destination: destination || undefined,
+        checkIn: checkIn || undefined,
+        checkOut: !oneDay && checkIn && text("checkOut") && text("checkOut")! > checkIn ? text("checkOut") : undefined,
         guests: text("guests"),
         minPrice: currency ? text("minPrice") : undefined,
         maxPrice: currency ? text("maxPrice") : undefined,
@@ -114,6 +118,23 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
             </optgroup>
           ))}
         </select>
+      </div>
+
+      <div className={cn("grid", !oneDay && "grid-cols-2 gap-2")}>
+        <div className={fieldBox}>
+          <Label htmlFor={id("checkIn")} className={fieldLabel}>
+            {oneDay ? "Date" : "Check-in"}
+          </Label>
+          <input id={id("checkIn")} type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={bareControl} />
+        </div>
+        {!oneDay && (
+          <div className={fieldBox}>
+            <Label htmlFor={id("checkOut")} className={fieldLabel}>
+              Check-out
+            </Label>
+            <input id={id("checkOut")} name="checkOut" type="date" min={checkIn || undefined} defaultValue={filters.checkOut} className={bareControl} />
+          </div>
+        )}
       </div>
 
       <div className={fieldBox}>

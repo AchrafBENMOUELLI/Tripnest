@@ -10,10 +10,12 @@ export async function updateProfile(_prev: ProfileState, data: FormData): Promis
   const firstName = text("firstName");
   const lastName = text("lastName");
   const phone = text("phone");
+  const avatarUrl = text("avatarUrl");
   if (!firstName || !lastName) return { error: "First and last name are required." };
   if (phone.length > 30) return { error: "The phone number is too long." };
+  if (avatarUrl && !/^https?:\/\/\S+$/.test(avatarUrl)) return { error: "The photo link must start with https://" };
   try {
-    await authApi("/users/me", { method: "PATCH", body: JSON.stringify({ firstName, lastName, phone: phone || null }) });
+    await authApi("/users/me", { method: "PATCH", body: JSON.stringify({ firstName, lastName, phone: phone || null, avatarUrl: avatarUrl || null }) });
   } catch {
     return { error: "We couldn't save your profile. Please try again." };
   }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Delete, HttpCode } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { RolesPolicy } from '../../common/policies/roles.policy.js';
@@ -40,5 +40,12 @@ export class CountriesController {
     @Body({ schema: updateCountrySchema }) body: UpdateCountryDto,
   ) {
     return this.countriesService.update(id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @Can(RolesPolicy, 'admin')
+  remove(@Param('id', { schema: idSchema }) id: number) {
+    return this.countriesService.remove(id);
   }
 }

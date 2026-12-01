@@ -1,13 +1,22 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { createHash, randomBytes } from 'node:crypto';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { User } from './auth.types.js';
 import type { LoginDto } from './dto/login.dto.js';
+import type { ResetPasswordDto } from './dto/password-reset.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
+
+const RESET_TTL_MS = 30 * 60 * 1000; // reset links work for 30 minutes
+const sha256 = (token: string) => createHash('sha256').update(token).digest('hex');
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
+    private readonly prisma: PrismaService,
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
@@ -26,6 +35,42 @@ export class AuthService {
     const valid = await this.passwordHasher.verify(password, found?.passwordHash);
     if (!valid || !found) throw new UnauthorizedException('Invalid email or password');
     return this.session(found.user);
+  }
+
+  /**
+   * Starts a password reset. The answer is the same whether or not the email exists,
+   * so the endpoint can't be used to find out who has an account.
+   * Simulated email: the link is written to the API log (a real app would send it by email).
+   */
+  async forgotPassword(email: string) {
+    const found = await this.users.findCredentials(email);
+    if (found) {
+      const token = randomBytes(32).toString('base64url');
+      await this.prisma.passwordReset.create({
+        data: { tokenHash: sha256(token), userId: found.user.id, expiresAt: new Date(Date.now() + RESET_TTL_MS) },
+      });
+      const appUrl = process.env.APP_URL ?? 'http://localhost:3001';
+      this.logger.log(`[simulated email to ${email}] Reset your password: ${appUrl}/reset-password?token=${token}`);
+    }
+    return { message: 'If an account uses this email, a reset link is on its way.' };
+  }
+
+  /** Sets a new password from a valid, unused, unexpired link. Each link works once. */
+  async resetPassword({ token, password }: ResetPasswordDto) {
+    const passwordHash = await this.passwordHasher.hash(password);
+    const invalid = new BadRequestException('This reset link is invalid or has expired. Ask for a new one.');
+    await this.prisma.$transaction(async (tx) => {
+      const reset = await tx.passwordReset.findUnique({ where: { tokenHash: sha256(token) } });
+      if (!reset || reset.usedAt || reset.expiresAt < new Date()) throw invalid;
+      // Conditional update: two requests with the same link can't both succeed.
+      const { count } = await tx.passwordReset.updateMany({
+        where: { id: reset.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      if (count === 0) throw invalid;
+      await tx.user.update({ where: { id: reset.userId }, data: { passwordHash } });
+    });
+    return { message: 'Your password has been changed. You can sign in now.' };
   }
 
   private async session(user: User) {

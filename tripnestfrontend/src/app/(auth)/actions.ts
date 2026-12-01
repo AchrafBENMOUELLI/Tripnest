@@ -73,3 +73,37 @@ export async function logout() {
   await clearSession();
   redirect("/");
 }
+
+export type ResetRequestState = { sent?: boolean; error?: string; email?: string } | undefined;
+
+/** Asks the API for a reset link. The API answers the same for unknown emails, and so do we. */
+export async function requestPasswordReset(_prev: ResetRequestState, data: FormData): Promise<ResetRequestState> {
+  const email = field(data, "email");
+  if (!email) return { error: "Enter the email of your account.", email };
+  try {
+    await api("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 400) return { error: "Enter a valid email address.", email };
+    return { error: "We couldn't send the link right now. Please try again in a moment.", email };
+  }
+  return { sent: true, email };
+}
+
+export type ResetState = { error?: string } | undefined;
+
+export async function resetPassword(_prev: ResetState, data: FormData): Promise<ResetState> {
+  const token = String(data.get("token") ?? "");
+  const password = String(data.get("password") ?? "");
+  const confirm = String(data.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Your new password needs at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords don't match." };
+  try {
+    await api("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, password }) });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 400) {
+      return { error: "This reset link is invalid or has expired. Ask for a new one." };
+    }
+    return { error: "We couldn't change your password right now. Please try again in a moment." };
+  }
+  redirect("/login?reset=done");
+}

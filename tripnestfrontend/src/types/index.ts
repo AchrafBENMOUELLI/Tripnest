@@ -36,7 +36,7 @@ export type ListingSummary = {
   durationHours: number | null;
   imageUrls: string[];
   destination: { id: number; name: string; slug: string; country: Country };
-  provider: { id: number; firstName: string; lastName: string };
+  provider: { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
   averageRating: number | null;
   reviewCount: number;
 };
@@ -48,7 +48,7 @@ export type Review = {
   rating: number; // 1 to 5
   comment: string;
   createdAt: string;
-  user: { id: number; firstName: string; lastName: string };
+  user: { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
 };
 
 /** GET /listings/:id: the summary plus the details shown on the listing page. */
@@ -64,6 +64,7 @@ export type User = {
   firstName: string;
   lastName: string;
   phone?: string | null;
+  avatarUrl?: string | null;
   role: Role;
   createdAt?: string;
 };

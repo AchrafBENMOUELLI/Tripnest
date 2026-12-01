@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CountryForm, DestinationForm } from "@/components/admin/place-forms";
+import { CountryHeader, DestinationRow } from "@/components/admin/place-items";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
@@ -20,26 +20,16 @@ async function Places() {
         {countries.map((c) => {
           const list = destinations.filter((d) => d.country.id === c.id);
           return (
-            <div key={c.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-lg font-bold">
-                  {c.name} <span className="text-sm font-semibold text-muted-foreground">{c.code}</span>
-                </h3>
-                <span className="text-sm text-muted-foreground">Prices in {c.currency}</span>
-              </div>
+            <div key={c.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-white p-5">
+              <CountryHeader country={c} destinationCount={list.length} />
               {list.length ? (
-                <ul className="flex flex-wrap gap-2">
+                <ul className="flex flex-col divide-y divide-border border-t border-border">
                   {list.map((d) => (
-                    <li key={d.id}>
-                      <Link href={`/destinations/${d.slug}`} className="flex h-9 items-center gap-1.5 rounded-full bg-muted px-3.5 text-sm font-semibold hover:bg-mint hover:text-forest">
-                        {d.name}
-                        <span className="text-muted-foreground">{d._count?.listings ?? 0}</span>
-                      </Link>
-                    </li>
+                    <DestinationRow key={d.id} destination={d} />
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">No destinations yet. Add one on the right.</p>
+                <p className="text-sm text-muted-foreground">No destinations yet. Add one on the right, or delete this country.</p>
               )}
             </div>
           );
@@ -66,7 +56,7 @@ async function Places() {
 export default function AdminPlacesPage() {
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Countries & places" description="Add a country with its currency, then its destinations. Hosts can list there right away." />
+      <PageHeader title="Countries & places" description="Add, edit or remove countries and destinations. A destination with listings, or a country with destinations, can't be deleted." />
       <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
         <Places />
       </Suspense>

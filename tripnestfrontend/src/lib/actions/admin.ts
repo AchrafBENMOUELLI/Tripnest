@@ -91,3 +91,58 @@ export async function createDestination(_prev: AdminFormState, data: FormData): 
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+// ---- Editing and deleting places. Slugs (the URL names) stay the same, so links keep working. ----
+
+export async function updateCountry(id: number, _prev: AdminFormState, data: FormData): Promise<AdminFormState> {
+  const text = (name: string) => String(data.get(name) ?? "").trim();
+  const values = { name: text("name"), currency: text("currency").toUpperCase() };
+  if (values.name.length < 2) return { error: "Enter the country's name.", values };
+  if (!/^[A-Z]{3}$/.test(values.currency)) return { error: "The currency code has 3 letters, like TND or EUR.", values };
+  try {
+    await authApi(`/countries/${id}`, { method: "PATCH", body: JSON.stringify(values) });
+  } catch (e) {
+    return { error: apiMessage(e, "We couldn't save this country."), values };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteCountry(id: number): Promise<AdminResult> {
+  try {
+    await authApi(`/countries/${id}`, { method: "DELETE" });
+  } catch (e) {
+    return { ok: false, error: apiMessage(e, "We couldn't delete this country.") };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function updateDestination(id: number, _prev: AdminFormState, data: FormData): Promise<AdminFormState> {
+  const text = (name: string) => String(data.get(name) ?? "").trim();
+  const values = { name: text("name"), region: text("region"), description: text("description"), imageUrl: text("imageUrl") };
+  if (values.name.length < 2) return { error: "Enter the destination's name.", values };
+  if (values.region.length < 2) return { error: "Enter its region.", values };
+  if (values.description.length < 10) return { error: "Describe it in at least 10 characters.", values };
+  if (values.imageUrl && !/^https?:\/\/\S+$/.test(values.imageUrl)) return { error: "The photo link must start with https://", values };
+  try {
+    await authApi(`/destinations/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ ...values, imageUrl: values.imageUrl || undefined }),
+    });
+  } catch (e) {
+    return { error: apiMessage(e, "We couldn't save this destination."), values };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteDestination(id: number): Promise<AdminResult> {
+  try {
+    await authApi(`/destinations/${id}`, { method: "DELETE" });
+  } catch (e) {
+    return { ok: false, error: apiMessage(e, "We couldn't delete this destination.") };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

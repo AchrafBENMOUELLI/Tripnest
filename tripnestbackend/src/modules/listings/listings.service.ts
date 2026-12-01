@@ -8,13 +8,14 @@ import {
 import type { Prisma } from '../../generated/prisma/client.js';
 import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
+import { DAY_MS } from '../../common/validation.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { CreateListingDto, ListingQueryDto, UpdateListingDto } from './dto/listing.dto.js';
 
 const listingInclude = {
   destination: { select: { id: true, name: true, slug: true, country: { select: countrySelect } } },
-  provider: { select: { id: true, firstName: true, lastName: true } },
+  provider: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
 } satisfies Prisma.ListingInclude;
 
 @Injectable()
@@ -33,14 +34,19 @@ export class ListingsService {
           : undefined,
       price: { gte: query.minPrice, lte: query.maxPrice },
       maxGuests: query.guests ? { gte: query.guests } : undefined,
-      // Free text matches the listing title, its destination or its country.
-      OR: query.q
-        ? [
-            { title: { contains: query.q, mode: 'insensitive' } },
-            { destination: { name: { contains: query.q, mode: 'insensitive' } } },
-            { destination: { country: { name: { contains: query.q, mode: 'insensitive' } } } },
-          ]
-        : undefined,
+      AND: [
+        // Free text matches the listing title, its destination or its country.
+        query.q
+          ? {
+              OR: [
+                { title: { contains: query.q, mode: 'insensitive' } },
+                { destination: { name: { contains: query.q, mode: 'insensitive' } } },
+                { destination: { country: { name: { contains: query.q, mode: 'insensitive' } } } },
+              ],
+            }
+          : {},
+        ...(await this.availability(query)),
+      ],
     };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.listing.findMany({
@@ -55,6 +61,45 @@ export class ListingsService {
     return { items: await this.withRatings(items), total, page, pageSize };
   }
 
+  /**
+   * Filters for the requested dates (none without checkIn): stays with no active booking
+   * overlapping [checkIn, checkOut), experiences not full on the checkIn day.
+   * Mirrors the checks in BookingsService.create.
+   */
+  private async availability(query: ListingQueryDto): Promise<Prisma.ListingWhereInput[]> {
+    const { checkIn } = query;
+    if (!checkIn) return [];
+    const checkOut = query.checkOut ?? new Date(checkIn.getTime() + DAY_MS);
+    const guests = query.guests ?? 1;
+
+    // Experiences: places already taken on that day, per listing.
+    const taken = await this.prisma.booking.groupBy({
+      by: ['listingId'],
+      where: { status: { not: 'CANCELLED' }, startDate: checkIn, listing: { type: 'EXPERIENCE' } },
+      _sum: { guests: true },
+    });
+    const capacities = await this.prisma.listing.findMany({
+      where: { id: { in: taken.map((t) => t.listingId) } },
+      select: { id: true, maxGuests: true },
+    });
+    const max = new Map(capacities.map((l) => [l.id, l.maxGuests]));
+    const full = taken.filter((t) => (t._sum.guests ?? 0) + guests > (max.get(t.listingId) ?? 0)).map((t) => t.listingId);
+
+    return [
+      { id: { notIn: full } },
+      {
+        OR: [
+          { type: 'EXPERIENCE' },
+          {
+            bookings: {
+              none: { status: { not: 'CANCELLED' }, startDate: { lt: checkOut }, endDate: { gt: checkIn } },
+            },
+          },
+        ],
+      },
+    ];
+  }
+
   /** Public detail page: an active listing with its latest reviews. */
   async findPublic(id: number) {
     const listing = await this.prisma.listing.findFirst({
@@ -64,7 +109,7 @@ export class ListingsService {
         reviews: {
           orderBy: { createdAt: 'desc' },
           take: 10,
-          include: { user: { select: { id: true, firstName: true, lastName: true } } },
+          include: { user: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } } },
         },
       },
     });

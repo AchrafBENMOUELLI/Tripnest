@@ -37,4 +37,4 @@ export function accountNav(role: Role): NavLink[] {
 }
 
 /** What the header needs to know about the signed-in user (passed to client components). */
-export type HeaderUser = { firstName: string; lastName: string; email: string; role: Role };
+export type HeaderUser = { firstName: string; lastName: string; email: string; role: Role; avatarUrl?: string | null };

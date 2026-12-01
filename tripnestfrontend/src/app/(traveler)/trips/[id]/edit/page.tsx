@@ -1,0 +1,34 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { TripForm } from "@/components/trips/trip-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api, ApiError } from "@/lib/api";
+import { pageApi } from "@/lib/session";
+import type { Destination, Trip } from "@/types";
+
+export const metadata: Metadata = { title: "Edit trip" };
+
+async function EditForm({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^\d+$/.test(id)) notFound();
+  const [trip, destinations] = await Promise.all([
+    pageApi<Trip>(`/trips/${id}`, `/trips/${id}/edit`).catch((e) => {
+      if (e instanceof ApiError && e.status === 404) notFound();
+      throw e;
+    }),
+    api<Destination[]>("/destinations"),
+  ]);
+  return <TripForm trip={trip} destinations={destinations} />;
+}
+
+export default function EditTripPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <div className="flex max-w-2xl flex-col gap-8">
+      <h1 className="font-display text-4xl tracking-[-0.02em] sm:text-5xl">Edit trip</h1>
+      <Suspense fallback={<Skeleton className="h-[520px] rounded-3xl" />}>
+        <EditForm params={params} />
+      </Suspense>
+    </div>
+  );
+}

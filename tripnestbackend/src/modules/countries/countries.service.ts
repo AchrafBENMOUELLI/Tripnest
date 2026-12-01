@@ -41,4 +41,15 @@ export class CountriesService {
       throw e;
     }
   }
+
+  /** Only an empty country can go: its destinations (and their listings) must be removed first. */
+  async remove(id: number) {
+    try {
+      await this.prisma.country.delete({ where: { id } });
+    } catch (e) {
+      if (isPrismaError(e, 'P2025')) throw new NotFoundException('Country not found');
+      if (isPrismaError(e, 'P2003')) throw new ConflictException('This country still has destinations');
+      throw e;
+    }
+  }
 }

@@ -11,7 +11,7 @@ import { UserMenu } from "./user-menu";
 /** Reads the session cookie, so it streams in after the static header (wrap it in Suspense). */
 export async function HeaderActions() {
   const me = await getCurrentUser().catch(() => null); // API down: show the signed-out header
-  const user = me && { firstName: me.firstName, lastName: me.lastName, email: me.email, role: me.role };
+  const user = me && { firstName: me.firstName, lastName: me.lastName, email: me.email, role: me.role, avatarUrl: me.avatarUrl };
   return (
     <div className="flex items-center gap-2">
       {user?.role !== "PROVIDER" && user?.role !== "ADMIN" && (

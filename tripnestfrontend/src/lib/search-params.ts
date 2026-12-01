@@ -1,7 +1,18 @@
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 /** Listing search filters, as they appear in the /listings URL. */
-export const listingFilterKeys = ["type", "q", "country", "destination", "guests", "minPrice", "maxPrice", "page"] as const;
+export const listingFilterKeys = [
+  "type",
+  "q",
+  "country",
+  "destination",
+  "checkIn",
+  "checkOut",
+  "guests",
+  "minPrice",
+  "maxPrice",
+  "page",
+] as const;
 export type ListingFilters = Partial<Record<(typeof listingFilterKeys)[number], string>>;
 
 export function readListingFilters(params: SearchParams): ListingFilters {
@@ -11,7 +22,7 @@ export function readListingFilters(params: SearchParams): ListingFilters {
     const value = (Array.isArray(raw) ? raw[0] : raw)?.trim();
     if (value) filters[key] = value;
   }
-  return filters;
+  return cleanDates(filters);
 }
 
 /** "/listings?..." with some filters changed; `undefined` removes one. Changing a filter goes back to page 1. */
@@ -24,4 +35,21 @@ export function listingsHref(filters: ListingFilters, changes: ListingFilters = 
   }
   const s = qs.toString();
   return s ? `/listings?${s}` : "/listings";
+}
+
+const isDay = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** Drops dates the API would refuse (bad format, check-out without or before check-in). */
+export function cleanDates(filters: ListingFilters): ListingFilters {
+  const checkIn = isDay(filters.checkIn) ? filters.checkIn : undefined;
+  const checkOut = checkIn && isDay(filters.checkOut) && filters.checkOut! > checkIn ? filters.checkOut : undefined;
+  return { ...filters, checkIn, checkOut };
+}
+
+/** "?checkIn=..&checkOut=..&guests=.." for a listing link, so its booking card starts with the searched trip. */
+export function bookingQuery(filters: ListingFilters) {
+  const qs = new URLSearchParams();
+  for (const key of ["checkIn", "checkOut", "guests"] as const) if (filters[key]) qs.set(key, filters[key]!);
+  const s = qs.toString();
+  return s ? `?${s}` : "";
 }

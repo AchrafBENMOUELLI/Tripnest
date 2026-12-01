@@ -50,6 +50,7 @@ model User {
   trips     Trip[]
   reviews   Review[]
   favorites Favorite[]
+  passwordResets PasswordReset[]
 }
 
 // Countries are the top level: Country -> Destination -> Listing.
@@ -171,4 +172,18 @@ model Favorite {
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@id([userId, listingId])
+}
+
+// "Forgot password" links. Only a SHA-256 of the token is stored: a database leak can't be used to reset passwords.
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

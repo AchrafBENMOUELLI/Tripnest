@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { UserRowActions } from "@/components/admin/user-row-actions";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { PageHeader } from "@/components/workspace/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser, pageApi } from "@/lib/session";
@@ -14,10 +15,7 @@ async function UsersList() {
     <ul className="flex flex-col gap-2">
       {users.map((u) => (
         <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-white p-4">
-          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-mint font-bold text-forest">
-            {u.firstName[0]}
-            {u.lastName[0]}
-          </span>
+          <UserAvatar user={u} className="size-11 bg-mint text-forest" />
           <div className="flex min-w-0 flex-1 basis-48 flex-col">
             <span className="font-bold">
               {u.firstName} {u.lastName}

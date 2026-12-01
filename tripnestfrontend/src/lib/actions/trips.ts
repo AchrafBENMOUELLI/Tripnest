@@ -11,36 +11,50 @@ export type TripFormState = {
   values?: { title: string; startDate: string; endDate: string; notes: string; destinationIds: string[] };
 } | undefined;
 
-export async function createTrip(_prev: TripFormState, data: FormData): Promise<TripFormState> {
+function readTrip(data: FormData) {
   const text = (name: string) => String(data.get(name) ?? "").trim();
-  const values = {
+  return {
     title: text("title"),
     startDate: text("startDate"),
     endDate: text("endDate"),
     notes: text("notes"),
     destinationIds: data.getAll("destinationIds").map(String),
   };
-  if (values.title.length < 2) return { error: "Give your trip a name (2 characters or more).", values };
-  if (!values.startDate || !values.endDate) return { error: "Choose the first and last day of the trip.", values };
-  if (values.endDate < values.startDate) return { error: "The last day must be on or after the first day.", values };
+}
+
+function checkTrip(values: NonNullable<TripFormState>["values"] & {}) {
+  if (values.title.length < 2) return "Give your trip a name (2 characters or more).";
+  if (!values.startDate || !values.endDate) return "Choose the first and last day of the trip.";
+  if (values.endDate < values.startDate) return "The last day must be on or after the first day.";
+  return null;
+}
+
+/** Create a trip (id null) or update one, then open it. */
+export async function saveTrip(id: number | null, _prev: TripFormState, data: FormData): Promise<TripFormState> {
+  const values = readTrip(data);
+  const error = checkTrip(values);
+  if (error) return { error, values };
 
   let trip: Trip;
   try {
-    trip = await authApi<Trip>("/trips", {
-      method: "POST",
+    trip = await authApi<Trip>(id ? `/trips/${id}` : "/trips", {
+      method: id ? "PATCH" : "POST",
       body: JSON.stringify({
         title: values.title,
         startDate: values.startDate,
         endDate: values.endDate,
-        ...(values.notes ? { notes: values.notes } : {}),
+        // Updating with "" clears the notes; a new trip simply has none.
+        ...(values.notes || id ? { notes: values.notes } : {}),
         destinationIds: values.destinationIds.map(Number),
       }),
     });
   } catch (e) {
-    const message = e instanceof ApiError && e.status === 400 ? "Check the trip details and try again." : "We couldn't create the trip. Please try again.";
+    const message =
+      e instanceof ApiError && e.status === 400 ? "Check the trip details and try again." : "We couldn't save the trip. Please try again.";
     return { error: message, values };
   }
   revalidatePath("/trips");
+  revalidatePath("/trips/[id]", "page");
   redirect(`/trips/${trip.id}`);
 }
 

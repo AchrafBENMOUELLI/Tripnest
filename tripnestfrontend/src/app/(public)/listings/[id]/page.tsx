@@ -6,15 +6,17 @@ import { ChevronRightIcon, ClockIcon, MapPinIcon, StarIcon, UsersIcon } from "lu
 import { BookingCard } from "@/components/listings/booking-card";
 import { ListingGallery } from "@/components/listings/listing-gallery";
 import { FavoriteButton } from "@/components/shared/favorite-button";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { ReviewsList } from "@/components/listings/reviews-list";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
-import { getFavoriteIds } from "@/lib/session";
+import { authApi, getFavoriteIds, getToken } from "@/lib/session";
+import { readListingFilters, type SearchParams } from "@/lib/search-params";
 import { formatPrice, priceUnit } from "@/lib/format";
-import type { ListingDetail } from "@/types";
+import type { ListingDetail, TripSummary } from "@/types";
 
 async function getListing(id: string) {
   if (!/^\d+$/.test(id)) notFound();
@@ -32,9 +34,22 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: listing.title, description: listing.description.slice(0, 160) };
 }
 
-async function ListingContent({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [listing, favorites] = await Promise.all([getListing(id), getFavoriteIds()]);
+/** The signed-in traveler's trips, for the booking card's "Add to a trip" (none when signed out). */
+async function myTrips() {
+  if (!(await getToken())) return [];
+  return authApi<TripSummary[]>("/trips").catch(() => []);
+}
+
+async function ListingContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const initial = readListingFilters(query); // dates and guests from the search
+  const [listing, favorites, trips] = await Promise.all([getListing(id), getFavoriteIds(), myTrips()]);
   const { destination, provider } = listing;
   const { country } = destination;
   const isStay = listing.type === "STAY";
@@ -100,13 +115,7 @@ async function ListingContent({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid items-start gap-12 pt-10 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-8">
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="flex size-14 shrink-0 items-center justify-center rounded-full bg-forest text-lg font-bold text-white"
-            >
-              {provider.firstName[0]}
-              {provider.lastName[0]}
-            </span>
+            <UserAvatar user={provider} className="size-14 text-lg" />
             <div>
               <p className="text-lg font-bold">Hosted by {provider.firstName}</p>
               <p className="text-muted-foreground">Local host in {destination.name}</p>
@@ -147,6 +156,8 @@ async function ListingContent({ params }: { params: Promise<{ id: string }> }) {
             price={listing.price}
             currency={country.currency}
             maxGuests={listing.maxGuests}
+            initial={initial}
+            trips={trips}
           />
         </aside>
       </div>
@@ -185,11 +196,17 @@ function ListingSkeleton() {
   );
 }
 
-export default function ListingPage({ params }: { params: Promise<{ id: string }> }) {
+export default function ListingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6 lg:px-8 lg:pb-20">
       <Suspense fallback={<ListingSkeleton />}>
-        <ListingContent params={params} />
+        <ListingContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );

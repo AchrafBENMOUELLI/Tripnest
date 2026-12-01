@@ -1,6 +1,7 @@
 // Seed data for local development. Run with: npm run db:seed
 // It wipes the tables first, so it can be re-run any time.
 import 'dotenv/config';
+import { destinationPhotos, listingPhotos } from './seed-photos.js';
 import { PasswordHasher } from '@nestjs/authentication';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -23,7 +24,7 @@ const destinations = [
 async function main() {
   // Empty every table and restart ids at 1, so seed data always has the same ids.
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "Review", "Favorite", "Booking", "Trip", "Listing", "Destination", "Country", "User" RESTART IDENTITY CASCADE',
+    'TRUNCATE "PasswordReset", "Review", "Favorite", "Booking", "Trip", "Listing", "Destination", "Country", "User" RESTART IDENTITY CASCADE',
   );
 
   // Same hasher the API uses for sign-in
@@ -46,9 +47,26 @@ async function main() {
 
   const dest: Record<string, number> = {};
   for (const d of destinations) {
-    const created = await prisma.destination.create({ data: { ...d, countryId: tunisia.id } });
+    const created = await prisma.destination.create({
+      data: { ...d, imageUrl: destinationPhotos[d.slug], countryId: tunisia.id },
+    });
     dest[d.slug] = created.id;
   }
+
+  // A second country, to show prices in another currency. No listings yet: "coming soon".
+  const morocco = await prisma.country.create({
+    data: { code: 'MA', name: 'Morocco', slug: 'morocco', currency: 'MAD' },
+  });
+  await prisma.destination.create({
+    data: {
+      name: 'Marrakech',
+      slug: 'marrakech',
+      region: 'Marrakech-Safi',
+      description: 'Red city of souks, gardens and riads at the foot of the Atlas.',
+      imageUrl: destinationPhotos['marrakech'],
+      countryId: morocco.id,
+    },
+  });
 
   const listingData = [
     { type: 'STAY', title: 'Dar Fatma guesthouse', destination: 'sidi-bou-said', price: 220, maxGuests: 2, description: 'Traditional house with a terrace facing the sea.' },
@@ -66,7 +84,7 @@ async function main() {
   for (const { destination, ...l } of listingData) {
     listings.push(
       await prisma.listing.create({
-        data: { ...l, imageUrls: [], providerId: provider.id, destinationId: dest[destination] },
+        data: { ...l, imageUrls: listingPhotos[l.title] ?? [], providerId: provider.id, destinationId: dest[destination] },
       }),
     );
   }
@@ -101,7 +119,7 @@ async function main() {
   });
   await prisma.favorite.create({ data: { userId: traveler.id, listingId: listings[1].id } });
 
-  console.log(`Seeded: 3 users (${admin.email}, ${provider.email}, ${traveler.email} / ${PASSWORD}), 1 country, ${destinations.length} destinations, ${listings.length} listings, 1 trip, 2 bookings.`);
+  console.log(`Seeded: 3 users (${admin.email}, ${provider.email}, ${traveler.email} / ${PASSWORD}), 2 countries, ${destinations.length + 1} destinations, ${listings.length} listings, 1 trip, 2 bookings.`);
 }
 
 main()

@@ -5,17 +5,24 @@ import Link from "next/link";
 import { FormError } from "@/components/auth/form-parts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { createTrip } from "@/lib/actions/trips";
+import { saveTrip } from "@/lib/actions/trips";
 import { cn } from "@/lib/utils";
-import type { Destination } from "@/types";
+import type { Destination, Trip } from "@/types";
 
 const control =
   "w-full rounded-xl border border-input bg-white px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export function TripForm({ destinations }: { destinations: Destination[] }) {
-  const [state, action, pending] = useActionState(createTrip, undefined);
+/** Create a trip, or edit one when `trip` is given. */
+export function TripForm({ destinations, trip }: { destinations: Destination[]; trip?: Trip }) {
+  const [state, action, pending] = useActionState(saveTrip.bind(null, trip?.id ?? null), undefined);
   const uid = useId();
-  const v = state?.values;
+  const v = state?.values ?? (trip && {
+    title: trip.title,
+    startDate: trip.startDate.slice(0, 10),
+    endDate: trip.endDate.slice(0, 10),
+    notes: trip.notes ?? "",
+    destinationIds: trip.destinations.map((d) => String(d.id)),
+  });
   const groups = Map.groupBy(destinations, (d) => d.country.name);
   const today = new Date().toISOString().slice(0, 10);
 
@@ -33,13 +40,13 @@ export function TripForm({ destinations }: { destinations: Destination[] }) {
           <Label htmlFor={`${uid}-start`} className="text-sm font-bold">
             First day
           </Label>
-          <input id={`${uid}-start`} name="startDate" type="date" required min={today} defaultValue={v?.startDate} className={cn(control, "h-12")} />
+          <input id={`${uid}-start`} name="startDate" type="date" required min={trip ? undefined : today} defaultValue={v?.startDate} className={cn(control, "h-12")} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor={`${uid}-end`} className="text-sm font-bold">
             Last day
           </Label>
-          <input id={`${uid}-end`} name="endDate" type="date" required min={today} defaultValue={v?.endDate} className={cn(control, "h-12")} />
+          <input id={`${uid}-end`} name="endDate" type="date" required min={trip ? undefined : today} defaultValue={v?.endDate} className={cn(control, "h-12")} />
         </div>
       </div>
       <fieldset className="flex flex-col gap-3">
@@ -69,9 +76,9 @@ export function TripForm({ destinations }: { destinations: Destination[] }) {
       </div>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Creating..." : "Create trip"}
+          {pending ? "Saving..." : trip ? "Save changes" : "Create trip"}
         </Button>
-        <Link href="/trips" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+        <Link href={trip ? `/trips/${trip.id}` : "/trips"} className={buttonVariants({ variant: "ghost", size: "lg" })}>
           Cancel
         </Link>
       </div>

@@ -8,6 +8,7 @@ const columns = [
       { href: "/destinations", label: "Destinations" },
       { href: "/listings?type=STAY", label: "Stays" },
       { href: "/listings?type=EXPERIENCE", label: "Experiences" },
+      { href: "/credits", label: "Photo credits" },
     ],
   },
   {

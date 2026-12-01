@@ -12,11 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { accountNav, type HeaderUser } from "./nav-links";
-
-export function initials(user: HeaderUser) {
-  return `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
-}
 
 /** Desktop account menu (phones use the slide-out MobileNav). */
 export function UserMenu({ user }: { user: HeaderUser }) {
@@ -26,9 +23,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
         aria-label={`Account menu for ${user.firstName}`}
         className="hidden h-11 items-center gap-2 rounded-full border border-border bg-white py-1 pr-4 pl-1 text-[15px] font-semibold transition-colors hover:border-forest data-popup-open:border-forest md:flex"
       >
-        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-forest text-sm font-bold text-white">
-          {initials(user)}
-        </span>
+        <UserAvatar user={user} className="size-9 text-sm" />
         {user.firstName}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60 rounded-2xl p-2">

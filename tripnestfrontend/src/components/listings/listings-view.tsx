@@ -5,7 +5,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tryApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-import { listingsHref, type ListingFilters } from "@/lib/search-params";
+import { bookingQuery, listingsHref, type ListingFilters } from "@/lib/search-params";
+import { formatDays } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { Country, Destination, ListingSummary, Paginated } from "@/types";
 import { FiltersForm } from "./filters-form";
@@ -42,6 +43,12 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
   if (filters.q) chips.push({ label: `“${filters.q}”`, href: listingsHref(filters, { q: undefined }) });
   if (country) chips.push({ label: country.name, href: listingsHref(filters, { country: undefined, minPrice: undefined, maxPrice: undefined }) });
   if (destination) chips.push({ label: destination.name, href: listingsHref(filters, { destination: undefined }) });
+  if (filters.checkIn) {
+    chips.push({
+      label: formatDays(filters.checkIn, filters.checkOut),
+      href: listingsHref(filters, { checkIn: undefined, checkOut: undefined }),
+    });
+  }
   if (filters.guests) chips.push({ label: `${filters.guests}+ guests`, href: listingsHref(filters, { guests: undefined }) });
   if (country && (filters.minPrice || filters.maxPrice)) {
     const min = filters.minPrice ? formatPrice(filters.minPrice, country.currency) : null;
@@ -77,6 +84,7 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
           {results && (
             <p className="text-muted-foreground" aria-live="polite">
               {results.total} {results.total === 1 ? "result" : "results"}
+              {filters.checkIn && <> available {formatDays(filters.checkIn, filters.checkOut)}</>}
             </p>
           )}
         </div>
@@ -144,7 +152,7 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
             <>
               <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                 {results.items.map((l) => (
-                  <ListingCard key={l.id} listing={l} />
+                  <ListingCard key={l.id} listing={l} query={bookingQuery(filters)} />
                 ))}
               </div>
               <Pagination filters={filters} page={results.page} pageCount={Math.ceil(results.total / results.pageSize)} />
@@ -164,7 +172,7 @@ function EmptyState({ type }: { type?: string }) {
       </span>
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-bold">Nothing matches these filters</h2>
-        <p className="text-muted-foreground">Try another place, fewer guests or a wider price range.</p>
+        <p className="text-muted-foreground">Try other dates, another place, fewer guests or a wider price range.</p>
       </div>
       <Link href={listingsHref({ type })} className={buttonVariants({ variant: "outline" })}>
         Clear filters

@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BedDoubleIcon, ChevronLeftIcon, CompassIcon, LogInIcon, LogOutIcon } from "lucide-react";
+import { BedDoubleIcon, ChevronLeftIcon, CompassIcon, LogInIcon, LogOutIcon, PencilIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { AddBookingToTrip, DeleteTripButton, RemoveFromTrip } from "@/components/trips/trip-booking-controls";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -76,7 +77,13 @@ async function TripView({ params }: { params: Promise<{ id: string }> }) {
         <Link href="/trips" className="flex w-fit items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-forest">
           <ChevronLeftIcon className="size-4" aria-hidden="true" /> All trips
         </Link>
-        <h1 className="font-display text-4xl tracking-[-0.02em] sm:text-5xl">{trip.title}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <h1 className="font-display text-4xl tracking-[-0.02em] sm:text-5xl">{trip.title}</h1>
+          <Link href={`/trips/${trip.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+            <PencilIcon data-icon="inline-start" aria-hidden="true" />
+            Edit trip
+          </Link>
+        </div>
         <p className="text-lg text-muted-foreground">
           {formatDays(trip.startDate, trip.endDate)} · {days.length} {days.length === 1 ? "day" : "days"}
           {totals.size > 0 && <> · {[...totals].map(([cur, n]) => formatPrice(n, cur)).join(" + ")} booked</>}

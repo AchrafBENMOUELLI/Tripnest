@@ -1,4 +1,5 @@
 import { StarIcon } from "lucide-react";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import type { Review } from "@/types";
 
@@ -45,12 +46,7 @@ export function ReviewsList({
           {reviews.map((r) => (
             <li key={r.id} className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sand font-bold text-ink"
-                >
-                  {r.user.firstName[0]}
-                </span>
+                <UserAvatar user={r.user} className="size-11 bg-sand text-ink" />
                 <div>
                   <p className="font-bold">
                     {r.user.firstName} {r.user.lastName[0]}.

@@ -10,7 +10,16 @@ import { Photo } from "./photo";
  * A listing in a grid. The heart sits outside the link (a button inside a link isn't valid HTML).
  * `saved` can be passed in; otherwise it's read from the signed-in user's favorites (cached per request).
  */
-export async function ListingCard({ listing, saved }: { listing: ListingCardData; saved?: boolean }) {
+export async function ListingCard({
+  listing,
+  saved,
+  query = "",
+}: {
+  listing: ListingCardData;
+  saved?: boolean;
+  /** e.g. "?checkIn=...&guests=2": the listing page pre-fills its booking card with it. */
+  query?: string;
+}) {
   const { destination } = listing;
   const isStay = listing.type === "STAY";
   const isSaved = saved ?? (await getFavoriteIds()).has(listing.id);
@@ -24,7 +33,7 @@ export async function ListingCard({ listing, saved }: { listing: ListingCardData
 
   return (
     <div className="group relative">
-      <Link href={`/listings/${listing.id}`} className="flex flex-col gap-3 rounded-2xl outline-offset-4">
+      <Link href={`/listings/${listing.id}${query}`} className="flex flex-col gap-3 rounded-2xl outline-offset-4">
         <Photo
           src={listing.imageUrls[0]}
           alt={listing.title}

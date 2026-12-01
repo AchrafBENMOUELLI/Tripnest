@@ -18,6 +18,10 @@ type BookingCardProps = {
   price: string;
   currency: string;
   maxGuests: number;
+  /** From the search (?checkIn=&checkOut=&guests=), so the card starts with the trip being planned. */
+  initial?: { checkIn?: string; checkOut?: string; guests?: string };
+  /** The traveler's trips (signed in), to file the booking under one. Empty when signed out. */
+  trips?: { id: number; title: string; startDate: string; endDate: string }[];
   className?: string;
 };
 
@@ -35,18 +39,22 @@ function nightsBetween(start: string, end: string) {
   return Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS);
 }
 
-export function BookingCard({ listingId, type, price, currency, maxGuests, className }: BookingCardProps) {
+export function BookingCard({ listingId, type, price, currency, maxGuests, initial, trips = [], className }: BookingCardProps) {
   const router = useRouter();
   const isStay = type === "STAY";
   const uid = useId(); // unique ids: earlier visited listing pages stay mounted (hidden)
   const [today] = useState(() => isoDate(new Date()));
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
-  const [guests, setGuests] = useState(1);
+  const [start, setStart] = useState(initial?.checkIn ?? "");
+  const [end, setEnd] = useState(isStay ? (initial?.checkOut ?? "") : "");
+  const [guests, setGuests] = useState(() => Math.min(Math.max(Number(initial?.guests) || 1, 1), maxGuests));
+  const [tripChoice, setTripChoice] = useState<string | null>(null); // null: follow the dates
   const [error, setError] = useState<string | null>(null);
   const [booked, setBooked] = useState<{ id: number; total: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
+  // Suggest the trip whose dates contain the chosen day, until the traveler picks one.
+  const suggested = trips.find((t) => start && start >= t.startDate.slice(0, 10) && start <= t.endDate.slice(0, 10));
+  const tripId = tripChoice ?? (suggested ? String(suggested.id) : "");
   const nights = isStay && start && end ? nightsBetween(start, end) : 0;
   const units = isStay ? nights : guests; // what the price is multiplied by
   const total = units > 0 ? Number(price) * units : null;
@@ -65,7 +73,13 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
     if (isStay && !end) return setError("Choose your check-out date.");
     if (isStay && nights < 1) return setError("Check-out must be after check-in.");
     startTransition(async () => {
-      const result = await createBooking({ listingId, startDate: start, endDate: isStay ? end : undefined, guests });
+      const result = await createBooking({
+        listingId,
+        startDate: start,
+        endDate: isStay ? end : undefined,
+        guests,
+        tripId: tripId ? Number(tripId) : undefined,
+      });
       if (result.ok) return setBooked({ id: result.booking.id, total: result.booking.totalPrice });
       // Booking needs an account: sign in first, then come back to this listing.
       if (result.needsLogin) return router.push(`/login?next=${encodeURIComponent(`/listings/${listingId}`)}`);
@@ -163,6 +177,27 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, class
           </select>
         </div>
       </div>
+
+      {trips.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${uid}-trip`} className="text-sm font-bold">
+            Add to a trip <span className="font-normal text-muted-foreground">(optional)</span>
+          </Label>
+          <select
+            id={`${uid}-trip`}
+            value={tripId}
+            onChange={(e) => setTripChoice(e.target.value)}
+            className="h-11 rounded-xl border border-input bg-white px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <option value="">No trip</option>
+            {trips.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="rounded-xl bg-danger-bg px-3 py-2 text-sm font-semibold text-danger">
