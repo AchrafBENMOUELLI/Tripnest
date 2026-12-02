@@ -90,6 +90,8 @@
   --secondary: #e3eee7; /* mint */
   --secondary-foreground: #1d4d3a;
   --muted: #f3f0ea;
+  --skeleton: #dcd2bf; /* loading placeholders: darker than muted so they read on white */
+  --skeleton-shine: rgb(255 255 255 / 0.85);
   --muted-foreground: #5b635e;
   --accent: #eadfcb; /* sand */
   --accent-foreground: #16201b;
@@ -127,6 +129,8 @@
   --secondary: #1f4d3a;
   --secondary-foreground: #f5f0e6;
   --muted: #1f4d3a;
+  --skeleton: #24543f;
+  --skeleton-shine: rgb(255 255 255 / 0.1);
   --muted-foreground: #c8cdbf;
   --accent: #2e6b50;
   --accent-foreground: #f5f0e6;
@@ -172,20 +176,31 @@
   }
 }
 
+/* A soft breathing on top of the sweep, so placeholders are noticed even at a glance. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.75;
+  }
+}
+
 @layer components {
   .skeleton {
     position: relative;
     overflow: hidden;
-    background-color: var(--muted);
+    background-color: var(--skeleton);
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
   }
   .skeleton::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
-    animation: skeleton-sweep 1.6s ease-in-out infinite;
+    background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
   }
   @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
     .skeleton::after {
       animation: none;
       display: none;

@@ -13,7 +13,15 @@ export class ApiError extends Error {
   }
 }
 
+// Development only: DEMO_DELAY_MS=1500 in .env.local slows every page read by that much, so the
+// loading skeletons can be seen. Ignored in production builds and in the browser.
+const DEMO_DELAY_MS =
+  typeof window === "undefined" && process.env.NODE_ENV !== "production" ? Number(process.env.DEMO_DELAY_MS) || 0 : 0;
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  if (DEMO_DELAY_MS > 0 && (init?.method ?? "GET") === "GET") {
+    await new Promise((resolve) => setTimeout(resolve, DEMO_DELAY_MS));
+  }
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
