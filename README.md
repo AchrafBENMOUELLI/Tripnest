@@ -78,9 +78,25 @@ Tripnest/
 ## Getting started
 
 ### Requirements
-- **Node.js 22** or newer
-- **Docker Desktop** (for the database)
-- Git
+
+**To run TripNest** (website, API, database):
+
+| Tool | Why | Get it |
+|---|---|---|
+| **Node.js 22** or newer | Runs the API and the website | https://nodejs.org |
+| **Docker Desktop** | Runs the PostgreSQL database (image `postgres:17-alpine`, about 420 MB, downloaded automatically) | https://www.docker.com/products/docker-desktop |
+| **Git** | To clone the project | https://git-scm.com |
+
+**Optional, only for the extra features.** TripNest works without them; each feature stays off until you set it up:
+
+| Feature | What you need | Disk space | Section |
+|---|---|---|---|
+| Search in your own words, "What guests say" | [Ollama](https://ollama.com) + the model: `ollama pull llama3.2` | about 2 GB (model) | [Free local AI](#free-local-ai-ollama) |
+| Emails, daily report, unpaid booking reminders | Docker images `n8nio/n8n` and `axllent/mailpit`, downloaded by `docker compose --profile automation up -d` | about 2.5 GB | [Automation](#automation-n8n--mailpit) |
+| Monitoring dashboard | Docker images `prom/prometheus` and `grafana/grafana`, downloaded by `docker compose --profile monitoring up -d` | about 2.3 GB | [Monitoring](#monitoring-prometheus--grafana) |
+| Code quality analysis | Docker images `sonarqube:community` and `sonarsource/sonar-scanner-cli` | about 4 GB | [Code quality](#code-quality-sonarqube) |
+
+Everything is free and runs on your computer: no account, no API key, no paid service.
 
 ### 1. Clone the repository
 ```bash
@@ -123,6 +139,31 @@ npm install
 npm run dev
 ```
 The website runs on **http://localhost:3001**.
+
+### 5. Optional: more demo data
+For a fuller site (more hosts, travelers, listings, reviews and bookings), in `tripnestbackend`:
+```bash
+npm run db:seed:demo
+```
+It only adds rows: your own accounts and data are kept. See [Demo accounts](#demo-accounts).
+
+### Already have the project? After a `git pull`
+New features can add packages and database changes. Run this after pulling, in this order:
+```bash
+docker compose up -d                  # the database must be running
+
+cd tripnestbackend
+npm install                           # new packages (also regenerates the Prisma client)
+npx prisma migrate deploy             # applies new database changes, keeps your data
+
+cd ../tripnestfrontend
+npm install
+```
+Then restart the API (`npm run start:dev`) and the website (`npm run dev`).
+
+- **`migrate deploy`, not `db:reset`:** deploy only adds what's new. `npm run db:reset` deletes all data and reloads the demo data.
+- **New settings** appear in the `.env.example` files with an explanation. A missing optional setting just leaves its feature off; nothing breaks.
+- If the API fails with an error about a missing column (`reviewSummary`, `reminderSentAt`...), the migrations weren't applied: run `npx prisma migrate deploy`.
 
 ---
 
