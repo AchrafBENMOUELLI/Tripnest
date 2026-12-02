@@ -43,6 +43,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
+| AI | Search in your own words with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
 | Automation | [n8n](https://n8n.io) workflows (booking emails, daily report, unpaid bookings), Mailpit as a local inbox |
 | Monitoring | `/health`, `/ready` (`@nestjs/terminus`), `/metrics` (`prom-client`), Prometheus, Grafana |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
@@ -63,7 +64,7 @@ Tripnest/
 ├── tripnestbackend/        NestJS API (port 3000)
 │   ├── prisma/             schema, migrations, seed data
 │   ├── src/modules/        auth, users, countries, destinations,
-│   │                       listings, bookings, trips, reviews, automation
+│   │                       listings, bookings, trips, reviews, automation, ai
 │   └── test/               feature tests (the real API + a test database)
 └── tripnestfrontend/       Next.js website (port 3001)
     └── src/
@@ -203,8 +204,8 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (45) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (63) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics, the n8n endpoints | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Backend unit tests** (58) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (65) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
 | **Frontend unit tests** (22) | Price formatting per currency, dates, search filters, booking statuses, pagination | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
@@ -278,6 +279,32 @@ Then use the site for a minute and watch the dashboard. To edit dashboards, sign
 The dashboard is a file, [monitoring/grafana/dashboards/tripnest-api.json](monitoring/grafana/dashboards/tripnest-api.json). After editing it, restart Grafana: `docker compose --profile monitoring restart grafana`. Prometheus' settings are in [monitoring/prometheus/prometheus.yml](monitoring/prometheus/prometheus.yml).
 
 To stop: `docker compose --profile monitoring stop`.
+
+---
+
+## Search in your own words (free local AI)
+
+On the home page, the **Describe it** tab takes one sentence, for example *"a riad in Morocco from 10 to 14 May for 2"*, and opens the results with the matching filters (country, dates, guests, price, stay or experience). The filters show as chips, so you can see what was understood and remove any.
+
+It's **free**: the sentence is read by [Ollama](https://ollama.com), a model running on your own computer. No account, no API key, nothing leaves the machine.
+
+**Set it up once:**
+1. Install Ollama from https://ollama.com and download the model (about 2 GB):
+   ```bash
+   ollama pull llama3.2
+   ```
+2. In `tripnestbackend/.env`:
+   ```
+   OLLAMA_URL=http://localhost:11434
+   OLLAMA_MODEL=llama3.2
+   ```
+3. Restart the API.
+
+Without Ollama (or with `OLLAMA_URL` empty), the tab says the feature is off and the normal search works as usual.
+
+**How it stays reliable with a small model:** the model only proposes; the API checks. Plain code reads what it can be sure of (TripNest's places, "for 4", "under 200", "this weekend", "3 nights"), the model fills the fuzzy rest ("10 to 14 May", stay or activity), and its values are kept only if the sentence actually mentions them, so it can't invent dates or a destination. The rules are in [search-interpreter.ts](tripnestbackend/src/modules/ai/search-interpreter.ts), with tests built from real wrong answers of the model.
+
+The first search after a while can take a minute: Ollama loads the model into memory, then keeps it for 30 minutes and answers in about a second.
 
 ---
 

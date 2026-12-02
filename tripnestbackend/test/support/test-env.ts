@@ -11,4 +11,5 @@ export const testEnv = {
   APP_URL: 'http://localhost:3001',
   AUTOMATION_API_KEY: 'e2e-automation-key',
   N8N_WEBHOOK_URL: '', // no events sent during tests
+  OLLAMA_URL: '', // no AI during tests: /ai/search answers 503
 };

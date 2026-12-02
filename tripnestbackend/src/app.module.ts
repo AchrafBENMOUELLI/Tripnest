@@ -14,6 +14,7 @@ import { ListingsModule } from './modules/listings/listings.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
+import { AiModule } from './modules/ai/ai.module.js';
 import { AutomationModule } from './modules/automation/automation.module.js';
 import { HealthModule } from './observability/health.module.js';
 import { MetricsModule } from './observability/metrics.module.js';
@@ -39,6 +40,7 @@ import { MetricsModule } from './observability/metrics.module.js';
     ListingsModule,
     BookingsModule,
     AutomationModule, // n8n: booking events out, /automation/* in
+    AiModule, // free local AI (Ollama): search in plain words
     TripsModule,
     ReviewsModule,
   ],
