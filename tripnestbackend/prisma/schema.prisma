@@ -34,22 +34,22 @@ enum PaymentStatus {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
   passwordHash String // scrypt hash from PasswordHasher, never returned by the API
-  firstName String
-  lastName  String
-  phone     String?
-  avatarUrl String?
-  role      Role     @default(TRAVELER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  firstName    String
+  lastName     String
+  phone        String?
+  avatarUrl    String?
+  role         Role     @default(TRAVELER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  listings  Listing[] // as a provider
-  bookings  Booking[]
-  trips     Trip[]
-  reviews   Review[]
-  favorites Favorite[]
+  listings       Listing[] // as a provider
+  bookings       Booking[]
+  trips          Trip[]
+  reviews        Review[]
+  favorites      Favorite[]
   passwordResets PasswordReset[]
 }
 
@@ -112,15 +112,16 @@ model Listing {
 }
 
 model Booking {
-  id            Int           @id @default(autoincrement())
-  startDate     DateTime
-  endDate       DateTime? // null for single-day experiences
-  guests        Int           @default(1)
-  totalPrice    Decimal       @db.Decimal(10, 2)
-  status        BookingStatus @default(PENDING)
-  paymentStatus PaymentStatus @default(UNPAID)
-  paidAt        DateTime?
-  createdAt     DateTime      @default(now())
+  id             Int           @id @default(autoincrement())
+  startDate      DateTime
+  endDate        DateTime? // null for single-day experiences
+  guests         Int           @default(1)
+  totalPrice     Decimal       @db.Decimal(10, 2)
+  status         BookingStatus @default(PENDING)
+  paymentStatus  PaymentStatus @default(UNPAID)
+  paidAt         DateTime?
+  reminderSentAt DateTime? // set by the n8n "unpaid booking" workflow, so a traveler is reminded once
+  createdAt      DateTime      @default(now())
 
   userId    Int
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)

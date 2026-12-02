@@ -43,6 +43,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
+| Automation | [n8n](https://n8n.io) workflows (booking emails, daily report, unpaid bookings), Mailpit as a local inbox |
 | Monitoring | `/health`, `/ready` (`@nestjs/terminus`), `/metrics` (`prom-client`), Prometheus, Grafana |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
 
@@ -52,14 +53,17 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ```
 Tripnest/
-├── docker-compose.yml      PostgreSQL (port 5433), SonarQube ("quality"), Prometheus + Grafana ("monitoring")
+├── docker-compose.yml      PostgreSQL (port 5433), SonarQube ("quality"), Prometheus + Grafana ("monitoring"),
+│                           n8n + Mailpit ("automation")
+├── automation/n8n/         n8n workflows (JSON)
 ├── monitoring/             Prometheus config, Grafana data source and dashboard
 ├── sonar-project.properties  SonarQube analysis settings
 ├── scripts/sonar.mjs       tests with coverage + SonarQube analysis in one command
+├── scripts/n8n.mjs         loads the n8n workflows (or runs one now)
 ├── tripnestbackend/        NestJS API (port 3000)
 │   ├── prisma/             schema, migrations, seed data
 │   ├── src/modules/        auth, users, countries, destinations,
-│   │                       listings, bookings, trips, reviews
+│   │                       listings, bookings, trips, reviews, automation
 │   └── test/               feature tests (the real API + a test database)
 └── tripnestfrontend/       Next.js website (port 3001)
     └── src/
@@ -133,6 +137,8 @@ All demo accounts use the password **`password123`**.
 
 The seed data includes Tunisia (TND) with 6 destinations and 9 listings, Morocco (MAD) with Marrakech, a sample trip with two bookings, a review and a favorite.
 
+For a fuller site, add the **demo data** on top: `cd tripnestbackend && npm run db:seed:demo`. It adds two hosts (`leila@tripnest.tn`, `youssef@tripnest.ma`), eight travelers (`ines@example.com`, `mehdi@example.com`...), 18 more listings (Marrakech included), 37 reviews and bookings in every state. It only adds rows, so your own accounts and data are kept; running it twice does nothing.
+
 ---
 
 ## What is simulated
@@ -142,7 +148,7 @@ This project is for training, so a few things are simulated:
 | Feature | How it works here |
 |---|---|
 | **Payments** | Clicking **Pay** marks the booking as paid and confirmed. No card, no payment provider. |
-| **Emails** | "Forgot password" doesn't send an email. The reset link is printed in the terminal where the API runs, on a line starting with `[simulated email to …]`. Copy it into your browser. |
+| **Emails** | Booking emails and reports are sent by n8n to Mailpit, a local inbox (see [Automation](#automation-n8n--mailpit)). "Forgot password" doesn't send an email. The reset link is printed in the terminal where the API runs, on a line starting with `[simulated email to …]`. Copy it into your browser. |
 | **Photos** | Listings and destinations use photo **links**. There's no file upload. |
 
 ---
@@ -197,9 +203,9 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (38) | Booking prices and rules, sign-in, password reset, role checks, input validation. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (58) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (15) | Price formatting per currency, dates, search filters, booking statuses | `tripnestfrontend/src/**/*.test.ts` |
+| **Backend unit tests** (45) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (63) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics, the n8n endpoints | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Frontend unit tests** (22) | Price formatting per currency, dates, search filters, booking statuses, pagination | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 
@@ -272,6 +278,58 @@ Then use the site for a minute and watch the dashboard. To edit dashboards, sign
 The dashboard is a file, [monitoring/grafana/dashboards/tripnest-api.json](monitoring/grafana/dashboards/tripnest-api.json). After editing it, restart Grafana: `docker compose --profile monitoring restart grafana`. Prometheus' settings are in [monitoring/prometheus/prometheus.yml](monitoring/prometheus/prometheus.yml).
 
 To stop: `docker compose --profile monitoring stop`.
+
+---
+
+## Automation (n8n + Mailpit)
+
+[n8n](https://n8n.io) runs three workflows around bookings. Their emails go to **Mailpit**, a local inbox: nothing is really sent, and everything stays on your machine.
+
+| Workflow | When | What it does |
+|---|---|---|
+| **Booking emails** | A booking is created, paid or cancelled | Emails the traveler and the host: request received, receipt, cancellation (with refund if it was paid) |
+| **Daily report** | Every day at 8:00 | Emails the admin yesterday's numbers: bookings, payments, revenue per currency, new reviews (low ratings highlighted), new accounts |
+| **Unpaid bookings** | Every hour | A booking still unpaid after 24 h gets one reminder; after 72 h it's cancelled and its dates are freed |
+
+| URL | What it is |
+|---|---|
+| http://localhost:8025 | Mailpit: every email sent by the workflows |
+| http://localhost:5679 | n8n: the workflows and each run's details (create your local n8n account on the first visit) |
+
+**Set it up once:**
+1. Put the same key in `.env` (repo root) and `tripnestbackend/.env`, plus the webhook URL in `tripnestbackend/.env`:
+   ```bash
+   # generate a key:
+   node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
+   ```
+   ```
+   # .env (repo root)
+   AUTOMATION_API_KEY=<the key>
+   # tripnestbackend/.env
+   AUTOMATION_API_KEY=<the key>
+   N8N_WEBHOOK_URL=http://localhost:5679/webhook/tripnest-events
+   ```
+2. Start n8n and Mailpit, load the workflows, and (re)start the API so it reads the new settings:
+   ```bash
+   docker compose --profile automation up -d
+   node scripts/n8n.mjs
+   cd tripnestbackend && npm run start:dev
+   ```
+
+**Try it:** book something on the site, pay, then cancel, and watch the emails arrive in Mailpit. To run the scheduled workflows now instead of waiting:
+```bash
+node scripts/n8n.mjs run report    # the daily report
+node scripts/n8n.mjs run unpaid    # reminders and expiries
+```
+With the demo data (`npm run db:seed:demo`), the unpaid run has a booking to remind and one to expire.
+
+**How it connects:**
+- The API posts an event to n8n after each booking change (`N8N_WEBHOOK_URL`). With the variable empty (tests, CI) nothing is sent, and n8n being down never breaks a booking.
+- n8n calls the API's `/automation/*` routes (unpaid bookings, mark reminded, expire, daily report) with the `x-automation-key` header. Without the key they answer 401; with no key configured they're closed.
+- The workflows are JSON files in [automation/n8n/workflows](automation/n8n/workflows). `node scripts/n8n.mjs` imports and publishes them; re-running it updates them. If you change a workflow in the n8n editor, export it over its file (n8n menu **⋯ → Download**), or the next import replaces your edits.
+- The reminder and expiry delays are at the top of the **Decide** node in *TripNest: unpaid bookings*. The daily report goes to `TRIPNEST_ADMIN_EMAIL` and the schedule's time zone is `N8N_TIMEZONE`, both in [docker-compose.yml](docker-compose.yml).
+
+To stop: `docker compose --profile automation stop`.
 
 ---
 

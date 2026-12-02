@@ -3,6 +3,7 @@
 #   docker compose --profile quality up -d        SonarQube on http://localhost:9000
 #   docker compose run --rm sonar-scanner         analyze the code (see README > Code quality)
 #   docker compose --profile monitoring up -d     Prometheus on :9090, Grafana on http://localhost:3002
+#   docker compose --profile automation up -d     n8n on http://localhost:5679, Mailpit inbox on http://localhost:8025
 services:
   db:
     image: postgres:17-alpine
@@ -79,6 +80,46 @@ services:
       - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
       - tripnest-grafana-data:/var/lib/grafana
 
+  # Automation: n8n runs the workflows in automation/n8n/workflows (emails, daily report, unpaid bookings).
+  # Mailpit is a fake mail server: every email lands in its inbox, nothing is really sent.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: tripnest-mailpit
+    profiles: ["automation"]
+    environment:
+      MP_MAX_MESSAGES: 1000 # oldest emails are dropped past this
+    ports:
+      - "8025:8025" # inbox in the browser, and the HTTP API n8n sends through
+      - "1025:1025" # SMTP, for anything that prefers it
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: tripnest-n8n
+    profiles: ["automation"]
+    depends_on:
+      - mailpit
+    environment:
+      GENERIC_TIMEZONE: ${N8N_TIMEZONE:-Africa/Tunis} # when "every day at 8:00" happens
+      TZ: ${N8N_TIMEZONE:-Africa/Tunis}
+      WEBHOOK_URL: http://localhost:5679/
+      N8N_DIAGNOSTICS_ENABLED: "false" # nothing leaves this machine
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" # the workflows read the settings below with $env
+      # Read by the workflows:
+      TRIPNEST_API_URL: http://host.docker.internal:3000
+      TRIPNEST_APP_URL: http://localhost:3001
+      TRIPNEST_ADMIN_EMAIL: admin@tripnest.tn # who gets the daily report
+      MAILPIT_URL: http://mailpit:8025
+      AUTOMATION_API_KEY: ${AUTOMATION_API_KEY:-} # from the .env next to this file, same as tripnestbackend/.env
+    ports:
+      - "5679:5678" # 5678 may be taken by another n8n
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # reach the API running on this machine
+    volumes:
+      - tripnest-n8n-data:/home/node/.n8n
+      - ./automation/n8n/workflows:/workflows:ro # imported by scripts/n8n.mjs
+
 volumes:
   tripnest-db-data:
   tripnest-sonarqube-data:
@@ -86,3 +127,4 @@ volumes:
   tripnest-sonarqube-logs:
   tripnest-prometheus-data:
   tripnest-grafana-data:
+  tripnest-n8n-data:

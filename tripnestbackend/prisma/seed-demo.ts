@@ -123,20 +123,21 @@ const reviews: [string, string, number][] = [
   ['sarah', 'Pottery workshop in Guellala', 4], ['mehdi', 'Ribat and medina tour', 4], ['nour', 'Seaside apartment', 4],
 ];
 
-// [traveler, listing title, start (YYYY-MM-DD), nights or guests, state]: upcoming and recent bookings
+// [traveler, listing title, start (YYYY-MM-DD), nights or guests, state, made how many hours ago]: upcoming bookings
 // for the hosts' dashboards and the admin pages.
 type State = 'confirmed' | 'pending' | 'cancelled' | 'refunded';
-const upcoming: [string, string, string, number, State][] = [
+// Pending ones have different ages for the n8n "unpaid bookings" workflow: 80 h (expires), 30 h (reminder), 2 h (nothing yet).
+const upcoming: [string, string, string, number, State, number?][] = [
   ['ines', 'Riad Dar Zitoun', '2027-01-14', 4, 'confirmed'],
   ['mehdi', 'Houch with a private patio', '2027-02-05', 5, 'confirmed'],
-  ['sarah', 'Desert camp under the stars', '2027-02-20', 2, 'pending'],
+  ['sarah', 'Desert camp under the stars', '2027-02-20', 2, 'pending', 80],
   ['lucas', 'Garden villa in Hammamet', '2027-07-10', 7, 'confirmed'],
   ['emma', 'Jemaa el-Fna night food tour', '2027-01-16', 2, 'confirmed'],
   ['omar', 'Blue door suite', '2027-03-03', 3, 'cancelled'],
-  ['nour', 'Flamingo boat trip to Ras Rmel', '2027-05-22', 4, 'pending'],
+  ['nour', 'Flamingo boat trip to Ras Rmel', '2027-05-22', 4, 'pending', 30],
   ['yasmine', 'Palmeraie pool house', '2027-04-01', 6, 'refunded'],
   ['sarah', 'Carthage and the Bardo in a day', '2027-03-12', 2, 'confirmed'],
-  ['lucas', 'Atlas mountains and Berber villages', '2027-01-18', 3, 'pending'],
+  ['lucas', 'Atlas mountains and Berber villages', '2027-01-18', 3, 'pending', 2],
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -186,7 +187,9 @@ async function main() {
 
   // A booking with its price worked out like the API does: per night for stays, per person for experiences.
   // `amount` is the number of nights (stays) or guests (experiences).
-  const book = (userId: number, title: string, start: Date, amount: number, state: State | 'past') => {
+  // Past bookings were made a month before the stay; upcoming ones `hoursAgo` (10 days by default), never in the future.
+  const book = (userId: number, title: string, start: Date, amount: number, state: State | 'past', hoursAgo = 240) => {
+    const createdAt = state === 'past' ? addDays(start, -30) : new Date(Date.now() - hoursAgo * 3_600_000);
     const l = listing(title);
     const isStay = l.type === 'STAY';
     const guests = isStay ? Math.min(2, l.maxGuests) : amount;
@@ -201,8 +204,8 @@ async function main() {
         totalPrice: l.price.mul(amount),
         status: state === 'pending' ? 'PENDING' : state === 'cancelled' || state === 'refunded' ? 'CANCELLED' : 'CONFIRMED',
         paymentStatus: state === 'refunded' ? 'REFUNDED' : paid ? 'PAID' : 'UNPAID',
-        paidAt: paid ? addDays(start, -20) : null,
-        createdAt: addDays(start, -30),
+        paidAt: paid ? new Date(createdAt.getTime() + 3_600_000) : null,
+        createdAt,
       },
     });
   };
@@ -226,8 +229,8 @@ async function main() {
       },
     });
   }
-  for (const [traveler, title, start, amount, state] of upcoming) {
-    await book(users[traveler], title, day(start), amount, state);
+  for (const [traveler, title, start, amount, state, hoursAgo] of upcoming) {
+    await book(users[traveler], title, day(start), amount, state, hoursAgo);
   }
 
   // Sami (the sample traveler) gets more favorites and a second trip.

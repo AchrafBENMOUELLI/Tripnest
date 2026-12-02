@@ -1,0 +1,270 @@
+{
+  "id": "TripNestUnpaid01",
+  "name": "TripNest: unpaid bookings",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Unpaid bookings\nEvery hour: a booking still unpaid after **24 h** gets one reminder email; after **72 h** it is cancelled so its dates free up (the booking-emails workflow then tells the traveler and the host).\n\nThe hours are at the top of **Decide**.",
+        "width": 620,
+        "height": 200,
+        "color": 7
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000203",
+      "name": "Note 202",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000204",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7a1c0000-0000-4000-8000-000000000205",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.TRIPNEST_API_URL }}/automation/unpaid-bookings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-automation-key",
+              "value": "={{ $env.AUTOMATION_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000206",
+      "name": "Get unpaid bookings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Email helpers (the same in every TripNest workflow) ----\nconst BRAND = '#1d4d3a';\nconst esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst day = (iso) => new Date(iso.length === 10 ? iso + 'T00:00:00Z' : iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });\nconst dates = (b) => (b.endDate ? day(b.startDate) + ' to ' + day(b.endDate) : day(b.startDate));\nconst money = (amount, currency) => new Intl.NumberFormat('en-GB', { style: 'currency', currency, currencyDisplay: 'code' }).format(Number(amount));\nconst count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');\nconst guests = (n) => count(n, 'guest');\n\n/** A TripNest email: heading, intro, a table of details, an optional button and note. */\nfunction layout({ heading, intro, rows = [], button, note, extraHtml = '' }) {\n  const cell = 'padding:10px 0;border-bottom:1px solid #ece7dd;font-size:14px;';\n  const table = rows.length\n    ? '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;margin:20px 0 24px\">' +\n      rows.map(([k, v]) => '<tr><td style=\"' + cell + 'color:#5b635e\">' + esc(k) + '</td><td style=\"' + cell + 'text-align:right;font-weight:600\">' + esc(v) + '</td></tr>').join('') +\n      '</table>'\n    : '';\n  const cta = button\n    ? '<a href=\"' + esc(button.url) + '\" style=\"display:inline-block;background:' + BRAND + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:999px\">' + esc(button.label) + '</a>'\n    : '';\n  return '<!doctype html><html><body style=\"margin:0;background:#f7f5f0;font-family:Helvetica,Arial,sans-serif;color:#16201b\">' +\n    '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding:32px 16px\"><tr><td align=\"center\">' +\n    '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:20px\"><tr><td style=\"padding:32px\">' +\n    '<div style=\"font-weight:700;font-size:20px;color:' + BRAND + ';margin-bottom:24px\">tripnest</div>' +\n    '<h1 style=\"font-size:22px;line-height:1.3;margin:0 0 12px\">' + esc(heading) + '</h1>' +\n    '<p style=\"font-size:15px;line-height:1.6;margin:0;color:#3a433e\">' + esc(intro) + '</p>' +\n    table + extraHtml + cta +\n    (note ? '<p style=\"font-size:13px;line-height:1.5;color:#5b635e;margin:24px 0 0\">' + esc(note) + '</p>' : '') +\n    '</td></tr></table>' +\n    '<p style=\"font-size:12px;color:#8a918c;margin:16px 0 0\">TripNest, a local training project. Sent by n8n, caught by Mailpit: nothing left this computer.</p>' +\n    '</td></tr></table></body></html>';\n}\n\n/** The same content as plain text, for mail apps that don't show HTML. */\nfunction plain({ heading, intro, rows = [], button, note, extraText = '' }) {\n  return [heading, '', intro, '', ...rows.map(([k, v]) => k + ': ' + v), extraText, button ? button.label + ': ' + button.url : '', note ?? '']\n    .filter((line, i, all) => line !== '' || all[i - 1] !== '')\n    .join('\\n');\n}\n\n/** What Mailpit's /api/v1/send expects. */\nfunction email(to, subject, parts, tag) {\n  return {\n    From: { Email: 'no-reply@tripnest.local', Name: 'TripNest' },\n    To: [{ Email: to.email, Name: to.name }],\n    Subject: subject,\n    HTML: layout(parts),\n    Text: plain(parts),\n    Tags: [tag],\n  };\n}\n// ---- End of email helpers ----\n\n// When to act, in hours after the booking was made. Lower them (e.g. 0 and 1) to try the workflow right away.\nconst REMIND_AFTER_HOURS = 24;\nconst EXPIRE_AFTER_HOURS = 72;\n\nconst out = [];\nfor (const b of $input.first().json.items) {\n  if (b.ageHours >= EXPIRE_AFTER_HOURS) {\n    // The API cancels it and sends booking.cancelled: the \"booking emails\" workflow tells both people.\n    out.push({ action: 'expire', booking: b });\n  } else if (b.ageHours >= REMIND_AFTER_HOURS && !b.reminderSentAt) {\n    const deadline = new Date(new Date(b.createdAt).getTime() + EXPIRE_AFTER_HOURS * 3600_000);\n    const left = Math.max(1, Math.round((deadline.getTime() - Date.now()) / 3600_000));\n    out.push({\n      action: 'remind',\n      booking: b,\n      email: email(b.traveler, 'Reminder: pay for ' + b.listing.title + ' to keep your booking', {\n        heading: 'Your dates are still on hold, ' + b.traveler.firstName,\n        intro: 'Your booking is waiting for payment. Pay within about ' + left + ' hours (by ' + deadline.toUTCString().slice(0, 22) + ' UTC) or it will be cancelled and the dates released.',\n        rows: [\n          ['Listing', b.listing.title],\n          ['When', dates(b)],\n          ['Guests', guests(b.guests)],\n          ['Total', money(b.totalPrice, b.currency)],\n        ],\n        button: { label: 'Pay now', url: b.links.traveler },\n        note: 'Payments on TripNest are simulated: no card is charged.',\n      }, 'reminder'),\n    });\n  }\n}\nreturn out.map((json) => ({ json }));\n"
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000207",
+      "name": "Decide",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f0c1a2b3-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "expire",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000201",
+      "name": "Expire it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TRIPNEST_API_URL }}/automation/bookings/{{ $json.booking.id }}/expire",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-automation-key",
+              "value": "={{ $env.AUTOMATION_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000208",
+      "name": "Expire the booking",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAILPIT_URL }}/api/v1/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.email) }}",
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000209",
+      "name": "Send the reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.TRIPNEST_API_URL }}/automation/bookings/{{ $('Decide').item.json.booking.id }}/reminder-sent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-automation-key",
+              "value": "={{ $env.AUTOMATION_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000210",
+      "name": "Remember the reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Get unpaid bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get unpaid bookings": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Expire it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expire it?": {
+      "main": [
+        [
+          {
+            "node": "Expire the booking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send the reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send the reminder": {
+      "main": [
+        [
+          {
+            "node": "Remember the reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Get unpaid bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

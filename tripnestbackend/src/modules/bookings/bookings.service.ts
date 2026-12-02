@@ -9,6 +9,7 @@ import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
 import { MetricsService } from '../../observability/metrics.service.js';
+import { AutomationEventsService } from '../automation/automation-events.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { CreateBookingDto } from './dto/booking.dto.js';
@@ -33,13 +34,14 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly metrics: MetricsService,
+    private readonly events: AutomationEventsService,
   ) {}
 
   async create(user: User, dto: CreateBookingDto) {
     try {
       // Serializable: two people booking the same dates at the same moment
       // can't both pass the availability check.
-      return await this.prisma.$transaction(
+      const booking = await this.prisma.$transaction(
         async (tx) => {
           const listing = await tx.listing.findFirst({ where: { id: dto.listingId, isActive: true } });
           if (!listing) throw new NotFoundException('Listing not found');
@@ -94,6 +96,9 @@ export class BookingsService {
         },
         { isolationLevel: 'Serializable' },
       );
+      // After the commit, so n8n reads the saved booking.
+      void this.events.booking('booking.created', booking.id);
+      return booking;
     } catch (e) {
       if (isPrismaError(e, 'P2034')) {
         throw new ConflictException('Someone booked at the same time, please try again');
@@ -138,6 +143,7 @@ export class BookingsService {
     });
     if (count === 0) throw new ConflictException(`This booking can't be paid (${booking.status}, ${booking.paymentStatus})`);
     this.metrics.bookingsPaid.inc();
+    void this.events.booking('booking.paid', id);
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 
@@ -153,6 +159,7 @@ export class BookingsService {
     });
     if (count === 0) throw new ConflictException('Booking is already cancelled');
     this.metrics.bookingsCancelled.inc();
+    void this.events.booking('booking.cancelled', id, { reason: 'cancelled' });
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 

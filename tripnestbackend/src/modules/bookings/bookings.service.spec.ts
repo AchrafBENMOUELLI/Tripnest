@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
+import type { AutomationEventsService } from '../automation/automation-events.service.js';
 import type { MetricsService } from '../../observability/metrics.service.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
@@ -23,13 +24,18 @@ function setup(listing: object | null, { overlapping = 0, placesTaken = 0 } = {}
       count: vi.fn().mockResolvedValue(overlapping),
       aggregate: vi.fn().mockResolvedValue({ _sum: { guests: placesTaken } }),
       // Echo what would be saved, so the test can read the computed price.
-      create: vi.fn().mockImplementation(({ data }) => Promise.resolve(data)),
+      create: vi.fn().mockImplementation(({ data }) => Promise.resolve({ id: 42, ...data })),
     },
   };
   const prisma = { $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)) };
   const metrics = { bookingsCreated: { inc: vi.fn() }, bookingsPaid: { inc: vi.fn() }, bookingsCancelled: { inc: vi.fn() } };
-  const service = new BookingsService(prisma as unknown as PrismaService, metrics as unknown as MetricsService);
-  return { service, tx, prisma, metrics };
+  const events = { booking: vi.fn().mockResolvedValue(undefined) };
+  const service = new BookingsService(
+    prisma as unknown as PrismaService,
+    metrics as unknown as MetricsService,
+    events as unknown as AutomationEventsService,
+  );
+  return { service, tx, prisma, metrics, events };
 }
 
 describe('BookingsService.create', () => {
@@ -55,6 +61,16 @@ describe('BookingsService.create', () => {
     const full = setup(experience, { placesTaken: 6 });
     await expect(full.service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 1 })).rejects.toThrow();
     expect(full.metrics.bookingsCreated.inc).not.toHaveBeenCalled();
+  });
+
+  it('tells n8n about a new booking once it is saved, and not when it is refused', async () => {
+    const ok = setup(experience);
+    await ok.service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 1 });
+    expect(ok.events.booking).toHaveBeenCalledWith('booking.created', 42);
+
+    const full = setup(experience, { placesTaken: 6 });
+    await expect(full.service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 1 })).rejects.toThrow();
+    expect(full.events.booking).not.toHaveBeenCalled();
   });
 
   it('runs in a serializable transaction (no double booking under concurrency)', async () => {

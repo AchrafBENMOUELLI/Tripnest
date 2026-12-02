@@ -1,0 +1,100 @@
+{
+  "id": "TripNestEmails01",
+  "name": "TripNest: booking emails",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Booking emails\nThe API calls this webhook after a booking is **created**, **paid** or **cancelled** (`N8N_WEBHOOK_URL` in tripnestbackend/.env).\n\nEach event becomes an email to the traveler and one to the host, delivered to **Mailpit** (http://localhost:8025).",
+        "width": 520,
+        "height": 180,
+        "color": 7
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000002",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tripnest-events",
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000003",
+      "name": "Booking event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b6f1b7a2-3c4d-4e5f-8a9b-0c1d2e3f4a5b"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Email helpers (the same in every TripNest workflow) ----\nconst BRAND = '#1d4d3a';\nconst esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst day = (iso) => new Date(iso.length === 10 ? iso + 'T00:00:00Z' : iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });\nconst dates = (b) => (b.endDate ? day(b.startDate) + ' to ' + day(b.endDate) : day(b.startDate));\nconst money = (amount, currency) => new Intl.NumberFormat('en-GB', { style: 'currency', currency, currencyDisplay: 'code' }).format(Number(amount));\nconst count = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');\nconst guests = (n) => count(n, 'guest');\n\n/** A TripNest email: heading, intro, a table of details, an optional button and note. */\nfunction layout({ heading, intro, rows = [], button, note, extraHtml = '' }) {\n  const cell = 'padding:10px 0;border-bottom:1px solid #ece7dd;font-size:14px;';\n  const table = rows.length\n    ? '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse;margin:20px 0 24px\">' +\n      rows.map(([k, v]) => '<tr><td style=\"' + cell + 'color:#5b635e\">' + esc(k) + '</td><td style=\"' + cell + 'text-align:right;font-weight:600\">' + esc(v) + '</td></tr>').join('') +\n      '</table>'\n    : '';\n  const cta = button\n    ? '<a href=\"' + esc(button.url) + '\" style=\"display:inline-block;background:' + BRAND + ';color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 24px;border-radius:999px\">' + esc(button.label) + '</a>'\n    : '';\n  return '<!doctype html><html><body style=\"margin:0;background:#f7f5f0;font-family:Helvetica,Arial,sans-serif;color:#16201b\">' +\n    '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding:32px 16px\"><tr><td align=\"center\">' +\n    '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:20px\"><tr><td style=\"padding:32px\">' +\n    '<div style=\"font-weight:700;font-size:20px;color:' + BRAND + ';margin-bottom:24px\">tripnest</div>' +\n    '<h1 style=\"font-size:22px;line-height:1.3;margin:0 0 12px\">' + esc(heading) + '</h1>' +\n    '<p style=\"font-size:15px;line-height:1.6;margin:0;color:#3a433e\">' + esc(intro) + '</p>' +\n    table + extraHtml + cta +\n    (note ? '<p style=\"font-size:13px;line-height:1.5;color:#5b635e;margin:24px 0 0\">' + esc(note) + '</p>' : '') +\n    '</td></tr></table>' +\n    '<p style=\"font-size:12px;color:#8a918c;margin:16px 0 0\">TripNest, a local training project. Sent by n8n, caught by Mailpit: nothing left this computer.</p>' +\n    '</td></tr></table></body></html>';\n}\n\n/** The same content as plain text, for mail apps that don't show HTML. */\nfunction plain({ heading, intro, rows = [], button, note, extraText = '' }) {\n  return [heading, '', intro, '', ...rows.map(([k, v]) => k + ': ' + v), extraText, button ? button.label + ': ' + button.url : '', note ?? '']\n    .filter((line, i, all) => line !== '' || all[i - 1] !== '')\n    .join('\\n');\n}\n\n/** What Mailpit's /api/v1/send expects. */\nfunction email(to, subject, parts, tag) {\n  return {\n    From: { Email: 'no-reply@tripnest.local', Name: 'TripNest' },\n    To: [{ Email: to.email, Name: to.name }],\n    Subject: subject,\n    HTML: layout(parts),\n    Text: plain(parts),\n    Tags: [tag],\n  };\n}\n// ---- End of email helpers ----\n\n// The API posts { event, reason?, booking } here after each change (see AutomationEventsService).\nconst out = [];\nfor (const item of $input.all()) {\n  const { event, reason, booking: b } = item.json.body;\n  const who = b.traveler;\n  const host = b.host;\n  const total = money(b.totalPrice, b.currency);\n  const details = [\n    ['Listing', b.listing.title],\n    ['Where', b.listing.destination + ', ' + b.listing.country],\n    ['When', dates(b)],\n    ['Guests', guests(b.guests)],\n    ['Total', total],\n  ];\n\n  if (event === 'booking.created') {\n    out.push(email(host, 'New booking request: ' + b.listing.title, {\n      heading: who.name + ' wants to book ' + b.listing.title,\n      intro: 'A new request just came in. The traveler has 72 hours to pay; you will get another email when they do.',\n      rows: [['Guest', who.name], ...details],\n      button: { label: 'See your bookings', url: b.links.host },\n    }, 'booking'));\n    out.push(email(who, 'Your booking request for ' + b.listing.title, {\n      heading: 'Thanks ' + who.firstName + ', your dates are on hold',\n      intro: 'Your booking is reserved but not confirmed yet. Pay within 72 hours to keep it; after that the dates are released.',\n      rows: details,\n      button: { label: 'Pay now', url: b.links.traveler },\n      note: 'Payments on TripNest are simulated: no card is charged.',\n    }, 'booking'));\n  } else if (event === 'booking.paid') {\n    out.push(email(who, 'Booking confirmed: ' + b.listing.title, {\n      heading: 'You are all set, ' + who.firstName,\n      intro: 'Your payment went through and ' + host.firstName + ' is expecting you. Here is your receipt.',\n      rows: [...details, ['Paid', total], ['Booking number', '#' + b.id]],\n      button: { label: 'See my bookings', url: b.links.traveler },\n    }, 'booking'));\n    out.push(email(host, who.name + ' confirmed ' + b.listing.title, {\n      heading: 'Booking confirmed and paid',\n      intro: who.name + ' paid for their booking. Get ready to welcome them!',\n      rows: [['Guest', who.name], ...details],\n      button: { label: 'See your bookings', url: b.links.host },\n    }, 'booking'));\n  } else if (event === 'booking.cancelled' && reason === 'unpaid') {\n    out.push(email(who, 'Your booking for ' + b.listing.title + ' expired', {\n      heading: 'We released your dates',\n      intro: 'We did not receive your payment within 72 hours, so the booking was cancelled. If the dates are still free, you can book again.',\n      rows: details,\n      button: { label: 'Book again', url: b.links.listing },\n    }, 'booking'));\n    out.push(email(host, 'Booking expired: ' + b.listing.title, {\n      heading: 'An unpaid booking expired',\n      intro: who.name + ' did not pay within 72 hours. The dates are open for other travelers again.',\n      rows: [['Guest', who.name], ...details],\n      button: { label: 'See your bookings', url: b.links.host },\n    }, 'booking'));\n  } else if (event === 'booking.cancelled') {\n    const refunded = b.paymentStatus === 'REFUNDED';\n    const refund = refunded ? [['Refund', total + ' (simulated)']] : [];\n    out.push(email(who, 'Booking cancelled: ' + b.listing.title, {\n      heading: 'Your booking was cancelled',\n      intro: refunded ? 'The booking is cancelled and the full amount was refunded.' : 'The booking is cancelled. Nothing was charged.',\n      rows: [...details, ...refund],\n      button: { label: 'Find another place', url: b.links.listing },\n    }, 'booking'));\n    out.push(email(host, 'Booking cancelled: ' + b.listing.title, {\n      heading: 'A booking was cancelled',\n      intro: who.name + \"'s booking was cancelled, so these dates are free again.\",\n      rows: [['Guest', who.name], ...details, ...refund],\n      button: { label: 'See your bookings', url: b.links.host },\n    }, 'booking'));\n  }\n}\nreturn out.map((json) => ({ json }));\n"
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000004",
+      "name": "Write the emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MAILPIT_URL }}/api/v1/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "7a1c0000-0000-4000-8000-000000000005",
+      "name": "Send with Mailpit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Booking event": {
+      "main": [
+        [
+          {
+            "node": "Write the emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the emails": {
+      "main": [
+        [
+          {
+            "node": "Send with Mailpit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}
