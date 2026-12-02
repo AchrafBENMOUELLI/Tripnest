@@ -1,3 +1,7 @@
+# TripNest services. Plain `docker compose up -d` starts only the database (what development needs).
+# Profiles add the rest when you ask for them:
+#   docker compose --profile quality up -d        SonarQube on http://localhost:9000
+#   docker compose run --rm sonar-scanner         analyze the code (see README > Code quality)
 services:
   db:
     image: postgres:17-alpine
@@ -12,5 +16,33 @@ services:
     volumes:
       - tripnest-db-data:/var/lib/postgresql/data
 
+  # Code quality server. Uses its embedded database: fine for a local, single-user setup.
+  sonarqube:
+    image: sonarqube:community
+    container_name: tripnest-sonarqube
+    profiles: ["quality"]
+    environment:
+      # Skips Elasticsearch's production checks (vm.max_map_count), which fail on Docker Desktop.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "9000:9000"
+    volumes:
+      - tripnest-sonarqube-data:/opt/sonarqube/data
+      - tripnest-sonarqube-extensions:/opt/sonarqube/extensions
+      - tripnest-sonarqube-logs:/opt/sonarqube/logs
+
+  # One-shot analysis: reads sonar-project.properties and the coverage reports, sends them to SonarQube.
+  sonar-scanner:
+    image: sonarsource/sonar-scanner-cli:latest
+    profiles: ["scan"]
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_TOKEN:-} # from the .env file next to this one (see README > Code quality)
+    volumes:
+      - .:/usr/src
+
 volumes:
   tripnest-db-data:
+  tripnest-sonarqube-data:
+  tripnest-sonarqube-extensions:
+  tripnest-sonarqube-logs:

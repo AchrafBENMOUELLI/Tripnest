@@ -52,7 +52,7 @@ const isUrl = (s: string) => {
 /** Same rules as the API (tripnestbackend listing.dto.ts), with messages written for hosts. */
 function validate(v: ListingFormValues) {
   const f: FieldErrors = {};
-  const int = (s: string) => (/^\d+$/.test(s) ? Number(s) : NaN);
+  const int = (s: string) => (/^\d+$/.test(s) ? Number(s) : Number.NaN);
   if (v.title.length < 3 || v.title.length > 120) f.title = "Use 3 to 120 characters.";
   if (v.description.length < 10 || v.description.length > 5000) f.description = "Describe it in at least 10 characters.";
   if (!v.destinationId) f.destinationId = "Choose where it is.";

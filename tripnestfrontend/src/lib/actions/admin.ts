@@ -37,10 +37,11 @@ export async function deleteUser(id: number): Promise<AdminResult> {
 function slugify(text: string) {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "") // the accents NFD split off
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^a-z0-9]+/g, "-") // runs of other characters become one dash...
+    .replace(/^-/, "") // ...so at most one dash to trim at each end
+    .replace(/-$/, "");
 }
 
 export async function createCountry(_prev: AdminFormState, data: FormData): Promise<AdminFormState> {

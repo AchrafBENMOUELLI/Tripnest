@@ -20,6 +20,7 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "test:e2e:cov": "vitest run --config ./vitest.config.e2e.ts --coverage",
     "postinstall": "prisma generate",
     "db:up": "docker compose -f ../docker-compose.yml up -d",
     "db:migrate": "prisma migrate dev",

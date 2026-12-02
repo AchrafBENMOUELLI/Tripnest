@@ -22,7 +22,9 @@ function readTrip(data: FormData) {
   };
 }
 
-function checkTrip(values: NonNullable<TripFormState>["values"] & {}) {
+type TripValues = NonNullable<NonNullable<TripFormState>["values"]>;
+
+function checkTrip(values: TripValues) {
   if (values.title.length < 2) return "Give your trip a name (2 characters or more).";
   if (!values.startDate || !values.endDate) return "Choose the first and last day of the trip.";
   if (values.endDate < values.startDate) return "The last day must be on or after the first day.";

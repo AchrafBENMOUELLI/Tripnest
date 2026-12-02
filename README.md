@@ -42,6 +42,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Database | PostgreSQL 17 in Docker, [Prisma 7](https://www.prisma.io) ORM |
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
+| Code quality | SonarQube (local, Docker) with test coverage |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
 
 ---
@@ -50,7 +51,9 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ```
 Tripnest/
-├── docker-compose.yml      PostgreSQL database (port 5433)
+├── docker-compose.yml      PostgreSQL (port 5433), SonarQube (profile "quality")
+├── sonar-project.properties  SonarQube analysis settings
+├── scripts/sonar.mjs       tests with coverage + SonarQube analysis in one command
 ├── tripnestbackend/        NestJS API (port 3000)
 │   ├── prisma/             schema, migrations, seed data
 │   ├── src/modules/        auth, users, countries, destinations,
@@ -212,6 +215,30 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 ### Continuous integration
 [GitHub Actions](.github/workflows/ci.yml) runs the same checks on every push and pull request, in three parallel jobs: backend (lint, types, unit tests, build), backend feature tests (with a PostgreSQL service), and frontend (lint, types, unit tests, build). The result shows as a ✓ or ✗ next to each commit on GitHub.
+
+---
+
+## Code quality (SonarQube)
+
+SonarQube runs locally in Docker and analyzes both apps: bugs, vulnerabilities, code smells, duplication and test coverage.
+
+**First time only**
+1. Start it: `docker compose --profile quality up -d`, then wait about a minute.
+2. Open http://localhost:9000 and sign in with `admin` / `admin`. SonarQube asks you to choose a new password.
+3. Create a token: **My Account → Security → Generate Tokens**, type *Global Analysis Token*. Put it in a `.env` file next to `docker-compose.yml`:
+   ```
+   SONAR_TOKEN=squ_...
+   ```
+   This file is git-ignored, so the token never reaches GitHub.
+
+**Each analysis** (with the database running, for the feature tests):
+```bash
+node scripts/sonar.mjs              # runs the tests with coverage, then the analysis (~5 min)
+node scripts/sonar.mjs --skip-tests # re-analyze using the last coverage reports
+```
+Then open http://localhost:9000/dashboard?id=tripnest. The settings are in [sonar-project.properties](sonar-project.properties).
+
+To stop SonarQube: `docker compose --profile quality stop`.
 
 ---
 
