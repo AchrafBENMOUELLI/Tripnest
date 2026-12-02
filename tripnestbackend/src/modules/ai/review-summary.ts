@@ -63,6 +63,13 @@ const GENERIC = new Set(
 /** Share of a summary's own words that must come from the reviews. */
 const GROUNDED = 0.6;
 
+/** "Kind hosts." -> "Kind hosts" (a loop, not a regex: no backtracking on long input). */
+const withoutEndPunctuation = (s: string) => {
+  let end = s.trimEnd().length;
+  while (end > 0 && '.!,;:'.includes(s[end - 1])) end--;
+  return s.slice(0, end).trim();
+};
+
 const CONTRAST = new Set(['but', 'though', 'although', 'however', 'except']);
 /** The words of a review before its first "but" / "though": the part saying what the guest liked. */
 const beforeContrast = (comment: string) => {
@@ -103,7 +110,7 @@ export function toReviewSummary(raw: unknown, reviews: ReviewInput[]): ReviewSum
   const seen = new Set<string>();
   const highlights = (Array.isArray(a.highlights) ? a.highlights : [])
     .filter((h): h is string => typeof h === 'string')
-    .map((h) => h.trim().replace(/[.!,;:]+$/, ''))
+    .map(withoutEndPunctuation)
     .filter((h) => h.length >= 3 && h.length <= 40 && h.split(/\s+/).length <= 5)
     .filter(isPraise)
     .map((h) => h.charAt(0).toUpperCase() + h.slice(1))

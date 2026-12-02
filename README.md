@@ -245,9 +245,9 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (67) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend unit tests** (83) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
 | **Backend feature tests** (65) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (22) | Price formatting per currency, dates, search filters, booking statuses, pagination | `tripnestfrontend/src/**/*.test.ts` |
+| **Frontend unit tests** (33) | Price formatting per currency, dates, search filters, booking statuses, pagination, the API client, search by description | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 
