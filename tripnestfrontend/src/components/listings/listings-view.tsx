@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ChevronLeftIcon, ChevronRightIcon, SearchXIcon, XIcon } from "lucide-react";
+import { SearchXIcon, XIcon } from "lucide-react";
 import { ListingCard } from "@/components/shared/listing-card";
 import { buttonVariants } from "@/components/ui/button";
+import { Pagination } from "@/components/shared/pagination";
+import { ListingGridSkeleton } from "@/components/shared/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tryApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
@@ -21,7 +23,9 @@ const typeTabs = [
 ] as const;
 
 export async function ListingsView({ filters }: { filters: ListingFilters }) {
-  const query = new URLSearchParams({ ...filters, pageSize: String(PAGE_SIZE) } as Record<string, string>);
+  // Only filters with a value (an undefined one would be sent as the text "undefined").
+  const query = new URLSearchParams({ pageSize: String(PAGE_SIZE) });
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
   // Prices are compared in one currency only, so a price filter needs a country.
   if (!filters.country) {
     query.delete("minPrice");
@@ -155,7 +159,14 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
                   <ListingCard key={l.id} listing={l} query={bookingQuery(filters)} />
                 ))}
               </div>
-              <Pagination filters={filters} page={results.page} pageCount={Math.ceil(results.total / results.pageSize)} />
+              <Pagination
+                page={results.page}
+                pageCount={Math.ceil(results.total / results.pageSize)}
+                total={results.total}
+                pageSize={results.pageSize}
+                noun={results.total === 1 ? "result" : "results"}
+                hrefFor={(n) => listingsHref(filters, { page: n > 1 ? String(n) : undefined })}
+              />
             </>
           )}
         </section>
@@ -181,41 +192,6 @@ function EmptyState({ type }: { type?: string }) {
   );
 }
 
-function Pagination({ filters, page, pageCount }: { filters: ListingFilters; page: number; pageCount: number }) {
-  if (pageCount <= 1) return null;
-  const pageHref = (p: number) => listingsHref(filters, { page: p > 1 ? String(p) : undefined });
-  const linkClass = buttonVariants({ variant: "outline", size: "sm" });
-  return (
-    <nav aria-label="Pages" className="flex items-center justify-center gap-3">
-      {page > 1 ? (
-        <Link href={pageHref(page - 1)} className={linkClass}>
-          <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
-          Previous
-        </Link>
-      ) : (
-        <span className={cn(linkClass, "pointer-events-none opacity-40")} aria-hidden="true">
-          <ChevronLeftIcon data-icon="inline-start" />
-          Previous
-        </span>
-      )}
-      <span className="text-sm font-semibold text-muted-foreground">
-        Page {page} of {pageCount}
-      </span>
-      {page < pageCount ? (
-        <Link href={pageHref(page + 1)} className={linkClass}>
-          Next
-          <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
-        </Link>
-      ) : (
-        <span className={cn(linkClass, "pointer-events-none opacity-40")} aria-hidden="true">
-          Next
-          <ChevronRightIcon data-icon="inline-end" />
-        </span>
-      )}
-    </nav>
-  );
-}
-
 export function ListingsViewSkeleton() {
   return (
     <div className="flex flex-col gap-8">
@@ -226,15 +202,7 @@ export function ListingsViewSkeleton() {
       </div>
       <div className="grid items-start gap-10 lg:grid-cols-[300px_1fr]">
         <Skeleton className="hidden h-[480px] rounded-3xl lg:block" />
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="flex flex-col gap-3">
-              <Skeleton className="aspect-square rounded-2xl" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-            </div>
-          ))}
-        </div>
+        <ListingGridSkeleton count={6} />
       </div>
     </div>
   );

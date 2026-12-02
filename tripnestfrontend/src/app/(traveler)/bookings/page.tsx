@@ -4,11 +4,11 @@ import Link from "next/link";
 import { CalendarIcon } from "lucide-react";
 import { BookingRow } from "@/components/bookings/booking-row";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isUpcoming } from "@/lib/booking-status";
 import { tryApi } from "@/lib/api";
 import { getCurrentUser, pageApi } from "@/lib/session";
 import type { Booking, Review } from "@/types";
+import { RowsSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "My bookings" };
 
@@ -90,13 +90,7 @@ export default function MyBookingsPage() {
         <p className="text-muted-foreground">Pay to confirm a booking, or cancel it for a full refund.</p>
       </div>
       <Suspense
-        fallback={
-          <div className="flex flex-col gap-3">
-            {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-36 rounded-3xl" />
-            ))}
-          </div>
-        }
+        fallback={<RowsSkeleton rows={3} label="Loading bookings" />}
       >
         <BookingsList />
       </Suspense>

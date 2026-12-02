@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guestOptions, SelectField } from "@/components/shared/select-field";
 import { listingsHref, type ListingFilters } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 import type { Country, Destination } from "@/types";
@@ -23,8 +24,6 @@ export type FiltersFormProps = {
 const fieldBox = "flex flex-col gap-1 rounded-2xl border border-border bg-white px-4 py-2.5 focus-within:border-forest";
 const fieldLabel = "text-xs font-bold text-muted-foreground";
 const bareControl = "h-7 w-full bg-transparent text-base font-medium outline-none";
-// Native selects add a small inner padding: pull them back in line with the labels.
-const bareSelect = `${bareControl} -ml-1 w-[calc(100%+0.25rem)]`;
 
 export function FiltersForm({ filters, countries, destinations, idPrefix, onApplied, className }: FiltersFormProps) {
   const router = useRouter();
@@ -35,7 +34,6 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
 
   // Destinations of the chosen country only; with no country, every destination grouped by country.
   const visibleDestinations = country ? destinations.filter((d) => d.country.slug === country) : destinations;
-  const groups = Map.groupBy(visibleDestinations, (d) => d.country.name);
   // A price only means something in one currency, so the price filter needs a country.
   const currency = countries.find((c) => c.slug === country)?.currency;
   const unit = filters.type === "EXPERIENCE" ? "per person" : filters.type === "STAY" ? "per night" : "per night or person";
@@ -87,40 +85,33 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
         <Label htmlFor={id("country")} className={fieldLabel}>
           Country
         </Label>
-        <select id={id("country")} value={country} onChange={(e) => onCountryChange(e.target.value)} className={bareSelect}>
-          <option value="">All countries</option>
-          {countries.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        <SelectField
+          id={id("country")}
+          value={country}
+          onValueChange={onCountryChange}
+          options={[{ value: "", label: "All countries" }, ...countries.map((c) => ({ value: c.slug, label: c.name }))]}
+          variant="bare"
+        />
       </div>
 
       <div className={fieldBox}>
         <Label htmlFor={id("destination")} className={fieldLabel}>
           Destination
         </Label>
-        <select
+        <SelectField
           id={id("destination")}
           value={destination}
-          onChange={(e) => setDestination(e.target.value)}
-          className={bareSelect}
-        >
-          <option value="">All destinations</option>
-          {[...groups].map(([countryName, list]) => (
-            <optgroup key={countryName} label={countryName}>
-              {list.map((d) => (
-                <option key={d.id} value={d.slug}>
-                  {d.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          onValueChange={setDestination}
+          options={[
+            { value: "", label: "All destinations" },
+            ...visibleDestinations.map((d) => ({ value: d.slug, label: d.name, group: d.country.name })),
+          ]}
+          variant="bare"
+        />
       </div>
 
-      <div className={cn("grid", !oneDay && "grid-cols-2 gap-2")}>
+      {/* One date per row: side by side, the sidebar is too narrow to show a full date. */}
+      <div className="grid gap-3">
         <div className={fieldBox}>
           <Label htmlFor={id("checkIn")} className={fieldLabel}>
             {oneDay ? "Date" : "Check-in"}
@@ -141,14 +132,7 @@ export function FiltersForm({ filters, countries, destinations, idPrefix, onAppl
         <Label htmlFor={id("guests")} className={fieldLabel}>
           Guests
         </Label>
-        <select id={id("guests")} name="guests" defaultValue={filters.guests ?? ""} className={bareSelect}>
-          <option value="">Any</option>
-          {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n} {n === 1 ? "guest" : "guests"}
-            </option>
-          ))}
-        </select>
+        <SelectField id={id("guests")} name="guests" defaultValue={filters.guests ?? ""} options={guestOptions(10, "Any")} variant="bare" />
       </div>
 
       <fieldset className="flex flex-col gap-2 pt-1">

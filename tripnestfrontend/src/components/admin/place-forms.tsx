@@ -5,6 +5,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { Field, FormError } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { SelectField } from "@/components/shared/select-field";
 import { createCountry, createDestination, type AdminFormState } from "@/lib/actions/admin";
 import type { Country } from "@/types";
 
@@ -58,22 +59,14 @@ export function DestinationForm({ countries }: { countries: Country[] }) {
         <Label htmlFor="dest-country" className="text-sm font-bold">
           Country
         </Label>
-        <select
+        <SelectField
           id="dest-country"
           name="countryId"
           required
           defaultValue={v?.countryId ?? ""}
-          className="h-12 rounded-xl border border-input bg-white px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <option value="" disabled>
-            Choose a country
-          </option>
-          {countries.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+          placeholder="Choose a country"
+          options={countries.map((c) => ({ value: String(c.id), label: c.name }))}
+        />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" name="name" required placeholder="Marrakech" defaultValue={v?.name} />

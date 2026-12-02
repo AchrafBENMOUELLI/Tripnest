@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Trash2Icon } from "lucide-react";
 import { deleteUser, setUserRole } from "@/lib/actions/admin";
 import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/shared/select-field";
 import type { Role } from "@/types";
 
 const roles: { value: Role; label: string }[] = [
@@ -32,19 +33,14 @@ export function UserRowActions({ id, name, role, isSelf }: { id: number; name: s
         <label htmlFor={`role-${id}`} className="sr-only">
           Role of {name}
         </label>
-        <select
+        <SelectField
           id={`role-${id}`}
           value={role}
           disabled={isSelf || pending}
-          onChange={(e) => run(() => setUserRole(id, e.target.value as Role))}
-          className="h-9 rounded-xl border border-input bg-white px-3 text-sm font-semibold outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
-        >
-          {roles.map((r) => (
-            <option key={r.value} value={r.value}>
-              {r.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={(v) => run(() => setUserRole(id, v as Role))}
+          options={roles}
+          variant="compact"
+        />
         {!isSelf &&
           (confirming ? (
             <>

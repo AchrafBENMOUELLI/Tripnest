@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/workspace/page-header";
 import { ReceivedBookingRow } from "@/components/provider/received-booking-row";
-import { Skeleton } from "@/components/ui/skeleton";
 import { isUpcoming } from "@/lib/booking-status";
 import { pageApi } from "@/lib/session";
 import type { Booking } from "@/types";
+import { RowsSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "Bookings received" };
 
@@ -53,7 +53,7 @@ export default function ProviderBookingsPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Bookings" description="Every reservation on your listings. Travelers pay to confirm; you can cancel if needed." />
-      <Suspense fallback={<Skeleton className="h-64 rounded-2xl" />}>
+      <Suspense fallback={<RowsSkeleton rows={4} thumb="date" label="Loading bookings" />}>
         <ReceivedBookings />
       </Suspense>
     </div>

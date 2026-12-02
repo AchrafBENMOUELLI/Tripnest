@@ -10,6 +10,12 @@ describe("readListingFilters", () => {
     });
   });
 
+  it("never returns empty keys (they would reach the API as the text \"undefined\")", () => {
+    const filters = readListingFilters({ page: "2" });
+    expect(filters).toEqual({ page: "2" });
+    expect(Object.values(filters)).not.toContain(undefined);
+  });
+
   it("drops dates the API would refuse", () => {
     expect(readListingFilters({ checkIn: "2027-04-10", checkOut: "2027-04-08" })).toEqual({ checkIn: "2027-04-10" });
     expect(readListingFilters({ checkOut: "2027-04-12" })).toEqual({});

@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { CountryForm, DestinationForm } from "@/components/admin/place-forms";
 import { CountryHeader, DestinationRow } from "@/components/admin/place-items";
 import { PageHeader } from "@/components/workspace/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import type { CountryWithCount, Destination } from "@/types";
+import { FormSkeleton, RowsSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "Countries & places" };
 
@@ -57,7 +57,14 @@ export default function AdminPlacesPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Countries & places" description="Add, edit or remove countries and destinations. A destination with listings, or a country with destinations, can't be deleted." />
-      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+      <Suspense
+        fallback={
+          <div className="grid items-start gap-6 xl:grid-cols-[1fr_400px]">
+            <RowsSkeleton rows={3} thumb="none" label="Loading places" />
+            <FormSkeleton sections={1} fields={3} />
+          </div>
+        }
+      >
         <Places />
       </Suspense>
     </div>

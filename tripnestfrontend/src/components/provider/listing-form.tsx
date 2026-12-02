@@ -6,6 +6,7 @@ import { BedDoubleIcon, CompassIcon } from "lucide-react";
 import { FormError } from "@/components/auth/form-parts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { SelectField } from "@/components/shared/select-field";
 import { saveListing, type ListingFormValues } from "@/lib/actions/listings";
 import { cn } from "@/lib/utils";
 import type { Destination, ListingType, ProviderListing } from "@/types";
@@ -47,7 +48,6 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
   }, [state]);
 
   const currency = destinations.find((d) => String(d.id) === destinationId)?.country.currency;
-  const groups = Map.groupBy(destinations, (d) => d.country.name);
 
   /** Label, control and error message wired together for screen readers. */
   function field(name: keyof ListingFormValues, label: string, input: (props: { id: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) => React.ReactNode, hint?: string) {
@@ -120,20 +120,15 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
         <h2 className="text-lg font-extrabold">Where and how much</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           {field("destinationId", "Destination", (p) => (
-            <select {...p} name="destinationId" value={destinationId} onChange={(e) => setDestinationId(e.target.value)} className={cn(control, "h-12")}>
-              <option value="" disabled>
-                Choose a destination
-              </option>
-              {[...groups].map(([country, list]) => (
-                <optgroup key={country} label={country}>
-                  {list.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            <SelectField
+              {...p}
+              name="destinationId"
+              value={destinationId}
+              onValueChange={setDestinationId}
+              placeholder="Choose a destination"
+              options={destinations.map((d) => ({ value: String(d.id), label: d.name, group: d.country.name }))}
+              className="scroll-mt-28"
+            />
           ))}
           {field("address", "Address (optional)", (p) => (
             <input {...p} name="address" defaultValue={values.address} maxLength={200} className={cn(control, "h-12")} autoComplete="street-address" />

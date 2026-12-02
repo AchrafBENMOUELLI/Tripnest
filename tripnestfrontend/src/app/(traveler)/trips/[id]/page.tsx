@@ -6,13 +6,13 @@ import { BedDoubleIcon, ChevronLeftIcon, CompassIcon, LogInIcon, LogOutIcon, Pen
 import { buttonVariants } from "@/components/ui/button";
 import { AddBookingToTrip, DeleteTripButton, RemoveFromTrip } from "@/components/trips/trip-booking-controls";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { bookingStatus } from "@/lib/booking-status";
 import { daysBetween, formatDays, formatWeekday } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
 import { pageApi } from "@/lib/session";
 import type { Booking, Trip } from "@/types";
+import { HeaderSkeleton, RowsSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "Trip" };
 
@@ -197,9 +197,9 @@ export default function TripPage({ params }: { params: Promise<{ id: string }> }
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col gap-6">
-          <Skeleton className="h-12 w-2/3" />
-          <Skeleton className="h-96 rounded-3xl" />
+        <div className="flex flex-col gap-10">
+          <HeaderSkeleton action />
+          <RowsSkeleton rows={5} label="Loading trip" />
         </div>
       }
     >

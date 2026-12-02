@@ -7,10 +7,12 @@ import { PageHeader } from "@/components/workspace/page-header";
 import { Photo } from "@/components/shared/photo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice, priceUnit } from "@/lib/format";
 import { pageApi } from "@/lib/session";
 import type { ProviderListing } from "@/types";
+import { RowsSkeleton } from "@/components/shared/skeletons";
+import { Pagination } from "@/components/shared/pagination";
+import { paginate } from "@/lib/paginate";
 
 export const metadata: Metadata = { title: "My listings" };
 
@@ -25,9 +27,10 @@ async function SavedNotice({ searchParams }: { searchParams: Promise<{ saved?: s
   );
 }
 
-async function ListingsTable() {
-  const listings = await pageApi<ProviderListing[]>("/listings/mine", "/provider/listings");
-  if (listings.length === 0) {
+async function ListingsTable({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const { page } = await searchParams;
+  const { items: listings, ...pages } = paginate(await pageApi<ProviderListing[]>("/listings/mine", "/provider/listings"), page, 10);
+  if (pages.total === 0) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border p-8">
         <h2 className="text-lg font-bold">No listings yet</h2>
@@ -39,38 +42,49 @@ async function ListingsTable() {
     );
   }
   return (
-    <ul className="flex flex-col gap-2">
-      {listings.map((l) => (
-        <li key={l.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-white p-3 sm:p-4">
-          <Photo src={l.imageUrls[0]} alt="" seed={l.id} kind={l.type === "STAY" ? "stay" : "experience"} className="size-16 shrink-0 rounded-xl" compact />
-          <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={l.isActive ? "success" : "outline"}>{l.isActive ? "Active" : "Hidden"}</Badge>
-              <span className="text-xs font-bold text-muted-foreground uppercase">{l.type === "STAY" ? "Stay" : "Experience"}</span>
+    <div className="flex flex-col gap-8">
+      <ul className="flex flex-col gap-2">
+        {listings.map((l) => (
+          <li key={l.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-white p-3 sm:p-4">
+            <Photo
+              src={l.imageUrls[0]}
+              alt=""
+              seed={l.id}
+              kind={l.type === "STAY" ? "stay" : "experience"}
+              className="size-16 shrink-0 rounded-xl"
+              compact
+            />
+            <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={l.isActive ? "success" : "outline"}>{l.isActive ? "Active" : "Hidden"}</Badge>
+                <span className="text-xs font-bold text-muted-foreground uppercase">{l.type === "STAY" ? "Stay" : "Experience"}</span>
+              </div>
+              <Link href={`/listings/${l.id}`} className="truncate font-bold hover:underline">
+                {l.title}
+              </Link>
+              <p className="truncate text-sm text-muted-foreground">
+                {l.destination.name}, {l.destination.country.name} · {formatPrice(l.price, l.destination.country.currency)} /{" "}
+                {priceUnit(l.type)}
+                {l.averageRating !== null && (
+                  <>
+                    {" "}
+                    · <StarIcon className="inline size-3.5 fill-ink align-[-2px] text-ink" aria-hidden="true" />{" "}
+                    {l.averageRating.toFixed(1)}
+                    <span className="sr-only"> out of 5</span>
+                  </>
+                )}
+              </p>
             </div>
-            <Link href={`/listings/${l.id}`} className="truncate font-bold hover:underline">
-              {l.title}
-            </Link>
-            <p className="truncate text-sm text-muted-foreground">
-              {l.destination.name}, {l.destination.country.name} · {formatPrice(l.price, l.destination.country.currency)} /{" "}
-              {priceUnit(l.type)}
-              {l.averageRating !== null && (
-                <>
-                  {" "}
-                  · <StarIcon className="inline size-3.5 fill-ink align-[-2px] text-ink" aria-hidden="true" /> {l.averageRating.toFixed(1)}
-                  <span className="sr-only"> out of 5</span>
-                </>
-              )}
-            </p>
-          </div>
-          <ListingRowActions id={l.id} title={l.title} isActive={l.isActive} />
-        </li>
-      ))}
-    </ul>
+            <ListingRowActions id={l.id} title={l.title} isActive={l.isActive} />
+          </li>
+        ))}
+      </ul>
+      <Pagination {...pages} noun="listings" hrefFor={(n) => (n > 1 ? `/provider/listings?page=${n}` : "/provider/listings")} />
+    </div>
   );
 }
 
-export default function ProviderListingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+export default function ProviderListingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; page?: string }> }) {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -86,16 +100,8 @@ export default function ProviderListingsPage({ searchParams }: { searchParams: P
       <Suspense>
         <SavedNotice searchParams={searchParams} />
       </Suspense>
-      <Suspense
-        fallback={
-          <div className="flex flex-col gap-2">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-24 rounded-2xl" />
-            ))}
-          </div>
-        }
-      >
-        <ListingsTable />
+      <Suspense fallback={<RowsSkeleton rows={5} label="Loading your listings" />}>
+        <ListingsTable searchParams={searchParams} />
       </Suspense>
     </div>
   );

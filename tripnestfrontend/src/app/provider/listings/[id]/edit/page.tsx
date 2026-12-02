@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListingForm } from "@/components/provider/listing-form";
 import { PageHeader } from "@/components/workspace/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { pageApi } from "@/lib/session";
 import type { Destination, ProviderListing } from "@/types";
+import { FormSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "Edit listing" };
 
@@ -30,7 +30,7 @@ async function EditListingForm({ params }: { params: Promise<{ id: string }> }) 
 export default function EditListingPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <Suspense fallback={<Skeleton className="h-[640px] rounded-3xl" />}>
+      <Suspense fallback={<FormSkeleton sections={3} fields={2} />}>
         <EditListingForm params={params} />
       </Suspense>
     </div>

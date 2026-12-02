@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/session";
+import { FormSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -41,7 +41,7 @@ export default function ProfilePage() {
   return (
     <div className="flex flex-col gap-8">
       <h1 className="font-display text-4xl tracking-[-0.02em] sm:text-5xl">Profile</h1>
-      <Suspense fallback={<Skeleton className="h-80 rounded-3xl" />}>
+      <Suspense fallback={<FormSkeleton sections={1} fields={3} />}>
         <Profile />
       </Suspense>
     </div>

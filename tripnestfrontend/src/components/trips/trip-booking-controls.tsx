@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { deleteTrip, setBookingTrip } from "@/lib/actions/trips";
 import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/shared/select-field";
 
 /** Pick one of your bookings that isn't in a trip yet and add it to this one. */
 export function AddBookingToTrip({ tripId, options }: { tripId: number; options: { id: number; label: string }[] }) {
@@ -22,18 +23,13 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
         <label htmlFor={`add-booking-${tripId}`} className="sr-only">
           Booking to add
         </label>
-        <select
+        <SelectField
           id={`add-booking-${tripId}`}
           value={bookingId}
-          onChange={(e) => setPicked(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-white px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={setPicked}
+          options={options.map((o) => ({ value: String(o.id), label: o.label }))}
+          className="min-w-0 flex-1"
+        />
         <Button
           disabled={pending || !bookingId}
           onClick={() =>

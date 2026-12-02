@@ -1,6 +1,7 @@
 import { CountryCard } from "@/components/shared/country-card";
 import { DestinationCard } from "@/components/shared/destination-card";
 import { ListingCard } from "@/components/shared/listing-card";
+import { ListingCardSkeleton } from "@/components/shared/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tryApi } from "@/lib/api";
 import type { CountryWithCount, Destination, ListingSummary, Paginated } from "@/types";
@@ -85,12 +86,10 @@ export async function ListingsGrid({ type }: { type: "STAY" | "EXPERIENCE" }) {
 
 export function ListingsGridSkeleton() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div role="status" aria-label="Loading listings" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="flex flex-col gap-3">
-          <Skeleton className="aspect-square rounded-2xl" />
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
+        <div key={i} className={i > 0 ? "hidden sm:block" : undefined}>
+          <ListingCardSkeleton />
         </div>
       ))}
     </div>

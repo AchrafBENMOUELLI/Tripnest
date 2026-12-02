@@ -43,7 +43,13 @@ const isDay = (v?: string) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
 export function cleanDates(filters: ListingFilters): ListingFilters {
   const checkIn = isDay(filters.checkIn) ? filters.checkIn : undefined;
   const checkOut = checkIn && isDay(filters.checkOut) && filters.checkOut! > checkIn ? filters.checkOut : undefined;
-  return { ...filters, checkIn, checkOut };
+  // Only keys with a value: an undefined key would become "checkIn=undefined" in a URL.
+  const clean: ListingFilters = { ...filters };
+  delete clean.checkIn;
+  delete clean.checkOut;
+  if (checkIn) clean.checkIn = checkIn;
+  if (checkOut) clean.checkOut = checkOut;
+  return clean;
 }
 
 /** "?checkIn=..&checkOut=..&guests=.." for a listing link, so its booking card starts with the searched trip. */

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/workspace/page-header";
 import { ReceivedBookingRow } from "@/components/provider/received-booking-row";
 import { Photo } from "@/components/shared/photo";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { HeaderSkeleton, RowsSkeleton, StatsSkeleton } from "@/components/shared/skeletons";
 import { isUpcoming } from "@/lib/booking-status";
 import { formatPrice } from "@/lib/format";
 import { getCurrentUser, pageApi } from "@/lib/session";
@@ -145,14 +145,10 @@ async function Dashboard() {
 
 function DashboardSkeleton() {
   return (
-    <div className="flex flex-col gap-10">
-      <Skeleton className="h-12 w-64" />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-32 rounded-2xl" />
-        ))}
-      </div>
-      <Skeleton className="h-64 rounded-2xl" />
+    <div role="status" aria-label="Loading dashboard" className="flex flex-col gap-10">
+      <HeaderSkeleton action />
+      <StatsSkeleton />
+      <RowsSkeleton rows={3} thumb="date" />
     </div>
   );
 }

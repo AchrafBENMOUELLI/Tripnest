@@ -6,6 +6,7 @@ import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { guestOptions, SelectField } from "@/components/shared/select-field";
 import { cn } from "@/lib/utils";
 import type { ListingType } from "@/types";
 
@@ -101,19 +102,7 @@ export function SearchForm({ className }: { className?: string }) {
           <Label htmlFor="search-guests" className="text-xs font-bold text-muted-foreground">
             Guests
           </Label>
-          <select
-            id="search-guests"
-            name="guests"
-            defaultValue=""
-            className="h-7 bg-transparent text-base font-medium outline-none"
-          >
-            <option value="">Any</option>
-            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? "guest" : "guests"}
-              </option>
-            ))}
-          </select>
+          <SelectField id="search-guests" name="guests" defaultValue="" options={guestOptions(10, "Any")} variant="bare" />
         </div>
         <Button type="submit" size="lg" className="h-auto min-h-16 flex-1 basis-32 rounded-2xl">
           <SearchIcon data-icon="inline-start" aria-hidden="true" />

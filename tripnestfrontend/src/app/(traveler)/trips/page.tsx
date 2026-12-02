@@ -4,10 +4,10 @@ import Link from "next/link";
 import { MapIcon, PlusIcon } from "lucide-react";
 import { Photo } from "@/components/shared/photo";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { formatDays, nightsBetween } from "@/lib/dates";
 import { pageApi } from "@/lib/session";
 import type { TripSummary } from "@/types";
+import { WideCardsSkeleton } from "@/components/shared/skeletons";
 
 export const metadata: Metadata = { title: "My trips" };
 
@@ -69,12 +69,7 @@ export default function TripsPage() {
         </Link>
       </div>
       <Suspense
-        fallback={
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Skeleton className="aspect-[16/9] rounded-3xl" />
-            <Skeleton className="aspect-[16/9] rounded-3xl" />
-          </div>
-        }
+        fallback={<WideCardsSkeleton />}
       >
         <TripsGrid />
       </Suspense>

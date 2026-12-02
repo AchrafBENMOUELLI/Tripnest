@@ -8,6 +8,7 @@ import { createBooking } from "@/lib/actions/bookings";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { guestOptions, SelectField } from "@/components/shared/select-field";
 import { formatPrice, priceUnit } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ListingType } from "@/types";
@@ -163,18 +164,13 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
           <Label htmlFor={`${uid}-guests`} className={fieldLabel}>
             Guests
           </Label>
-          <select
+          <SelectField
             id={`${uid}-guests`}
-            value={guests}
-            onChange={(e) => setGuests(Number(e.target.value))}
-            className={bareControl}
-          >
-            {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? "guest" : "guests"}
-              </option>
-            ))}
-          </select>
+            value={String(guests)}
+            onValueChange={(v) => setGuests(Number(v))}
+            options={guestOptions(maxGuests)}
+            variant="bare"
+          />
         </div>
       </div>
 
@@ -183,19 +179,12 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
           <Label htmlFor={`${uid}-trip`} className="text-sm font-bold">
             Add to a trip <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
-          <select
+          <SelectField
             id={`${uid}-trip`}
             value={tripId}
-            onChange={(e) => setTripChoice(e.target.value)}
-            className="h-11 rounded-xl border border-input bg-white px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <option value="">No trip</option>
-            {trips.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-          </select>
+            onValueChange={setTripChoice}
+            options={[{ value: "", label: "No trip" }, ...trips.map((t) => ({ value: String(t.id), label: t.title }))]}
+          />
         </div>
       )}
 
