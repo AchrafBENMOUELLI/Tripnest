@@ -146,7 +146,16 @@ async function ListingContent({
 
           <Separator />
 
-          <ReviewsList reviews={listing.reviews} averageRating={listing.averageRating} reviewCount={listing.reviewCount} />
+          <ReviewsList
+            reviews={listing.reviews}
+            averageRating={listing.averageRating}
+            reviewCount={listing.reviewCount}
+            summary={
+              listing.reviewSummary
+                ? { text: listing.reviewSummary, highlights: listing.reviewSummaryHighlights, count: listing.reviewSummaryCount }
+                : null
+            }
+          />
         </div>
 
         <aside className="lg:sticky lg:top-24">

@@ -56,6 +56,11 @@ export type ListingDetail = ListingSummary & {
   address: string | null;
   createdAt: string;
   reviews: Review[];
+  /** "What guests say", written from the reviews by the local AI; null until there are 2 reviews. */
+  reviewSummary: string | null;
+  reviewSummaryHighlights: string[];
+  /** How many reviews the summary was written from. */
+  reviewSummaryCount: number;
 };
 
 export type User = {

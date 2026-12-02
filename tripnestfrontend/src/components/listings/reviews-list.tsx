@@ -1,4 +1,5 @@
 import { StarIcon } from "lucide-react";
+import { GuestsSay } from "@/components/listings/guests-say";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import type { Review } from "@/types";
@@ -19,10 +20,13 @@ export function ReviewsList({
   reviews,
   averageRating,
   reviewCount,
+  summary,
 }: {
   reviews: Review[];
   averageRating: number | null;
   reviewCount: number;
+  /** "What guests say", when the local AI has written one. */
+  summary?: { text: string; highlights: string[]; count: number } | null;
 }) {
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="flex scroll-mt-24 flex-col gap-6">
@@ -36,6 +40,8 @@ export function ReviewsList({
           "Reviews"
         )}
       </h2>
+
+      {summary && <GuestsSay summary={summary.text} highlights={summary.highlights} count={summary.count} />}
 
       {reviews.length === 0 ? (
         <p className="rounded-2xl bg-muted/60 p-5 text-muted-foreground">

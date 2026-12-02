@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
+import { ReviewSummaryService } from '../ai/review-summary.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { CreateReviewDto, ReviewQueryDto } from './dto/review.dto.js';
@@ -17,7 +18,10 @@ const reviewInclude = {
 
 @Injectable()
 export class ReviewsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly summaries: ReviewSummaryService,
+  ) {}
 
   findAll(query: ReviewQueryDto) {
     return this.prisma.review.findMany({
@@ -34,7 +38,9 @@ export class ReviewsService {
     });
     if (booked === 0) throw new ForbiddenException('You can only review listings you have booked');
     try {
-      return await this.prisma.review.create({ data: { ...dto, userId: user.id }, include: reviewInclude });
+      const review = await this.prisma.review.create({ data: { ...dto, userId: user.id }, include: reviewInclude });
+      void this.summaries.refresh(dto.listingId); // in the background
+      return review;
     } catch (e) {
       if (isPrismaError(e, 'P2002')) throw new ConflictException('You already reviewed this listing');
       throw e;
@@ -49,5 +55,6 @@ export class ReviewsService {
       throw new ForbiddenException('You can only delete your own reviews');
     }
     await this.prisma.review.delete({ where: { id } });
+    void this.summaries.refresh(review.listingId);
   }
 }

@@ -43,7 +43,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
-| AI | Search in your own words with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
+| AI | Search in your own words and "What guests say" review summaries, with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
 | Automation | [n8n](https://n8n.io) workflows (booking emails, daily report, unpaid bookings), Mailpit as a local inbox |
 | Monitoring | `/health`, `/ready` (`@nestjs/terminus`), `/metrics` (`prom-client`), Prometheus, Grafana |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
@@ -204,7 +204,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (58) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend unit tests** (67) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
 | **Backend feature tests** (65) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
 | **Frontend unit tests** (22) | Price formatting per currency, dates, search filters, booking statuses, pagination | `tripnestfrontend/src/**/*.test.ts` |
 
@@ -282,7 +282,9 @@ To stop: `docker compose --profile monitoring stop`.
 
 ---
 
-## Search in your own words (free local AI)
+## Free local AI (Ollama)
+
+### Search in your own words
 
 On the home page, the **Describe it** tab takes one sentence, for example *"a riad in Morocco from 10 to 14 May for 2"*, and opens the results with the matching filters (country, dates, guests, price, stay or experience). The filters show as chips, so you can see what was understood and remove any.
 
@@ -305,6 +307,14 @@ Without Ollama (or with `OLLAMA_URL` empty), the tab says the feature is off and
 **How it stays reliable with a small model:** the model only proposes; the API checks. Plain code reads what it can be sure of (TripNest's places, "for 4", "under 200", "this weekend", "3 nights"), the model fills the fuzzy rest ("10 to 14 May", stay or activity), and its values are kept only if the sentence actually mentions them, so it can't invent dates or a destination. The rules are in [search-interpreter.ts](tripnestbackend/src/modules/ai/search-interpreter.ts), with tests built from real wrong answers of the model.
 
 The first search after a while can take a minute: Ollama loads the model into memory, then keeps it for 30 minutes and answers in about a second.
+
+### What guests say
+
+Each listing with at least 2 reviews gets a **What guests say** box above its reviews: what guests liked in one or two sentences, any common complaint, and up to three highlights ("Comfortable bed", "Passionate guide").
+
+- It's written **in the background** by the same local model, after a review is added or deleted, so nobody waits for it. When the API starts, it also catches up on listings whose summary is missing or out of date (for example reviews added while Ollama was off).
+- **Checked like the search:** a summary must talk about what the reviews say, or it gets one more try and then none is shown (no summary beats a wrong one). A highlight must be praise taken from the reviews, from the part before any "but" or "though", so a complaint like "the group was too big" never becomes a highlight. The rules and their tests are in [review-summary.ts](tripnestbackend/src/modules/ai/review-summary.ts).
+
 
 ---
 

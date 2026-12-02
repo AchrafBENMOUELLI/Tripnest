@@ -13,9 +13,10 @@ export class OllamaService {
 
   /**
    * Asks the model for JSON that follows `schema` (Ollama's structured outputs), and returns it parsed.
+   * temperature 0 by default (same question, same answer); a little more gives a second try a different answer.
    * The result still needs checking: a small model can return values that fit the schema but make no sense.
    */
-  async json(system: string, prompt: string, schema: object): Promise<unknown> {
+  async json(system: string, prompt: string, schema: object, { temperature = 0 } = {}): Promise<unknown> {
     const url = process.env.OLLAMA_URL;
     if (!url) throw new ServiceUnavailableException('AI search is turned off (no OLLAMA_URL)');
     try {
@@ -27,7 +28,7 @@ export class OllamaService {
           stream: false,
           format: schema,
           keep_alive: KEEP_ALIVE,
-          options: { temperature: 0 }, // the same search gives the same filters
+          options: { temperature }, // 0: the same question always gets the same answer
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: prompt },

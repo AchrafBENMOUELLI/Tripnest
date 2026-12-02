@@ -4,6 +4,7 @@
 // Unlike seed.ts it only ADDS rows: nothing is deleted, so accounts and places created through the
 // site are kept. If the demo data is already there it does nothing. The feature tests don't use it.
 import 'dotenv/config';
+import { COMMENTS } from './demo-comments.js';
 import { destinationPhotos, listingPhotos } from './seed-photos.js';
 import { PasswordHasher } from '@nestjs/authentication';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -86,24 +87,6 @@ const listingData: ListingSeed[] = [
   { host: 'youssef', type: 'EXPERIENCE', title: 'Atlas mountains and Berber villages', destination: 'marrakech', price: 650, maxGuests: 7, durationHours: 9, description: 'Ourika valley, a walk to the waterfalls and lunch in a Berber family home.' },
 ];
 
-// Comments by rating; reviews pick from them in turn.
-const COMMENTS: Record<number, string[]> = {
-  5: [
-    'Everything was perfect, we already want to come back.',
-    'Spotless, beautifully decorated and the host thought of everything.',
-    'The highlight of our trip. Our guide was passionate and funny.',
-    'Better than the photos. Breakfast on the terrace was unforgettable.',
-    'Warm welcome, great advice for restaurants, and a quiet night.',
-  ],
-  4: [
-    'Lovely place, just a bit hard to find the first time.',
-    'Very good value. The wifi was slow but who cares with that view.',
-    'Great experience overall, a little rushed at the end.',
-    'Comfortable and clean, the street can be noisy in the evening.',
-  ],
-  3: ['Nice spot, but the room was smaller than expected.', 'Interesting tour, though the group was too big.'],
-};
-
 // [traveler, listing title, rating]: each becomes a past, paid booking plus a review.
 const reviews: [string, string, number][] = [
   ['ines', 'Houch with a private patio', 5], ['sarah', 'Houch with a private patio', 5], ['lucas', 'Houch with a private patio', 4],
@@ -161,6 +144,7 @@ async function main() {
 
   const passwordHash = await new PasswordHasher().hash(PASSWORD);
   const users: Record<string, number> = { karim: karim.id, sami: sami.id };
+
   for (const h of hosts) {
     const { key, ...data } = h;
     users[key] = (await prisma.user.create({ data: { ...data, passwordHash, role: 'PROVIDER' } })).id;
@@ -212,19 +196,22 @@ async function main() {
 
   // Past stays never overlap: each listing's guests come one after the other, 10 days apart.
   const nextFree = new Map<string, Date>();
-  const commentTurn: Record<number, number> = { 3: 0, 4: 0, 5: 0 };
+  const commentTurn = new Map<string, number>(); // per type and rating
   for (const [traveler, title, rating] of reviews) {
     const start = nextFree.get(title) ?? day('2026-03-02');
     nextFree.set(title, addDays(start, 10));
-    const isStay = listing(title).type === 'STAY';
+    const type = listing(title).type;
+    const isStay = type === 'STAY';
     await book(users[traveler], title, start, isStay ? 3 : 2, 'past');
-    const pool = COMMENTS[rating];
+    const pool = COMMENTS[type][rating];
+    const turn = commentTurn.get(`${type}${rating}`) ?? 0;
+    commentTurn.set(`${type}${rating}`, turn + 1);
     await prisma.review.create({
       data: {
         userId: users[traveler],
         listingId: listing(title).id,
         rating,
-        comment: pool[commentTurn[rating]++ % pool.length],
+        comment: pool[turn % pool.length],
         createdAt: addDays(start, isStay ? 5 : 2),
       },
     });
