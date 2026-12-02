@@ -1,0 +1,9 @@
+# Loads the dashboards in /etc/grafana/dashboards (monitoring/grafana/dashboards in the repo).
+apiVersion: 1
+providers:
+  - name: TripNest
+    folder: TripNest
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards

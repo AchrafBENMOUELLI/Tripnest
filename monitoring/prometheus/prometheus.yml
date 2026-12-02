@@ -1,0 +1,17 @@
+# Prometheus reads the TripNest API's metrics every 15 seconds.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # The API runs on your machine (npm run start:dev), outside Docker:
+  # host.docker.internal is how a container reaches it.
+  - job_name: tripnest-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:3000"]
+
+  # Prometheus' own health.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

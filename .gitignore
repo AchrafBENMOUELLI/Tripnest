@@ -1,13 +1,35 @@
-# AI assistant files
+# ---- Secrets: never pushed (each app also ignores its own .env) ----
+.env
+.env.*
+!.env.example
+
+# ---- Dependencies and generated output, anywhere in the repo ----
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.scannerwork/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+
+# ---- Operating system and editor files ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ---- AI assistant files ----
 .claude/
 .agents/
 **/.claude/
 **/.agents/
 CLAUDE.md
 AGENTS.md
+.playwright-mcp/
 
-# Photo credits (shown on the site at /credits instead)
+# ---- Kept out on purpose ----
+# Photo credits are shown on the site at /credits instead.
 PHOTO-CREDITS.md
-
-# Local secrets (SonarQube token)
-.env

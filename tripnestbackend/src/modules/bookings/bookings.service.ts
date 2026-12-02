@@ -8,6 +8,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
+import { MetricsService } from '../../observability/metrics.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { CreateBookingDto } from './dto/booking.dto.js';
@@ -29,7 +30,10 @@ const bookingInclude = {
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly metrics: MetricsService,
+  ) {}
 
   async create(user: User, dto: CreateBookingDto) {
     try {
@@ -73,7 +77,7 @@ export class BookingsService {
             totalPrice = listing.price.mul(dto.guests);
           }
 
-          return tx.booking.create({
+          const booking = await tx.booking.create({
             data: {
               userId: user.id,
               listingId: listing.id,
@@ -85,6 +89,8 @@ export class BookingsService {
             },
             include: bookingInclude,
           });
+          this.metrics.bookingsCreated.inc({ type: listing.type });
+          return booking;
         },
         { isolationLevel: 'Serializable' },
       );
@@ -131,6 +137,7 @@ export class BookingsService {
       data: { status: 'CONFIRMED', paymentStatus: 'PAID', paidAt: new Date() },
     });
     if (count === 0) throw new ConflictException(`This booking can't be paid (${booking.status}, ${booking.paymentStatus})`);
+    this.metrics.bookingsPaid.inc();
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 
@@ -145,6 +152,7 @@ export class BookingsService {
       },
     });
     if (count === 0) throw new ConflictException('Booking is already cancelled');
+    this.metrics.bookingsCancelled.inc();
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 

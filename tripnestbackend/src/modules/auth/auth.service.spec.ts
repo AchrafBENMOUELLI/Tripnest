@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { BadRequestException, Logger, UnauthorizedException } from '@nestjs/common';
 import type { PasswordHasher, TokenService } from '@nestjs/authentication';
+import type { MetricsService } from '../../observability/metrics.service.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
@@ -12,6 +13,7 @@ function setup() {
   const users = { findCredentials: vi.fn() };
   const hasher = { verify: vi.fn(), hash: vi.fn().mockResolvedValue('new-hash') };
   const tokens = { issue: vi.fn().mockResolvedValue({ accessToken: 'jwt', expiresIn: 86400 }) };
+  const metrics = { logins: { inc: vi.fn() } };
   const tx = {
     passwordReset: { findUnique: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     user: { update: vi.fn() },
@@ -25,8 +27,9 @@ function setup() {
     users as unknown as UsersService,
     hasher as unknown as PasswordHasher,
     tokens as unknown as TokenService,
+    metrics as unknown as MetricsService,
   );
-  return { service, users, hasher, tokens, prisma, tx };
+  return { service, users, hasher, tokens, prisma, tx, metrics };
 }
 
 describe('AuthService.login', () => {
@@ -50,6 +53,15 @@ describe('AuthService.login', () => {
     users.findCredentials.mockResolvedValue({ user: sami, passwordHash: 'hash' });
     hasher.verify.mockResolvedValue(false);
     await expect(service.login({ email: sami.email, password: 'bad' })).rejects.toThrow('Invalid email or password');
+  });
+
+  it('counts successful and failed sign-ins for the monitoring dashboard', async () => {
+    const { service, users, hasher, metrics } = setup();
+    users.findCredentials.mockResolvedValue({ user: sami, passwordHash: 'hash' });
+    hasher.verify.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    await service.login({ email: sami.email, password: 'ok' });
+    await service.login({ email: sami.email, password: 'bad' }).catch(() => undefined);
+    expect(metrics.logins.inc.mock.calls).toEqual([[{ result: 'success' }], [{ result: 'failure' }]]);
   });
 });
 

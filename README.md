@@ -43,6 +43,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
+| Monitoring | `/health`, `/ready` (`@nestjs/terminus`), `/metrics` (`prom-client`), Prometheus, Grafana |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
 
 ---
@@ -51,7 +52,8 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ```
 Tripnest/
-├── docker-compose.yml      PostgreSQL (port 5433), SonarQube (profile "quality")
+├── docker-compose.yml      PostgreSQL (port 5433), SonarQube ("quality"), Prometheus + Grafana ("monitoring")
+├── monitoring/             Prometheus config, Grafana data source and dashboard
 ├── sonar-project.properties  SonarQube analysis settings
 ├── scripts/sonar.mjs       tests with coverage + SonarQube analysis in one command
 ├── tripnestbackend/        NestJS API (port 3000)
@@ -179,6 +181,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Area | Main routes | Who |
 |---|---|---|
+| Health | `GET /health`, `GET /ready`, `GET /metrics` | Public |
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password` | Public / signed in |
 | Countries | `GET /countries`, `GET /countries/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
 | Destinations | `GET /destinations?country=`, `GET /destinations/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
@@ -194,8 +197,8 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (36) | Booking prices and rules, sign-in, password reset, role checks, input validation. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (53) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Backend unit tests** (38) | Booking prices and rules, sign-in, password reset, role checks, input validation. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (58) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics | `tripnestbackend/test/*.e2e-spec.ts` |
 | **Frontend unit tests** (15) | Price formatting per currency, dates, search filters, booking statuses | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
@@ -239,6 +242,36 @@ node scripts/sonar.mjs --skip-tests # re-analyze using the last coverage reports
 Then open http://localhost:9000/dashboard?id=tripnest. The settings are in [sonar-project.properties](sonar-project.properties).
 
 To stop SonarQube: `docker compose --profile quality stop`.
+
+---
+
+## Monitoring (Prometheus + Grafana)
+
+The API exposes its health and metrics; Prometheus collects them every 15 seconds and Grafana shows them on a ready-made dashboard. Everything stays on your machine.
+
+| URL | What it is |
+|---|---|
+| http://localhost:3000/health | Is the API process up? |
+| http://localhost:3000/ready | Can the API reach the database? (503 if not) |
+| http://localhost:3000/metrics | Raw metrics for Prometheus |
+| http://localhost:9090 | Prometheus (query the metrics, see targets under *Status → Targets*) |
+| http://localhost:3002 | Grafana: the **TripNest API** dashboard opens directly, no sign-in needed to view |
+
+**Start it** (with the API running, `npm run start:dev`):
+```bash
+docker compose --profile monitoring up -d
+```
+Then use the site for a minute and watch the dashboard. To edit dashboards, sign in to Grafana with `admin` / `admin` (it asks for a new password).
+
+**The dashboard shows:**
+- **Overview:** API up/down, requests per second, share of server errors, 95th-percentile response time, new bookings, failed sign-ins.
+- **Traffic:** requests by status code, response times (p50 / p95 / p99), busiest and slowest routes.
+- **TripNest activity:** bookings created, paid and cancelled; successful and failed sign-ins.
+- **API process:** CPU, memory and event-loop lag of Node.js.
+
+The dashboard is a file, [monitoring/grafana/dashboards/tripnest-api.json](monitoring/grafana/dashboards/tripnest-api.json). After editing it, restart Grafana: `docker compose --profile monitoring restart grafana`. Prometheus' settings are in [monitoring/prometheus/prometheus.yml](monitoring/prometheus/prometheus.yml).
+
+To stop: `docker compose --profile monitoring stop`.
 
 ---
 

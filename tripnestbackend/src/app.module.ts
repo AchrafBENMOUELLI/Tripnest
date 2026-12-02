@@ -14,6 +14,8 @@ import { ListingsModule } from './modules/listings/listings.module.js';
 import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
+import { HealthModule } from './observability/health.module.js';
+import { MetricsModule } from './observability/metrics.module.js';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { ReviewsModule } from './modules/reviews/reviews.module.js';
     // Every route must declare @Can(...), @Can.Anyone() or @Public(), or it answers 403.
     AuthorizationModule.forRoot(),
     AuthModule,
+    MetricsModule, // GET /metrics for Prometheus
+    HealthModule, // GET /health and /ready
     UsersModule,
     CountriesModule,
     DestinationsModule,

@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
+import type { MetricsService } from '../../observability/metrics.service.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import { BookingsService } from './bookings.service.js';
@@ -26,7 +27,9 @@ function setup(listing: object | null, { overlapping = 0, placesTaken = 0 } = {}
     },
   };
   const prisma = { $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)) };
-  return { service: new BookingsService(prisma as unknown as PrismaService), tx, prisma };
+  const metrics = { bookingsCreated: { inc: vi.fn() }, bookingsPaid: { inc: vi.fn() }, bookingsCancelled: { inc: vi.fn() } };
+  const service = new BookingsService(prisma as unknown as PrismaService, metrics as unknown as MetricsService);
+  return { service, tx, prisma, metrics };
 }
 
 describe('BookingsService.create', () => {
@@ -42,6 +45,16 @@ describe('BookingsService.create', () => {
     const booking = await service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 2 });
     expect(Number(booking.totalPrice)).toBe(240);
     expect(booking.endDate).toBeNull();
+  });
+
+  it('counts created bookings for the monitoring dashboard, and only successful ones', async () => {
+    const ok = setup(experience);
+    await ok.service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 1 });
+    expect(ok.metrics.bookingsCreated.inc).toHaveBeenCalledWith({ type: 'EXPERIENCE' });
+
+    const full = setup(experience, { placesTaken: 6 });
+    await expect(full.service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 1 })).rejects.toThrow();
+    expect(full.metrics.bookingsCreated.inc).not.toHaveBeenCalled();
   });
 
   it('runs in a serializable transaction (no double booking under concurrency)', async () => {

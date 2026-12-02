@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
+import { MetricsService } from '../../observability/metrics.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { User } from './auth.types.js';
@@ -20,6 +21,7 @@ export class AuthService {
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
+    private readonly metrics: MetricsService,
   ) {}
 
   async register({ password, ...data }: RegisterDto) {
@@ -33,6 +35,7 @@ export class AuthService {
     // verify() checks a dummy hash when there is no user, so an unknown email
     // takes as long as a wrong password and doesn't reveal which emails exist.
     const valid = await this.passwordHasher.verify(password, found?.passwordHash);
+    this.metrics.logins.inc({ result: valid && found ? 'success' : 'failure' });
     if (!valid || !found) throw new UnauthorizedException('Invalid email or password');
     return this.session(found.user);
   }

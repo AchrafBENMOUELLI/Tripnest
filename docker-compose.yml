@@ -2,6 +2,7 @@
 # Profiles add the rest when you ask for them:
 #   docker compose --profile quality up -d        SonarQube on http://localhost:9000
 #   docker compose run --rm sonar-scanner         analyze the code (see README > Code quality)
+#   docker compose --profile monitoring up -d     Prometheus on :9090, Grafana on http://localhost:3002
 services:
   db:
     image: postgres:17-alpine
@@ -41,8 +42,47 @@ services:
     volumes:
       - .:/usr/src
 
+  # Monitoring: Prometheus collects the API's /metrics, Grafana shows them.
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: tripnest-prometheus
+    profiles: ["monitoring"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d # a week of history is plenty locally
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # reach the API running on this machine (also on Linux)
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - tripnest-prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: tripnest-grafana
+    profiles: ["monitoring"]
+    depends_on:
+      - prometheus
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true" # view dashboards without signing in (local only)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/tripnest-api.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false" # nothing leaves this machine
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    ports:
+      - "3002:3000" # 3000 is the TripNest API
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - tripnest-grafana-data:/var/lib/grafana
+
 volumes:
   tripnest-db-data:
   tripnest-sonarqube-data:
   tripnest-sonarqube-extensions:
   tripnest-sonarqube-logs:
+  tripnest-prometheus-data:
+  tripnest-grafana-data:
