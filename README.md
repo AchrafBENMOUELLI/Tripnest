@@ -4,7 +4,7 @@ A travel platform where travelers find **stays and local experiences**, book the
 
 TripNest is a **local training project**. It runs entirely on your machine, and payments and emails are simulated, not real. It starts with Tunisia and is built to add more countries, each with its own currency.
 
-![Stack](https://img.shields.io/badge/NestJS-12-E0234E) ![Stack](https://img.shields.io/badge/Next.js-16-000000) ![Stack](https://img.shields.io/badge/PostgreSQL-17-336791) ![Stack](https://img.shields.io/badge/Prisma-7-2D3748)
+[![CI](https://github.com/AchrafBENMOUELLI/Tripnest/actions/workflows/ci.yml/badge.svg)](https://github.com/AchrafBENMOUELLI/Tripnest/actions/workflows/ci.yml) ![Stack](https://img.shields.io/badge/NestJS-12-E0234E) ![Stack](https://img.shields.io/badge/Next.js-16-000000) ![Stack](https://img.shields.io/badge/PostgreSQL-17-336791) ![Stack](https://img.shields.io/badge/Prisma-7-2D3748)
 
 ---
 
@@ -42,7 +42,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Database | PostgreSQL 17 in Docker, [Prisma 7](https://www.prisma.io) ORM |
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
-| Tests | Vitest (backend), a curl smoke test of the whole API |
+| Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
 
 ---
 
@@ -55,7 +55,7 @@ Tripnest/
 │   ├── prisma/             schema, migrations, seed data
 │   ├── src/modules/        auth, users, countries, destinations,
 │   │                       listings, bookings, trips, reviews
-│   └── test/api-smoke.sh   curl test of every endpoint
+│   └── test/               feature tests (the real API + a test database)
 └── tripnestfrontend/       Next.js website (port 3001)
     └── src/
         ├── app/            pages: (public), (auth), (traveler), provider, admin
@@ -154,8 +154,9 @@ Backend (`tripnestbackend/`):
 | `npm run db:seed` | **Erase all data** and reload the demo data |
 | `npm run db:studio` | Open Prisma Studio to browse the database |
 | `npm test` | Run the unit tests |
+| `npm run test:e2e` | Run the feature tests (needs the database running) |
+| `npm run typecheck` | Check the TypeScript types |
 | `npm run lint` | Check the code |
-| `bash test/api-smoke.sh` | Test every endpoint (run `db:seed` first, and again after) |
 
 Frontend (`tripnestfrontend/`):
 
@@ -163,7 +164,9 @@ Frontend (`tripnestfrontend/`):
 |---|---|
 | `npm run dev` | Start the website in development mode |
 | `npm run build` | Production build |
+| `npm test` | Run the unit tests |
 | `npm run lint` | Check the code |
+| `npm run typecheck` | Check the TypeScript types |
 
 ---
 
@@ -181,6 +184,34 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 | Trips | `GET /trips`, `GET /trips/:id`, `POST`, `PATCH /:id`, `DELETE /:id` | Signed in (own trips) |
 | Reviews | `GET /reviews?listingId=`, `POST /reviews`, `DELETE /reviews/:id` | Public / signed in |
 | Users | `PATCH /users/me`, `GET/PUT/DELETE /users/me/favorites/:listingId`, `GET /users`, `PATCH /users/:id/role`, `DELETE /users/:id` | Signed in / admin |
+
+---
+
+## Testing
+
+| Suite | What it checks | Where |
+|---|---|---|
+| **Backend unit tests** (36) | Booking prices and rules, sign-in, password reset, role checks, input validation. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (53) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Frontend unit tests** (15) | Price formatting per currency, dates, search filters, booking statuses | `tripnestfrontend/src/**/*.test.ts` |
+
+The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
+
+### Run everything before pushing
+With the database running (`docker compose up -d`):
+
+```bash
+# Backend
+cd tripnestbackend
+npm run lint && npm run typecheck && npm test && npm run test:e2e && npm run build
+
+# Frontend
+cd ../tripnestfrontend
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+### Continuous integration
+[GitHub Actions](.github/workflows/ci.yml) runs the same checks on every push and pull request, in three parallel jobs: backend (lint, types, unit tests, build), backend feature tests (with a PostgreSQL service), and frontend (lint, types, unit tests, build). The result shows as a ✓ or ✗ next to each commit on GitHub.
 
 ---
 

@@ -1,0 +1,114 @@
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client.js';
+import type { PrismaService } from '../../prisma/prisma.service.js';
+import type { User } from '../auth/auth.types.js';
+import { BookingsService } from './bookings.service.js';
+
+/**
+ * Booking rules, with a fake database: prices, availability, capacity and ownership.
+ * The real queries are covered by the feature tests in test/bookings.e2e-spec.ts.
+ */
+const traveler = { id: 3, role: 'TRAVELER' } as User;
+const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+
+const stay = { id: 1, type: 'STAY', price: new Prisma.Decimal(190), maxGuests: 4, providerId: 2 };
+const experience = { id: 7, type: 'EXPERIENCE', price: new Prisma.Decimal(120), maxGuests: 6, providerId: 2 };
+
+function setup(listing: object | null, { overlapping = 0, placesTaken = 0 } = {}) {
+  const tx = {
+    listing: { findFirst: vi.fn().mockResolvedValue(listing) },
+    trip: { findFirst: vi.fn() },
+    booking: {
+      count: vi.fn().mockResolvedValue(overlapping),
+      aggregate: vi.fn().mockResolvedValue({ _sum: { guests: placesTaken } }),
+      // Echo what would be saved, so the test can read the computed price.
+      create: vi.fn().mockImplementation(({ data }) => Promise.resolve(data)),
+    },
+  };
+  const prisma = { $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)) };
+  return { service: new BookingsService(prisma as unknown as PrismaService), tx, prisma };
+}
+
+describe('BookingsService.create', () => {
+  it('prices a stay per night (3 nights x 190)', async () => {
+    const { service } = setup(stay);
+    const booking = await service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-04'), guests: 2 });
+    expect(Number(booking.totalPrice)).toBe(570);
+    expect(booking.endDate).toEqual(day('2027-06-04'));
+  });
+
+  it('prices an experience per person (2 x 120)', async () => {
+    const { service } = setup(experience);
+    const booking = await service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 2 });
+    expect(Number(booking.totalPrice)).toBe(240);
+    expect(booking.endDate).toBeNull();
+  });
+
+  it('runs in a serializable transaction (no double booking under concurrency)', async () => {
+    const { service, prisma } = setup(stay);
+    await service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 1 });
+    expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), { isolationLevel: 'Serializable' });
+  });
+
+  it('refuses dates that overlap another booking', async () => {
+    const { service, tx } = setup(stay, { overlapping: 1 });
+    await expect(
+      service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-04'), guests: 2 }),
+    ).rejects.toThrow(new ConflictException('These dates are not available'));
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses an experience when not enough places are left', async () => {
+    const { service } = setup(experience, { placesTaken: 5 });
+    await expect(service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 2 })).rejects.toThrow(
+      new ConflictException('Only 1 place(s) left on this date'),
+    );
+  });
+
+  it('requires a check-out date for stays', async () => {
+    const { service } = setup(stay);
+    await expect(service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), guests: 1 })).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('refuses more guests than the listing allows', async () => {
+    const { service } = setup(stay);
+    await expect(
+      service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 5 }),
+    ).rejects.toThrow(new BadRequestException('This listing allows at most 4 guests'));
+  });
+
+  it('refuses booking your own listing', async () => {
+    const { service } = setup(stay);
+    const host = { id: 2, role: 'PROVIDER' } as User;
+    await expect(
+      service.create(host, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 1 }),
+    ).rejects.toThrow(new BadRequestException('You cannot book your own listing'));
+  });
+
+  it('answers 404 for an unknown or hidden listing', async () => {
+    const { service } = setup(null);
+    await expect(service.create(traveler, { listingId: 99, startDate: day('2027-06-01'), guests: 1 })).rejects.toThrow(
+      NotFoundException,
+    );
+  });
+
+  it("refuses a trip that isn't the traveler's", async () => {
+    const { service, tx } = setup(stay);
+    tx.trip.findFirst.mockResolvedValue(null);
+    await expect(
+      service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 1, tripId: 9 }),
+    ).rejects.toThrow(new NotFoundException('Trip not found'));
+  });
+
+  it('turns a serialization failure into a friendly 409', async () => {
+    const { service, prisma } = setup(stay);
+    prisma.$transaction.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('conflict', { code: 'P2034', clientVersion: 'test' }),
+    );
+    await expect(
+      service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 1 }),
+    ).rejects.toThrow(new ConflictException('Someone booked at the same time, please try again'));
+  });
+});
