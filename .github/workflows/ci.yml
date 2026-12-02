@@ -21,6 +21,10 @@ jobs:
   backend-unit:
     name: Backend · lint, types, unit tests, build
     runs-on: ubuntu-latest
+    env:
+      # prisma.config.ts requires it, even for `prisma generate` (which never connects).
+      # No database in this job: the unit tests use a fake one.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/unused
     defaults:
       run:
         working-directory: tripnestbackend
@@ -60,6 +64,7 @@ jobs:
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgresql://tripnest:tripnest@localhost:5432/tripnest_test?schema=public
+      DATABASE_URL: postgresql://tripnest:tripnest@localhost:5432/tripnest_test?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
