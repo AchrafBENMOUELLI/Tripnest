@@ -480,6 +480,7 @@ export const fr: Messages = {
     past: "Passées et annulées",
     experience: "Expérience",
     partOf: "Fait partie de",
+    reviewHeld: "Votre avis attend une vérification par notre équipe avant d'apparaître sur l'annonce.",
     pay: (total) => `Payer ${total}`,
     confirmCancel: "Oui, annuler",
     keep: "La garder",
@@ -495,6 +496,7 @@ export const fr: Messages = {
   reviewForm: {
     labels: ["Mauvais", "Moyen", "Bien", "Très bien", "Excellent"],
     thanks: "Merci ! Votre avis est sur la page de l'annonce.",
+    held: "Merci ! Votre avis apparaîtra après une vérification par notre équipe : les liens et adresses e-mail ne sont pas autorisés dans les avis.",
     leave: "Laisser un avis",
     howWas: (title) => `Comment était ${title} ?`,
     starLabel: (n, label) => `${n} ${n === 1 ? "étoile" : "étoiles"}, ${label}`,

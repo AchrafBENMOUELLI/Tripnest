@@ -479,6 +479,7 @@ export const en = {
     past: "Past and cancelled",
     experience: "Experience",
     partOf: "Part of",
+    reviewHeld: "Your review is waiting for a check by our team before it appears on the listing.",
     pay: (total: string) => `Pay ${total}`,
     confirmCancel: "Yes, cancel it",
     keep: "Keep it",
@@ -494,6 +495,7 @@ export const en = {
   reviewForm: {
     labels: ["Poor", "Fair", "Good", "Very good", "Excellent"],
     thanks: "Thanks! Your review is on the listing page.",
+    held: "Thanks! Your review will appear once our team has checked it: links and email addresses aren't allowed in reviews.",
     leave: "Leave a review",
     howWas: (title: string) => `How was ${title}?`,
     starLabel: (n: number, label: string) => `${n} ${n === 1 ? "star" : "stars"}, ${label}`,

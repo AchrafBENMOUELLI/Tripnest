@@ -27,7 +27,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ### Admins
 - **Users**: change roles, delete accounts.
-- **Listings** and **reviews** moderation.
+- **Listings** and **reviews** moderation: reviews held by the review check (a link, or insulting or spam according to the local AI) wait on the admin's Reviews page to be published or deleted.
 - **Countries and destinations**: add, edit and delete them. A new country appears on the site right away, with its own currency.
 
 ### Everyone
@@ -46,8 +46,8 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
-| AI | Search in your own words and "What guests say" review summaries, with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
-| Automation | [n8n](https://n8n.io) workflows (booking emails, daily report, unpaid bookings), Mailpit as a local inbox |
+| AI | Search in your own words, "What guests say" review summaries and a review check, with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
+| Automation | [n8n](https://n8n.io) workflows (booking, trip and review-reply emails, daily report, unpaid bookings), Mailpit as a local inbox |
 | Monitoring | `/health`, `/ready` (`@nestjs/terminus`), `/metrics` (`prom-client`), Prometheus, Grafana |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
 
@@ -245,7 +245,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 | Photos | `POST /uploads/photos` (multipart, field `file`), files served at `GET /uploads/<name>` | Signed in / public |
 | Bookings | `POST /bookings`, `GET /bookings/mine`, `GET /bookings/received`, `POST /bookings/:id/pay`, `POST /bookings/:id/cancel`, `PATCH /bookings/:id/trip` | Signed in / host |
 | Trips | `GET /trips`, `GET /trips/:id`, `POST`, `PATCH /:id`, `DELETE /:id`, `POST /:id/members`, `DELETE /:id/members/:userId` | Signed in (owner, or member to read and leave) |
-| Reviews | `GET /reviews?listingId=`, `POST /reviews`, `DELETE /reviews/:id`, `GET /reviews/received`, `PUT /reviews/:id/reply`, `DELETE /reviews/:id/reply` | Public / signed in / host |
+| Reviews | `GET /reviews?listingId=`, `POST /reviews`, `GET /reviews/mine`, `DELETE /reviews/:id`, `GET /reviews/received`, `PUT /reviews/:id/reply`, `DELETE /reviews/:id/reply`, `GET /reviews/flagged`, `PUT /reviews/:id/approve` | Public / signed in / host / admin |
 | Users | `PATCH /users/me`, `GET/PUT/DELETE /users/me/favorites/:listingId`, `GET /users`, `PATCH /users/:id/role`, `DELETE /users/:id` | Signed in / admin |
 
 ---
@@ -254,8 +254,8 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (87) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (82) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews and host replies, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Backend unit tests** (107) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (83) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews, held reviews and host replies, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
 | **Frontend unit tests** (49) | Price formatting per currency, dates, the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
@@ -365,16 +365,26 @@ Each listing with at least 2 reviews gets a **What guests say** box above its re
 - It's written **in the background** by the same local model, after a review is added or deleted, so nobody waits for it. When the API starts, it also catches up on listings whose summary is missing or out of date (for example reviews added while Ollama was off).
 - **Checked like the search:** a summary must talk about what the reviews say, or it gets one more try and then none is shown (no summary beats a wrong one). A highlight must be praise taken from the reviews, from the part before any "but" or "though", so a complaint like "the group was too big" never becomes a highlight. The rules and their tests are in [review-summary.ts](tripnestbackend/src/modules/ai/review-summary.ts).
 
+### Review check
+
+New reviews are checked before they stay public:
+
+- A review with a **link or an email address** is held at once (plain code, works without Ollama). The traveler is told it will appear after a check.
+- The local model reads every other review **in the background** and holds the ones that insult or threaten someone, or are spam. Honest complaints stay published, even harsh 1-star ones ("dirty room, rude host, never again").
+- **Checked like the rest:** the model must quote the words that break the rules, and the quote must really be in the review, or the review stays published. Rules and tests: [review-check.ts](tripnestbackend/src/modules/ai/review-check.ts).
+- A held review is hidden from the listing, its rating, "What guests say" and the host. Its author sees "waiting for a check" on **My bookings**; the admin publishes or deletes it on **Admin > Reviews**, where the reason is shown.
+- With Ollama off, reviews stay published and are read the next time the API starts with Ollama on.
+
 
 ---
 
 ## Automation (n8n + Mailpit)
 
-[n8n](https://n8n.io) runs three workflows around bookings. Their emails go to **Mailpit**, a local inbox: nothing is really sent, and everything stays on your machine.
+[n8n](https://n8n.io) runs three workflows. Their emails go to **Mailpit**, a local inbox: nothing is really sent, and everything stays on your machine.
 
 | Workflow | When | What it does |
 |---|---|---|
-| **Booking emails** | A booking is created, paid or cancelled | Emails the traveler and the host: request received, receipt, cancellation (with refund if it was paid) |
+| **Emails** | A booking is created, paid or cancelled; a friend is added to a trip; a host answers a review | Bookings: emails the traveler and the host (request received, receipt, cancellation with refund if it was paid). Trips: emails the friend who was added, with a link to the trip. Reviews: emails the review's author the host's first answer (editing it later sends nothing) |
 | **Daily report** | Every day at 8:00 | Emails the admin yesterday's numbers: bookings, payments, revenue per currency, new reviews (low ratings highlighted), new accounts |
 | **Unpaid bookings** | Every hour | A booking still unpaid after 24 h gets one reminder; after 72 h it's cancelled and its dates are freed |
 

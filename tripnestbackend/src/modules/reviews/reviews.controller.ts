@@ -25,6 +25,27 @@ export class ReviewsController {
     return this.reviewsService.findAll(query);
   }
 
+  /** The signed-in user's own reviews, held ones included. */
+  @Get('mine')
+  @Can.Anyone()
+  findMine(@CurrentUser() user: User) {
+    return this.reviewsService.findMine(user);
+  }
+
+  /** Reviews held by the review check, waiting for an admin. */
+  @Get('flagged')
+  @Can(RolesPolicy, 'admin')
+  findFlagged() {
+    return this.reviewsService.findFlagged();
+  }
+
+  /** An admin publishes a held review (DELETE /reviews/:id removes it instead). */
+  @Put(':id/approve')
+  @Can(RolesPolicy, 'admin')
+  approve(@Param('id', { schema: idSchema }) id: number) {
+    return this.reviewsService.approve(id);
+  }
+
   /** Reviews on the host's own listings, to answer them. */
   @Get('received')
   @Can(RolesPolicy, 'provider')

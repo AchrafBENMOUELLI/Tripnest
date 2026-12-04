@@ -9,6 +9,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { AutomationEventsService } from '../automation/automation-events.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { AddMemberDto, CreateTripDto, UpdateTripDto } from './dto/trip.dto.js';
 import { tripOf } from './trip-access.js';
@@ -39,7 +40,10 @@ const tripInclude = {
 // Every query is scoped to the user (owner or member): any other trip is simply "not found".
 @Injectable()
 export class TripsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: AutomationEventsService,
+  ) {}
 
   findAll(user: User) {
     return this.prisma.trip.findMany({
@@ -97,7 +101,7 @@ export class TripsService {
     await this.prisma.trip.delete({ where: { id } });
   }
 
-  /** The owner shares the trip with a friend, by the email of their TripNest account. */
+  /** The owner shares the trip with a friend, by the email of their TripNest account. The friend gets an email. */
   async addMember(user: User, id: number, { email }: AddMemberDto) {
     const trip = await this.findOwned(user, id);
     const friend = await this.prisma.user.findUnique({ where: { email } });
@@ -109,6 +113,7 @@ export class TripsService {
       if (isPrismaError(e, 'P2002')) throw new ConflictException('This friend is already on the trip');
       throw e;
     }
+    void this.events.tripMemberAdded(id, friend.id);
     return this.findOne(user, id);
   }
 

@@ -54,6 +54,10 @@ export type Review = {
   reply: string | null;
   repliedAt: string | null;
   createdAt: string;
+  /** FLAGGED: held by the review check (a link, or the local AI found it insulting or spam) until an admin decides. */
+  status: "PUBLISHED" | "FLAGGED";
+  /** Why it was held, for the admin page. */
+  flagReason: string | null;
   user: { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
 };
 

@@ -24,8 +24,30 @@ const booking = {
   },
 };
 
+const trip = {
+  id: 1,
+  title: 'Summer in Djerba',
+  startDate: new Date('2027-07-01T00:00:00.000Z'),
+  endDate: new Date('2027-07-10T00:00:00.000Z'),
+  user: { firstName: 'Sami', lastName: 'Traveler', email: 'traveler@tripnest.tn' },
+  destinations: [{ name: 'Djerba', country: { name: 'Tunisia' } }],
+};
+const review = {
+  id: 3,
+  rating: 4,
+  comment: 'Lovely place, a bit noisy.',
+  reply: 'Thank you! We added double glazing.',
+  user: { firstName: 'Sami', lastName: 'Traveler', email: 'traveler@tripnest.tn' },
+  listing: { id: 8, title: 'Riad Dar Zitoun', provider: { firstName: 'Leila', lastName: 'Host', email: 'leila@tripnest.tn' } },
+};
+
 function setup() {
-  const prisma = { booking: { findUniqueOrThrow: vi.fn().mockResolvedValue(booking) } };
+  const prisma = {
+    booking: { findUniqueOrThrow: vi.fn().mockResolvedValue(booking) },
+    trip: { findUniqueOrThrow: vi.fn().mockResolvedValue(trip) },
+    user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ firstName: 'Nour', lastName: 'Ben Ali', email: 'nour@example.com' }) },
+    review: { findUniqueOrThrow: vi.fn().mockResolvedValue(review) },
+  };
   const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
   vi.stubGlobal('fetch', fetchMock);
   const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
@@ -81,5 +103,45 @@ describe('AutomationEventsService', () => {
     await expect(service.booking('booking.paid', 12)).resolves.toBeUndefined();
 
     expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells n8n a friend was added to a trip, with who to email and the trip link', async () => {
+    vi.stubEnv('N8N_WEBHOOK_URL', 'http://n8n.test/webhook/tripnest-events');
+    vi.stubEnv('APP_URL', 'http://localhost:3001');
+    const { service, fetchMock } = setup();
+    await service.tripMemberAdded(1, 9);
+    const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
+    expect(body).toMatchObject({
+      event: 'trip.member_added',
+      member: { name: 'Nour Ben Ali', firstName: 'Nour', email: 'nour@example.com' },
+      trip: {
+        title: 'Summer in Djerba',
+        startDate: '2027-07-01',
+        endDate: '2027-07-10',
+        destinations: ['Djerba, Tunisia'],
+        owner: { name: 'Sami Traveler' },
+        link: 'http://localhost:3001/trips/1',
+      },
+    });
+  });
+
+  it("tells n8n a host answered a review, with the review, the answer and the listing link", async () => {
+    vi.stubEnv('N8N_WEBHOOK_URL', 'http://n8n.test/webhook/tripnest-events');
+    vi.stubEnv('APP_URL', 'http://localhost:3001');
+    const { service, fetchMock } = setup();
+    await service.reviewReplied(3);
+    const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
+    expect(body).toMatchObject({
+      event: 'review.replied',
+      review: {
+        rating: 4,
+        comment: 'Lovely place, a bit noisy.',
+        reply: 'Thank you! We added double glazing.',
+        listing: { title: 'Riad Dar Zitoun' },
+        author: { firstName: 'Sami', email: 'traveler@tripnest.tn' },
+        host: { name: 'Leila Host' },
+        link: 'http://localhost:3001/listings/8',
+      },
+    });
   });
 });

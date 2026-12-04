@@ -14,7 +14,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<false | "posted" | "held">(false);
   const [pending, startTransition] = useTransition();
   const m = useMessages();
   const t = m.reviewForm;
@@ -23,7 +23,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
   if (done) {
     return (
       <p role="status" className="flex items-center gap-2 text-sm font-semibold text-forest">
-        <CircleCheckIcon className="size-4" aria-hidden="true" /> {t.thanks}
+        <CircleCheckIcon className="size-4 shrink-0" aria-hidden="true" /> {done === "held" ? t.held : t.thanks}
       </p>
     );
   }
@@ -44,7 +44,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
         setError(null);
         startTransition(async () => {
           const r = await createReview(listingId, rating, comment);
-          if (r.ok) setDone(true);
+          if (r.ok) setDone(r.held ? "held" : "posted");
           else setError(r.error);
         });
       }}

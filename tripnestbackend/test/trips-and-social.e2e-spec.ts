@@ -80,6 +80,41 @@ describe('Trips, reviews and favorites (feature)', () => {
       await http().post('/reviews').set('Authorization', traveler).send({ listingId: 3, rating: 6, comment: 'Too good' }).expect(400);
     });
 
+    it('holds a review with a link until an admin approves it', async () => {
+      const admin = await signIn(app, SEED.admin);
+      const { body: mine } = await http().get('/reviews/mine').set('Authorization', traveler).expect(200);
+      const previous = mine.find((r: { listing: { id: number } }) => r.listing.id === 3);
+      await http().delete(`/reviews/${previous.id}`).set('Authorization', traveler).expect(204);
+
+      const { body: held } = await http()
+        .post('/reviews')
+        .set('Authorization', traveler)
+        .send({ listingId: 3, rating: 5, comment: 'Cheaper if you book on www.mydeals.shop' })
+        .expect(201);
+      expect(held).toMatchObject({ status: 'FLAGGED', flagReason: 'Contains a link or an email address' });
+
+      // Hidden from the listing, its rating and its host; the author and the admins still see it.
+      const { body: published } = await http().get('/reviews?listingId=3').expect(200);
+      expect(published).toHaveLength(0);
+      await http().get('/listings/3').expect(200).expect(({ body }) => expect(body).toMatchObject({ reviewCount: 0, reviews: [] }));
+      const { body: received } = await http().get('/reviews/received').set('Authorization', host).expect(200);
+      expect(received.map((r: { id: number }) => r.id)).not.toContain(held.id);
+      await http().put(`/reviews/${held.id}/reply`).set('Authorization', host).send({ reply: 'Thanks!' }).expect(404);
+      const { body: stillMine } = await http().get('/reviews/mine').set('Authorization', traveler).expect(200);
+      expect(stillMine.find((r: { id: number }) => r.id === held.id).status).toBe('FLAGGED');
+
+      await http().get('/reviews/flagged').set('Authorization', traveler).expect(403);
+      const { body: flagged } = await http().get('/reviews/flagged').set('Authorization', admin).expect(200);
+      expect(flagged.map((r: { id: number }) => r.id)).toEqual([held.id]);
+
+      await http().put(`/reviews/${held.id}/approve`).set('Authorization', host).expect(403);
+      await http().put(`/reviews/${held.id}/approve`).set('Authorization', admin).expect(200).expect(({ body }) => {
+        expect(body).toMatchObject({ status: 'PUBLISHED', flagReason: null });
+      });
+      await http().get('/listings/3').expect(200).expect(({ body }) => expect(body).toMatchObject({ reviewCount: 1, averageRating: 5 }));
+      await http().put('/reviews/999/approve').set('Authorization', admin).expect(404);
+    });
+
     it("lets only the author or an admin delete a review", async () => {
       await http().delete('/reviews/1').set('Authorization', host).expect(403);
       await http().delete('/reviews/1').set('Authorization', await signIn(app, SEED.admin)).expect(204);

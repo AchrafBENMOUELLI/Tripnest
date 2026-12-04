@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ClockIcon } from "lucide-react";
 import { Photo } from "@/components/shared/photo";
 import { getMessages } from "@/i18n/server";
 import { Badge } from "@/components/ui/badge";
@@ -13,10 +14,13 @@ export async function BookingRow({
   booking,
   upcoming,
   canReview = false,
+  reviewHeld = false,
 }: {
   booking: Booking;
   upcoming: boolean;
   canReview?: boolean;
+  /** The traveler's review of this listing is held by the review check. */
+  reviewHeld?: boolean;
 }) {
   const { listing } = booking;
   const { country } = listing.destination;
@@ -89,6 +93,11 @@ export async function BookingRow({
         <div className="border-t border-border pt-3">
           <ReviewForm listingId={listing.id} title={listing.title} />
         </div>
+      )}
+      {reviewHeld && (
+        <p className="flex items-center gap-2 border-t border-border pt-3 text-sm text-muted-foreground">
+          <ClockIcon className="size-4 shrink-0" aria-hidden="true" /> {m.bookings.reviewHeld}
+        </p>
       )}
     </li>
   );

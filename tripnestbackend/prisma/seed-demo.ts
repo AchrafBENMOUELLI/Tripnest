@@ -214,6 +214,7 @@ async function main() {
         rating,
         comment: pool[turn % pool.length],
         createdAt: addDays(start, isStay ? 5 : 2),
+        checkedAt: new Date(), // known-good demo text: the review check doesn't need to read it
       },
     });
   }

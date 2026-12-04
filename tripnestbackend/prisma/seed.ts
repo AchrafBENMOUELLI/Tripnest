@@ -116,7 +116,7 @@ async function main() {
   });
 
   await prisma.review.create({
-    data: { userId: traveler.id, listingId: listings[0].id, rating: 5, comment: 'Amazing view and very kind hosts.' },
+    data: { userId: traveler.id, listingId: listings[0].id, rating: 5, comment: 'Amazing view and very kind hosts.', checkedAt: new Date() },
   });
   await prisma.favorite.create({ data: { userId: traveler.id, listingId: listings[1].id } });
 

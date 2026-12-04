@@ -188,6 +188,11 @@ model ListingBlock {
   @@index([listingId])
 }
 
+enum ReviewStatus {
+  PUBLISHED
+  FLAGGED
+}
+
 model Review {
   id        Int      @id @default(autoincrement())
   rating    Int // 1 to 5
@@ -196,12 +201,19 @@ model Review {
   repliedAt DateTime?
   createdAt DateTime @default(now())
 
+  // Review check: a review with a link, or one the local AI finds insulting or spam, is held
+  // (FLAGGED: hidden everywhere but the admin page and its author) until an admin approves or deletes it.
+  status     ReviewStatus @default(PUBLISHED)
+  flagReason String?
+  checkedAt  DateTime? // when the local AI read it; null = not yet (it was off), checked at the next start
+
   userId    Int
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   listingId Int
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@unique([userId, listingId]) // one review per user per listing
+  @@index([status])
 }
 
 model Favorite {

@@ -42,7 +42,7 @@ export class ReviewSummaryService implements OnApplicationBootstrap {
 
   /** Listings whose summary was written from another number of reviews than they have now. */
   async catchUp(): Promise<number> {
-    const counts = await this.prisma.review.groupBy({ by: ['listingId'], _count: { _all: true } });
+    const counts = await this.prisma.review.groupBy({ by: ['listingId'], where: { status: 'PUBLISHED' }, _count: { _all: true } });
     const reviewCount = new Map(counts.map((c) => [c.listingId, c._count._all]));
     const listings = await this.prisma.listing.findMany({ select: { id: true, reviewSummaryCount: true } });
     const stale = listings.filter((l) => (reviewCount.get(l.id) ?? 0) !== l.reviewSummaryCount);
@@ -56,7 +56,7 @@ export class ReviewSummaryService implements OnApplicationBootstrap {
   private async write(listingId: number) {
     const listing = await this.prisma.listing.findUnique({ where: { id: listingId }, select: { title: true } });
     if (!listing) return;
-    const total = await this.prisma.review.count({ where: { listingId } });
+    const total = await this.prisma.review.count({ where: { listingId, status: 'PUBLISHED' } }); // held reviews stay out
     if (total < MIN_REVIEWS) {
       await this.save(listingId, null, [], total);
       return;
@@ -64,7 +64,7 @@ export class ReviewSummaryService implements OnApplicationBootstrap {
     if (!process.env.OLLAMA_URL) return; // AI off: keep the current summary, catch up later
 
     const reviews = await this.prisma.review.findMany({
-      where: { listingId },
+      where: { listingId, status: 'PUBLISHED' },
       select: { rating: true, comment: true },
       orderBy: { createdAt: 'desc' },
       take: MAX_REVIEWS,

@@ -1,8 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { bookingSnapshotInclude, toBookingSnapshot } from './booking-snapshot.js';
+import {
+  personSelect,
+  reviewSnapshotInclude,
+  toPerson,
+  toReviewSnapshot,
+  toTripSnapshot,
+  tripSnapshotInclude,
+} from './social-snapshots.js';
 
 export type BookingEvent = 'booking.created' | 'booking.paid' | 'booking.cancelled';
+export type AutomationEvent = BookingEvent | 'trip.member_added' | 'review.replied';
 /** Why a booking was cancelled: by someone through the site, or by the "unpaid booking" workflow. */
 export type CancelReason = 'cancelled' | 'unpaid';
 
@@ -20,23 +29,43 @@ export class AutomationEventsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Resolves once sent (or skipped); never rejects. Callers don't wait for it: `void events.booking(...)`. */
-  async booking(event: BookingEvent, bookingId: number, extra: { reason?: CancelReason } = {}): Promise<void> {
+  booking(event: BookingEvent, bookingId: number, extra: { reason?: CancelReason } = {}): Promise<void> {
+    return this.send(event, `booking ${bookingId}`, async () => {
+      const booking = await this.prisma.booking.findUniqueOrThrow({ where: { id: bookingId }, include: bookingSnapshotInclude });
+      return { ...extra, booking: toBookingSnapshot(booking) };
+    });
+  }
+
+  /** The owner added a friend to their trip: the friend gets an email. */
+  tripMemberAdded(tripId: number, memberId: number): Promise<void> {
+    return this.send('trip.member_added', `trip ${tripId}`, async () => {
+      const trip = await this.prisma.trip.findUniqueOrThrow({ where: { id: tripId }, include: tripSnapshotInclude });
+      const member = await this.prisma.user.findUniqueOrThrow({ where: { id: memberId }, select: personSelect });
+      return { trip: toTripSnapshot(trip), member: toPerson(member) };
+    });
+  }
+
+  /** A host answered a review for the first time: its author gets an email. */
+  reviewReplied(reviewId: number): Promise<void> {
+    return this.send('review.replied', `review ${reviewId}`, async () => {
+      const review = await this.prisma.review.findUniqueOrThrow({ where: { id: reviewId }, include: reviewSnapshotInclude });
+      return { review: toReviewSnapshot(review) };
+    });
+  }
+
+  private async send(event: AutomationEvent, what: string, payload: () => Promise<object>): Promise<void> {
     const url = process.env.N8N_WEBHOOK_URL;
     if (!url) return;
     try {
-      const booking = await this.prisma.booking.findUniqueOrThrow({
-        where: { id: bookingId },
-        include: bookingSnapshotInclude,
-      });
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event, occurredAt: new Date().toISOString(), ...extra, booking: toBookingSnapshot(booking) }),
+        body: JSON.stringify({ event, occurredAt: new Date().toISOString(), ...(await payload()) }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!res.ok) this.logger.warn(`n8n answered ${res.status} to ${event} for booking ${bookingId}`);
+      if (!res.ok) this.logger.warn(`n8n answered ${res.status} to ${event} for ${what}`);
     } catch (e) {
-      this.logger.warn(`Couldn't send ${event} for booking ${bookingId} to n8n: ${(e as Error).message}`);
+      this.logger.warn(`Couldn't send ${event} for ${what} to n8n: ${(e as Error).message}`);
     }
   }
 }

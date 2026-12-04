@@ -6,9 +6,8 @@ import { BookingRow } from "@/components/bookings/booking-row";
 import { buttonVariants } from "@/components/ui/button";
 import { getMessages } from "@/i18n/server";
 import { isUpcoming } from "@/lib/booking-status";
-import { tryApi } from "@/lib/api";
-import { getCurrentUser, pageApi } from "@/lib/session";
-import type { Booking, Review } from "@/types";
+import { pageApi } from "@/lib/session";
+import type { Booking, ReviewWithListing } from "@/types";
 import { RowsSkeleton } from "@/components/shared/skeletons";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,13 +15,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function BookingsList() {
-  const [bookings, me, m] = await Promise.all([pageApi<Booking[]>("/bookings/mine", "/bookings"), getCurrentUser(), getMessages()]);
+  const [bookings, myReviews, m] = await Promise.all([
+    pageApi<Booking[]>("/bookings/mine", "/bookings"),
+    pageApi<ReviewWithListing[]>("/reviews/mine", "/bookings"),
+    getMessages(),
+  ]);
   const t = m.bookings;
 
   // The API accepts one review per listing, from travelers with a confirmed booking.
-  const confirmedListings = [...new Set(bookings.filter((b) => b.status === "CONFIRMED").map((b) => b.listing.id))];
-  const reviewLists = await Promise.all(confirmedListings.map((id) => tryApi<Review[]>(`/reviews?listingId=${id}`)));
-  const reviewed = new Set(confirmedListings.filter((_, i) => reviewLists[i]?.some((r) => r.user.id === me?.id)));
+  const reviewed = new Set(myReviews.map((r) => r.listing.id));
+  // Reviews the review check held: shown under the listing's most recent booking.
+  const held = new Set(myReviews.filter((r) => r.status === "FLAGGED").map((r) => r.listing.id));
+  const heldOn = new Set<number>();
+  for (const b of bookings) {
+    if (held.delete(b.listing.id)) heldOn.add(b.id); // once per listing, newest booking first
+  }
   // Offer it once per listing, on its most recent confirmed booking (the API sorts newest first).
   const reviewOn = new Set<number>();
   const offered = new Set<number>(reviewed);
@@ -63,7 +70,7 @@ async function BookingsList() {
         {upcoming.length > 0 ? (
           <ul className="flex flex-col gap-3">
             {upcoming.map((b) => (
-              <BookingRow key={b.id} booking={b} upcoming canReview={reviewOn.has(b.id)} />
+              <BookingRow key={b.id} booking={b} upcoming canReview={reviewOn.has(b.id)} reviewHeld={heldOn.has(b.id)} />
             ))}
           </ul>
         ) : (
@@ -77,7 +84,7 @@ async function BookingsList() {
           </h2>
           <ul className="flex flex-col gap-3">
             {past.map((b) => (
-              <BookingRow key={b.id} booking={b} upcoming={false} canReview={reviewOn.has(b.id)} />
+              <BookingRow key={b.id} booking={b} upcoming={false} canReview={reviewOn.has(b.id)} reviewHeld={heldOn.has(b.id)} />
             ))}
           </ul>
         </section>

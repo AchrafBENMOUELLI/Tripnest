@@ -110,6 +110,7 @@ export class ListingsService {
       include: {
         ...listingInclude,
         reviews: {
+          where: { status: 'PUBLISHED' }, // reviews held by the review check stay hidden
           orderBy: { createdAt: 'desc' },
           take: 10,
           include: { user: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } } },
@@ -180,11 +181,11 @@ export class ListingsService {
     return listing;
   }
 
-  /** Adds averageRating (null if no reviews) and reviewCount to each listing. */
+  /** Adds averageRating (null if no reviews) and reviewCount to each listing, from published reviews. */
   private async withRatings<T extends { id: number }>(listings: T[]) {
     const stats = await this.prisma.review.groupBy({
       by: ['listingId'],
-      where: { listingId: { in: listings.map((l) => l.id) } },
+      where: { listingId: { in: listings.map((l) => l.id) }, status: 'PUBLISHED' },
       _avg: { rating: true },
       _count: { _all: true },
     });

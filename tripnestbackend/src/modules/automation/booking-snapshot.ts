@@ -17,7 +17,7 @@ export const bookingSnapshotInclude = {
 type BookingWithDetails = Prisma.BookingGetPayload<{ include: typeof bookingSnapshotInclude }>;
 
 const isoDate = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
-const person = (u: { firstName: string; lastName: string; email: string }) => ({
+export const person = (u: { firstName: string; lastName: string; email: string }) => ({
   name: `${u.firstName} ${u.lastName}`,
   firstName: u.firstName,
   email: u.email,
