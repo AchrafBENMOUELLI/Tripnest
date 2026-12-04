@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StarIcon } from "lucide-react";
-import { formatPrice, priceUnit } from "@/lib/format";
+import { getMessages } from "@/i18n/server";
+import { formatPrice } from "@/lib/format";
 import { getFavoriteIds } from "@/lib/session";
 import type { ListingCardData } from "@/types";
 import { FavoriteButton } from "./favorite-button";
@@ -22,13 +23,14 @@ export async function ListingCard({
 }) {
   const { destination } = listing;
   const isStay = listing.type === "STAY";
-  const isSaved = saved ?? (await getFavoriteIds()).has(listing.id);
+  const [favorites, m] = await Promise.all([saved === undefined ? getFavoriteIds() : null, getMessages()]);
+  const isSaved = saved ?? favorites!.has(listing.id);
   const detail = isStay
     ? listing.maxGuests
-      ? ` · up to ${listing.maxGuests} guests`
+      ? ` · ${m.search.upToGuestsShort(listing.maxGuests)}`
       : ""
     : listing.durationHours
-      ? ` · ${listing.durationHours} h`
+      ? ` · ${m.search.hoursShort(listing.durationHours)}`
       : "";
 
   return (
@@ -48,10 +50,10 @@ export async function ListingCard({
               <span className="flex shrink-0 items-center gap-1 text-sm font-semibold">
                 <StarIcon className="size-3.5 fill-ink" aria-hidden="true" />
                 {listing.averageRating.toFixed(1)}
-                <span className="sr-only">out of 5 from {listing.reviewCount} reviews</span>
+                <span className="sr-only">{m.search.ratingFrom(listing.reviewCount ?? 0)}</span>
               </span>
             ) : (
-              <span className="shrink-0 text-sm font-semibold text-muted-foreground">New</span>
+              <span className="shrink-0 text-sm font-semibold text-muted-foreground">{m.search.new}</span>
             )}
           </div>
           <p className="text-sm text-muted-foreground">
@@ -59,12 +61,12 @@ export async function ListingCard({
             {detail}
           </p>
           <p className="text-[15px]">
-            <span className="font-bold">{formatPrice(listing.price, destination.country.currency)}</span>{" "}
-            <span className="text-muted-foreground">/ {priceUnit(listing.type)}</span>
+            <span className="font-bold">{formatPrice(listing.price, destination.country.currency, m.locale)}</span>{" "}
+            <span className="text-muted-foreground">/ {isStay ? m.common.perNight : m.common.perPerson}</span>
           </p>
         </div>
       </Link>
-      <FavoriteButton listingId={listing.id} title={listing.title} initialSaved={isSaved} className="absolute top-3 right-3" />
+      <FavoriteButton listingId={listing.id} title={listing.title} initialSaved={isSaved} className="absolute end-3 top-3" />
     </div>
   );
 }

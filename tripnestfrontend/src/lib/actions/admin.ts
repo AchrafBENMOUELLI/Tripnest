@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/i18n/revalidate";
 import { ApiError } from "@/lib/api";
 import { authApi } from "@/lib/session";
 import type { Role } from "@/types";

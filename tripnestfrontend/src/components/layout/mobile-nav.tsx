@@ -2,23 +2,29 @@
 
 import Link from "next/link";
 import { LogOutIcon, MenuIcon } from "lucide-react";
-import { logout } from "@/app/(auth)/actions";
+import { logout } from "@/app/[lang]/(auth)/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { accountNav, mainNav, type HeaderUser } from "./nav-links";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { useMessages } from "@/i18n/client";
+import { LanguageSwitcher } from "./language-switcher";
 
 const linkClass = "rounded-xl px-3 py-3 text-base font-semibold hover:bg-muted";
 
 export function MobileNav({ user }: { user: HeaderUser | null }) {
+  const m = useMessages();
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" />}>
+      <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label={m.common.openMenu} />}>
         <MenuIcon />
       </SheetTrigger>
-      <SheetContent side="right" className="w-[85vw] max-w-sm overflow-y-auto p-6">
-        <SheetTitle className="text-lg font-bold">Menu</SheetTitle>
+      <SheetContent side={m.lang === "ar" ? "left" : "right"} className="w-[85vw] max-w-sm overflow-y-auto p-6">
+        <div className="flex items-center justify-between gap-2 pe-8">
+          <SheetTitle className="text-lg font-bold">{m.common.menu}</SheetTitle>
+          <LanguageSwitcher />
+        </div>
 
         {user && (
           <div className="flex items-center gap-3 rounded-2xl bg-muted/60 p-3">
@@ -32,10 +38,10 @@ export function MobileNav({ user }: { user: HeaderUser | null }) {
           </div>
         )}
 
-        <nav aria-label="Mobile" className="flex flex-col gap-1">
+        <nav aria-label={m.nav.mobile} className="flex flex-col gap-1">
           {mainNav.map((item) => (
             <SheetClose key={item.href} nativeButton={false} render={<Link href={item.href} className={linkClass} />}>
-              {item.label}
+              {m.nav[item.label]}
             </SheetClose>
           ))}
         </nav>
@@ -43,25 +49,25 @@ export function MobileNav({ user }: { user: HeaderUser | null }) {
         {user ? (
           <>
             <Separator />
-            <nav aria-label="Account" className="flex flex-col gap-1">
+            <nav aria-label={m.nav.account} className="flex flex-col gap-1">
               {accountNav(user.role).map((item) => (
                 <SheetClose key={item.href} nativeButton={false} render={<Link href={item.href} className={linkClass} />}>
-                  {item.label}
+                  {m.nav[item.label]}
                 </SheetClose>
               ))}
             </nav>
             <Button variant="outline" size="lg" className="mt-auto" onClick={() => logout()}>
               <LogOutIcon data-icon="inline-start" aria-hidden="true" />
-              Sign out
+              {m.common.signOut}
             </Button>
           </>
         ) : (
           <div className="mt-auto flex flex-col gap-2">
             <Link href="/register?role=PROVIDER" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              List your place
+              {m.common.listYourPlace}
             </Link>
             <Link href="/login" className={buttonVariants({ size: "lg" })}>
-              Sign in
+              {m.common.signIn}
             </Link>
           </div>
         )}

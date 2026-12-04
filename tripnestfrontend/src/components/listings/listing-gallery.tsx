@@ -1,4 +1,5 @@
 import { Photo } from "@/components/shared/photo";
+import { getMessages } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 
 type GalleryProps = {
@@ -12,7 +13,8 @@ type GalleryProps = {
  * One large photo plus up to four smaller ones (from md up). Phones show the main photo only.
  * Listings without photos get two extra placeholder tiles so the layout keeps its shape.
  */
-export function ListingGallery({ title, images, seed, kind }: GalleryProps) {
+export async function ListingGallery({ title, images, seed, kind }: GalleryProps) {
+  const t = (await getMessages()).home;
   const [main, ...rest] = images;
   const tiles: (string | undefined)[] = images.length === 0 ? [undefined, undefined] : rest.slice(0, 4);
   return (
@@ -24,7 +26,7 @@ export function ListingGallery({ title, images, seed, kind }: GalleryProps) {
         kind={kind}
         className={cn(
           "aspect-[4/3] rounded-3xl md:aspect-auto md:row-span-2",
-          tiles.length === 0 ? "md:col-span-4" : "md:col-span-2 md:rounded-r-lg",
+          tiles.length === 0 ? "md:col-span-4" : "md:col-span-2 md:rounded-e-lg",
         )}
       />
       {tiles.map((src, i) => {
@@ -36,10 +38,10 @@ export function ListingGallery({ title, images, seed, kind }: GalleryProps) {
           <Photo
             key={i}
             src={src}
-            alt={`${title}, photo ${i + 2}`}
+            alt={t.photoN(title, i + 2)}
             seed={seed + i + 1}
             kind={kind}
-            className={cn("hidden rounded-lg md:block", span, isLast && "md:rounded-br-3xl", i === (tiles.length > 2 ? 1 : 0) && "md:rounded-tr-3xl")}
+            className={cn("hidden rounded-lg md:block", span, isLast && "md:rounded-ee-3xl", i === (tiles.length > 2 ? 1 : 0) && "md:rounded-se-3xl")}
           />
         );
       })}

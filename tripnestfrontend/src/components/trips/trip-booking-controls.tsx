@@ -5,9 +5,11 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import { deleteTrip, setBookingTrip } from "@/lib/actions/trips";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/shared/select-field";
+import { useMessages } from "@/i18n/client";
 
 /** Pick one of your bookings that isn't in a trip yet and add it to this one. */
 export function AddBookingToTrip({ tripId, options }: { tripId: number; options: { id: number; label: string }[] }) {
+  const m = useMessages();
   const [picked, setPicked] = useState("");
   // The options change when bookings join or leave the trip: fall back to the first one still listed.
   const bookingId = options.some((o) => String(o.id) === picked) ? picked : String(options[0]?.id ?? "");
@@ -15,13 +17,13 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
   const [error, setError] = useState<string | null>(null);
 
   if (options.length === 0) {
-    return <p className="text-sm text-muted-foreground">All your bookings are already in a trip. Book something new to add it here.</p>;
+    return <p className="text-sm text-muted-foreground">{m.trips.allInTrips}</p>;
   }
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor={`add-booking-${tripId}`} className="sr-only">
-          Booking to add
+          {m.trips.bookingToAdd}
         </label>
         <SelectField
           id={`add-booking-${tripId}`}
@@ -41,7 +43,7 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
           }
         >
           <PlusIcon data-icon="inline-start" aria-hidden="true" />
-          Add to trip
+          {m.trips.addToTrip}
         </Button>
       </div>
       {error && (
@@ -54,6 +56,7 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
 }
 
 export function RemoveFromTrip({ bookingId }: { bookingId: number }) {
+  const m = useMessages();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -70,7 +73,7 @@ export function RemoveFromTrip({ bookingId }: { bookingId: number }) {
           })
         }
       >
-        Remove from trip
+        {m.trips.removeFromTrip}
       </Button>
       {error && (
         <p role="alert" className="w-full text-sm font-semibold text-danger">
@@ -82,24 +85,25 @@ export function RemoveFromTrip({ bookingId }: { bookingId: number }) {
 }
 
 export function DeleteTripButton({ tripId }: { tripId: number }) {
+  const m = useMessages();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
   if (!confirming) {
     return (
       <Button variant="outline" onClick={() => setConfirming(true)}>
         <Trash2Icon data-icon="inline-start" aria-hidden="true" />
-        Delete trip
+        {m.trips.deleteTrip}
       </Button>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-semibold">Delete this trip? Its bookings are kept.</span>
+      <span className="text-sm font-semibold">{m.trips.confirmDelete}</span>
       <Button variant="destructive" disabled={pending} onClick={() => startTransition(() => deleteTrip(tripId))}>
-        Yes, delete
+        {m.trips.yesDelete}
       </Button>
       <Button variant="ghost" disabled={pending} onClick={() => setConfirming(false)}>
-        Keep it
+        {m.trips.keep}
       </Button>
     </div>
   );

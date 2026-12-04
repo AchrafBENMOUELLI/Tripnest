@@ -7,7 +7,10 @@ import { FormError } from "@/components/auth/form-parts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/shared/select-field";
+import { useMessages } from "@/i18n/client";
 import { saveListing, type ListingFormValues } from "@/lib/actions/listings";
+import { LocationField } from "./location-field";
+import { PhotoField } from "./photo-field";
 import { cn } from "@/lib/utils";
 import type { Destination, ListingType, ProviderListing } from "@/types";
 
@@ -25,16 +28,19 @@ function initialValues(listing: ProviderListing | null): ListingFormValues {
     durationHours: listing?.durationHours ? String(listing.durationHours) : "",
     address: listing?.address ?? "",
     imageUrls: listing?.imageUrls.join("\n") ?? "",
+    latitude: listing?.latitude != null ? String(listing.latitude) : "",
+    longitude: listing?.longitude != null ? String(listing.longitude) : "",
   };
 }
 
-const types: { value: ListingType; label: string; text: string; icon: typeof BedDoubleIcon }[] = [
-  { value: "STAY", label: "A stay", text: "Priced per night", icon: BedDoubleIcon },
-  { value: "EXPERIENCE", label: "An experience", text: "Priced per person", icon: CompassIcon },
-];
-
 export function ListingForm({ listing, destinations }: { listing: ProviderListing | null; destinations: Destination[] }) {
   const [state, action, pending] = useActionState(saveListing.bind(null, listing?.id ?? null), undefined);
+  const m = useMessages();
+  const t = m.listingForm;
+  const types: { value: ListingType; label: string; text: string; icon: typeof BedDoubleIcon }[] = [
+    { value: "STAY", label: t.aStay, text: t.pricedPerNight, icon: BedDoubleIcon },
+    { value: "EXPERIENCE", label: t.anExperience, text: t.pricedPerPerson, icon: CompassIcon },
+  ];
   const values = state?.values ?? initialValues(listing);
   const errors = state?.fieldErrors ?? {};
   const [type, setType] = useState<ListingType>(values.type);
@@ -47,7 +53,8 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
     if (state?.error) formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
   }, [state]);
 
-  const currency = destinations.find((d) => String(d.id) === destinationId)?.country.currency;
+  const country = destinations.find((d) => String(d.id) === destinationId)?.country;
+  const currency = country?.currency;
 
   /** Label, control and error message wired together for screen readers. */
   function field(name: keyof ListingFormValues, label: string, input: (props: { id: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) => React.ReactNode, hint?: string) {
@@ -79,18 +86,15 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
       <FormError message={state?.error} />
 
       <section className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold">What are you offering?</h2>
+        <h2 className="text-lg font-extrabold">{t.whatOffering}</h2>
         {listing ? (
           <>
             <input type="hidden" name="type" value={type} />
-            <p className="text-muted-foreground">
-              This is {type === "STAY" ? "a stay, priced per night" : "an experience, priced per person"}. The type can&apos;t change after
-              creation.
-            </p>
+            <p className="text-muted-foreground">{t.thisIs(type === "STAY")}</p>
           </>
         ) : (
           <fieldset className="grid grid-cols-2 gap-2">
-            <legend className="sr-only">Listing type</legend>
+            <legend className="sr-only">{t.listingType}</legend>
             {types.map(({ value, label, text, icon: Icon }) => (
               <label
                 key={value}
@@ -108,59 +112,74 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
           </fieldset>
         )}
 
-        {field("title", "Title", (p) => (
-          <input {...p} name="title" defaultValue={values.title} maxLength={120} className={cn(control, "h-12")} placeholder={type === "STAY" ? "Sea-view riad in the medina" : "Sunset camel ride"} />
+        {field("title", t.title, (p) => (
+          <input {...p} name="title" defaultValue={values.title} maxLength={120} className={cn(control, "h-12")} placeholder={type === "STAY" ? t.titlePlaceholderStay : t.titlePlaceholderExperience} />
         ))}
-        {field("description", "Description", (p) => (
+        {field("description", t.description, (p) => (
           <textarea {...p} name="description" defaultValue={values.description} rows={6} maxLength={5000} className={cn(control, "py-3 leading-relaxed")} />
-        ), "What makes it special, what's included, what guests should know.")}
+        ), t.descriptionHint)}
       </section>
 
       <section className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold">Where and how much</h2>
+        <h2 className="text-lg font-extrabold">{t.whereAndHowMuch}</h2>
         <div className="grid gap-5 sm:grid-cols-2">
-          {field("destinationId", "Destination", (p) => (
+          {field("destinationId", t.destination, (p) => (
             <SelectField
               {...p}
               name="destinationId"
               value={destinationId}
               onValueChange={setDestinationId}
-              placeholder="Choose a destination"
+              placeholder={t.chooseDestination}
               options={destinations.map((d) => ({ value: String(d.id), label: d.name, group: d.country.name }))}
               className="scroll-mt-28"
             />
           ))}
-          {field("address", "Address (optional)", (p) => (
+          {field("address", t.address, (p) => (
             <input {...p} name="address" defaultValue={values.address} maxLength={200} className={cn(control, "h-12")} autoComplete="street-address" />
           ))}
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
-          {field("price", `Price per ${type === "STAY" ? "night" : "person"}${currency ? ` (${currency})` : ""}`, (p) => (
+          {field("price", t.pricePer(type === "STAY", currency), (p) => (
             <input {...p} name="price" type="number" min={1} step="0.01" inputMode="decimal" defaultValue={values.price} className={cn(control, "h-12")} />
-          ), currency ? undefined : "In the destination's currency.")}
-          {field("maxGuests", type === "STAY" ? "Max guests" : "Max group size", (p) => (
+          ), currency ? undefined : t.inCurrency)}
+          {field("maxGuests", type === "STAY" ? t.maxGuests : t.maxGroup, (p) => (
             <input {...p} name="maxGuests" type="number" min={1} max={100} inputMode="numeric" defaultValue={values.maxGuests} className={cn(control, "h-12")} />
           ))}
           {type === "EXPERIENCE" &&
-            field("durationHours", "Duration (hours)", (p) => (
+            field("durationHours", t.duration, (p) => (
               <input {...p} name="durationHours" type="number" min={1} max={72} inputMode="numeric" defaultValue={values.durationHours} className={cn(control, "h-12")} />
             ))}
         </div>
       </section>
 
-      <section className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold">Photos</h2>
-        {field("imageUrls", "Photo links", (p) => (
-          <textarea {...p} name="imageUrls" defaultValue={values.imageUrls} rows={4} className={cn(control, "py-3 font-mono text-sm")} placeholder="https://..." />
-        ), "One link per line, up to 20. The first one is the cover photo.")}
+      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-5 sm:p-7">
+        <h2 className="text-lg font-extrabold">{t.onTheMap}</h2>
+        <p className="text-sm text-muted-foreground">{t.mapHint}</p>
+        <LocationField
+          initial={values.latitude && values.longitude ? { latitude: Number(values.latitude), longitude: Number(values.longitude) } : null}
+          countryCode={country?.code}
+        />
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-5 sm:p-7">
+        <h2 className="text-lg font-extrabold">{t.photos}</h2>
+        <p id={`${uid}-photos-hint`} className="text-sm text-muted-foreground">
+          {t.photosHint}
+        </p>
+        <PhotoField
+          initial={values.imageUrls.split(/\s+/).filter(Boolean)}
+          invalid={errors.imageUrls ? true : undefined}
+          describedBy={`${uid}-photos-hint`}
+        />
+        {errors.imageUrls && <p className="text-sm font-semibold text-danger">{errors.imageUrls}</p>}
       </section>
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Saving..." : listing ? "Save changes" : "Publish listing"}
+          {pending ? m.common.saving : listing ? t.saveChanges : t.publish}
         </Button>
         <Link href="/provider/listings" className={buttonVariants({ variant: "ghost", size: "lg" })}>
-          Cancel
+          {m.common.cancel}
         </Link>
       </div>
     </form>

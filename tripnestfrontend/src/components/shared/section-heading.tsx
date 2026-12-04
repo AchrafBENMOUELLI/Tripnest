@@ -5,7 +5,7 @@ export function SectionHeading({
   title,
   description,
   href,
-  linkLabel = "See all",
+  linkLabel,
 }: {
   title: string;
   description?: string;
@@ -21,7 +21,7 @@ export function SectionHeading({
       {href && (
         <Link href={href} className="flex items-center gap-1.5 text-[15px] font-semibold text-forest hover:underline">
           {linkLabel}
-          <ArrowRightIcon className="size-4" aria-hidden="true" />
+          <ArrowRightIcon className="size-4 rtl:rotate-180" aria-hidden="true" />
         </Link>
       )}
     </div>

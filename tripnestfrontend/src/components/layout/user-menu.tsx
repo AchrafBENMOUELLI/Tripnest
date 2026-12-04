@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { LogOutIcon } from "lucide-react";
-import { logout } from "@/app/(auth)/actions";
+import { logout } from "@/app/[lang]/(auth)/actions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,15 +13,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { useMessages } from "@/i18n/client";
 import { accountNav, type HeaderUser } from "./nav-links";
 
 /** Desktop account menu (phones use the slide-out MobileNav). */
 export function UserMenu({ user }: { user: HeaderUser }) {
+  const m = useMessages();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Account menu for ${user.firstName}`}
-        className="hidden h-11 items-center gap-2 rounded-full border border-border bg-white py-1 pr-4 pl-1 text-[15px] font-semibold transition-colors hover:border-forest data-popup-open:border-forest md:flex"
+        aria-label={m.common.accountMenuFor(user.firstName)}
+        className="hidden h-11 items-center gap-2 rounded-full border border-border bg-white py-1 pe-4 ps-1 text-[15px] font-semibold transition-colors hover:border-forest data-popup-open:border-forest md:flex"
       >
         <UserAvatar user={user} className="size-9 text-sm" />
         {user.firstName}
@@ -38,13 +40,13 @@ export function UserMenu({ user }: { user: HeaderUser }) {
         <DropdownMenuSeparator />
         {accountNav(user.role).map((item) => (
           <DropdownMenuItem key={item.href} render={<Link href={item.href} />} className="rounded-lg px-3 py-2.5 text-[15px] font-semibold">
-            {item.label}
+            {m.nav[item.label]}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => logout()} className="rounded-lg px-3 py-2.5 text-[15px] font-semibold">
           <LogOutIcon aria-hidden="true" />
-          Sign out
+          {m.common.signOut}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

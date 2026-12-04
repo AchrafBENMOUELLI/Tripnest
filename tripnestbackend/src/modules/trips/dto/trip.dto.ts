@@ -20,3 +20,9 @@ export type CreateTripDto = z.infer<typeof createTripSchema>;
 
 export const updateTripSchema = tripFields.partial().refine(datesInOrder, datesMessage);
 export type UpdateTripDto = z.infer<typeof updateTripSchema>;
+
+// Share a trip with a friend who has a TripNest account.
+export const addMemberSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+});
+export type AddMemberDto = z.infer<typeof addMemberSchema>;

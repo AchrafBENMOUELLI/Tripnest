@@ -2,41 +2,40 @@ import Link from "next/link";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { Badge } from "@/components/ui/badge";
 import { bookingStatus } from "@/lib/booking-status";
-import { formatDays, nightsBetween } from "@/lib/dates";
+import { getMessages } from "@/i18n/server";
+import { dayAndMonth, formatDays, nightsBetween } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
 import type { Booking } from "@/types";
 
-const dayNum = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
-const monthShort = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
-
 /** One booking on the host's listing: who, what, when, how much. Hosts can cancel upcoming ones. */
-export function ReceivedBookingRow({ booking, actions = false }: { booking: Booking; actions?: boolean }) {
+export async function ReceivedBookingRow({ booking, actions = false }: { booking: Booking; actions?: boolean }) {
   const { listing, user } = booking;
-  const s = bookingStatus(booking);
-  const start = new Date(booking.startDate);
-  const total = formatPrice(booking.totalPrice, listing.destination.country.currency);
+  const m = await getMessages();
+  const s = bookingStatus(booking, m.status);
+  const start = dayAndMonth(booking.startDate, m.locale);
+  const total = formatPrice(booking.totalPrice, listing.destination.country.currency, m.locale);
   const length =
-    listing.type === "STAY" && booking.endDate ? `${nightsBetween(booking.startDate, booking.endDate)} nights` : "Experience";
+    listing.type === "STAY" && booking.endDate ? m.booking.nights(nightsBetween(booking.startDate, booking.endDate)) : m.host.experience;
 
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-white p-4">
       <div aria-hidden="true" className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-mint text-forest">
-        <span className="text-lg leading-none font-extrabold">{dayNum.format(start)}</span>
-        <span className="text-xs font-bold uppercase">{monthShort.format(start)}</span>
+        <span className="text-lg leading-none font-extrabold">{start.day}</span>
+        <span className="text-xs font-bold uppercase">{start.month}</span>
       </div>
       <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
         <p className="font-bold">
-          {user ? `${user.firstName} ${user.lastName}` : "Traveler"}
+          {user ? `${user.firstName} ${user.lastName}` : m.host.traveler}
           <span className="font-normal text-muted-foreground">
             {" "}
-            · {booking.guests} {booking.guests === 1 ? "guest" : "guests"}
+            · {m.booking.guestCount(booking.guests)}
           </span>
         </p>
         <p className="text-sm text-muted-foreground sm:truncate">
           <Link href={`/listings/${listing.id}`} className="font-semibold text-ink hover:underline">
             {listing.title}
           </Link>{" "}
-          · {formatDays(booking.startDate, booking.endDate)} · {length}
+          · {formatDays(booking.startDate, booking.endDate, m.locale)} · {length}
         </p>
         {user && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
       </div>

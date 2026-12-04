@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormError } from "@/components/auth/form-parts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useMessages } from "@/i18n/client";
 import { saveTrip } from "@/lib/actions/trips";
 import { cn } from "@/lib/utils";
 import type { Destination, Trip } from "@/types";
@@ -16,6 +17,8 @@ const control =
 export function TripForm({ destinations, trip }: { destinations: Destination[]; trip?: Trip }) {
   const [state, action, pending] = useActionState(saveTrip.bind(null, trip?.id ?? null), undefined);
   const uid = useId();
+  const m = useMessages();
+  const t = m.trips.form;
   const v = state?.values ?? (trip && {
     title: trip.title,
     startDate: trip.startDate.slice(0, 10),
@@ -31,26 +34,26 @@ export function TripForm({ destinations, trip }: { destinations: Destination[]; 
       <FormError message={state?.error} />
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${uid}-title`} className="text-sm font-bold">
-          Trip name
+          {t.name}
         </Label>
-        <input id={`${uid}-title`} name="title" required maxLength={120} defaultValue={v?.title} placeholder="Summer on the coast" className={cn(control, "h-12")} />
+        <input id={`${uid}-title`} name="title" required maxLength={120} defaultValue={v?.title} placeholder={t.namePlaceholder} className={cn(control, "h-12")} />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor={`${uid}-start`} className="text-sm font-bold">
-            First day
+            {t.firstDay}
           </Label>
           <input id={`${uid}-start`} name="startDate" type="date" required min={trip ? undefined : today} defaultValue={v?.startDate} className={cn(control, "h-12")} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor={`${uid}-end`} className="text-sm font-bold">
-            Last day
+            {t.lastDay}
           </Label>
           <input id={`${uid}-end`} name="endDate" type="date" required min={trip ? undefined : today} defaultValue={v?.endDate} className={cn(control, "h-12")} />
         </div>
       </div>
       <fieldset className="flex flex-col gap-3">
-        <legend className="pb-1 text-sm font-bold">Where are you going? (optional)</legend>
+        <legend className="pb-1 text-sm font-bold">{t.where}</legend>
         {[...groups].map(([country, list]) => (
           <div key={country} className="flex flex-col gap-2">
             <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{country}</p>
@@ -70,16 +73,16 @@ export function TripForm({ destinations, trip }: { destinations: Destination[]; 
       </fieldset>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${uid}-notes`} className="text-sm font-bold">
-          Notes (optional)
+          {t.notes}
         </Label>
-        <textarea id={`${uid}-notes`} name="notes" rows={4} maxLength={5000} defaultValue={v?.notes} placeholder="Ideas, people to meet, things to pack..." className={cn(control, "py-3")} />
+        <textarea id={`${uid}-notes`} name="notes" rows={4} maxLength={5000} defaultValue={v?.notes} placeholder={t.notesPlaceholder} className={cn(control, "py-3")} />
       </div>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Saving..." : trip ? "Save changes" : "Create trip"}
+          {pending ? m.common.saving : trip ? t.save : t.create}
         </Button>
         <Link href={trip ? `/trips/${trip.id}` : "/trips"} className={buttonVariants({ variant: "ghost", size: "lg" })}>
-          Cancel
+          {m.common.cancel}
         </Link>
       </div>
     </form>

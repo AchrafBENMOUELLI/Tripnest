@@ -207,3 +207,42 @@
     }
   }
 }
+
+/* Arabic: one Arabic typeface for body, headings and display text (Jakarta and Fraunces have no Arabic letters). */
+html:lang(ar) {
+  --font-jakarta: var(--font-arabic);
+  --font-fraunces: var(--font-arabic);
+}
+
+/* Map pins (components/map/leaflet-map.tsx): a price label centered on the point. */
+.tn-pin {
+  position: relative;
+}
+.tn-pin span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  padding: 4px 10px;
+  font: 800 13px/1.2 var(--font-sans);
+  box-shadow: 0 2px 10px rgba(22, 32, 27, 0.25);
+  border: 1px solid rgba(22, 32, 27, 0.12);
+  transition: transform 0.15s;
+}
+.tn-pin:hover span,
+.tn-pin:focus-visible span {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: var(--color-forest);
+  color: #fff;
+}
+.tn-pin-active span {
+  background: var(--color-forest);
+  color: #fff;
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+}

@@ -1,38 +1,44 @@
+import type { Messages } from "@/i18n/messages";
 import type { Role } from "@/types";
 
-export const mainNav = [
-  { href: "/listings?type=STAY", label: "Stays" },
-  { href: "/listings?type=EXPERIENCE", label: "Experiences" },
-  { href: "/destinations", label: "Destinations" },
-  { href: "/trips", label: "Trips" },
-] as const;
+type NavKey = keyof Messages["nav"];
+export type NavLink = { href: string; label: NavKey };
 
-export type NavLink = { href: string; label: string };
+/** Labels are keys of messages.nav, so every menu shows them in the page's language. */
+export const mainNav: NavLink[] = [
+  { href: "/listings?type=STAY", label: "stays" },
+  { href: "/listings?type=EXPERIENCE", label: "experiences" },
+  { href: "/destinations", label: "destinations" },
+  { href: "/trips", label: "trips" },
+];
 
 /** The account menu, by role. */
 export function accountNav(role: Role): NavLink[] {
   if (role === "PROVIDER") {
     return [
-      { href: "/provider/dashboard", label: "Host dashboard" },
-      { href: "/provider/listings", label: "My listings" },
-      { href: "/provider/bookings", label: "Bookings received" },
-      { href: "/profile", label: "Profile" },
+      { href: "/provider/dashboard", label: "hostDashboard" },
+      { href: "/provider/listings", label: "myListings" },
+      { href: "/provider/bookings", label: "bookingsReceived" },
+      { href: "/provider/calendar", label: "calendar" },
+      { href: "/provider/reviews", label: "guestReviews" },
+      { href: "/trips", label: "myTrips" },
+      { href: "/profile", label: "profile" },
     ];
   }
   if (role === "ADMIN") {
     return [
-      { href: "/admin/users", label: "Users" },
-      { href: "/admin/listings", label: "Listings" },
-      { href: "/admin/reviews", label: "Reviews" },
-      { href: "/admin/places", label: "Countries & places" },
-      { href: "/profile", label: "Profile" },
+      { href: "/admin/users", label: "users" },
+      { href: "/admin/listings", label: "listings" },
+      { href: "/admin/reviews", label: "reviews" },
+      { href: "/admin/places", label: "places" },
+      { href: "/profile", label: "profile" },
     ];
   }
   return [
-    { href: "/trips", label: "My trips" },
-    { href: "/bookings", label: "Bookings" },
-    { href: "/favorites", label: "Favorites" },
-    { href: "/profile", label: "Profile" },
+    { href: "/trips", label: "myTrips" },
+    { href: "/bookings", label: "bookings" },
+    { href: "/favorites", label: "favorites" },
+    { href: "/profile", label: "profile" },
   ];
 }
 

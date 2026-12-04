@@ -10,6 +10,8 @@ import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
 import { MetricsService } from '../../observability/metrics.service.js';
 import { AutomationEventsService } from '../automation/automation-events.service.js';
+import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
+import { tripOf } from '../trips/trip-access.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { CreateBookingDto } from './dto/booking.dto.js';
@@ -50,7 +52,7 @@ export class BookingsService {
             throw new BadRequestException(`This listing allows at most ${listing.maxGuests} guests`);
           }
           if (dto.tripId) {
-            const trip = await tx.trip.findFirst({ where: { id: dto.tripId, userId: user.id } });
+            const trip = await tx.trip.findFirst({ where: { id: dto.tripId, ...tripOf(user) } });
             if (!trip) throw new NotFoundException('Trip not found');
           }
 
@@ -65,10 +67,15 @@ export class BookingsService {
             const overlapping = await tx.booking.count({
               where: { ...notCancelled, startDate: { lt: endDate }, endDate: { gt: dto.startDate } },
             });
-            if (overlapping > 0) throw new ConflictException('These dates are not available');
+            const closed = await tx.listingBlock.count({
+              where: { listingId: listing.id, ...blocksOverStay(dto.startDate, endDate) },
+            });
+            if (overlapping > 0 || closed > 0) throw new ConflictException('These dates are not available');
             totalPrice = listing.price.mul(nights);
           } else {
             // Experience: one day, limited places per day.
+            const closed = await tx.listingBlock.count({ where: { listingId: listing.id, ...blocksOnDay(dto.startDate) } });
+            if (closed > 0) throw new ConflictException('The host has closed this date');
             const dayEnd = new Date(dto.startDate.getTime() + DAY_MS);
             const taken = await tx.booking.aggregate({
               _sum: { guests: true },
@@ -163,12 +170,12 @@ export class BookingsService {
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 
-  /** Puts one of the traveler's bookings into one of their trips (or takes it out with null). */
+  /** Puts one of the traveler's bookings into one of their trips, or one shared with them (or takes it out with null). */
   async setTrip(user: User, id: number, tripId: number | null) {
     const booking = await this.prisma.booking.findFirst({ where: { id, userId: user.id } });
     if (!booking) throw new NotFoundException('Booking not found');
     if (tripId !== null) {
-      const trip = await this.prisma.trip.findFirst({ where: { id: tripId, userId: user.id } });
+      const trip = await this.prisma.trip.findFirst({ where: { id: tripId, ...tripOf(user) } });
       if (!trip) throw new NotFoundException('Trip not found');
     }
     return this.prisma.booking.update({ where: { id }, data: { tripId }, include: bookingInclude });

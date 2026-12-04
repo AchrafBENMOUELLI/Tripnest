@@ -3,15 +3,13 @@ import { DestinationCard } from "@/components/shared/destination-card";
 import { ListingCard } from "@/components/shared/listing-card";
 import { ListingCardSkeleton } from "@/components/shared/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getMessages } from "@/i18n/server";
 import { tryApi } from "@/lib/api";
 import type { CountryWithCount, Destination, ListingSummary, Paginated } from "@/types";
 
-function Unavailable({ what }: { what: string }) {
-  return (
-    <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-      We couldn&apos;t load {what} right now. Please try again in a moment.
-    </p>
-  );
+async function Unavailable({ what }: { what: "countries" | "destinations" | "stays" | "experiences" }) {
+  const t = (await getMessages()).home.unavailable;
+  return <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{t[what]}</p>;
 }
 
 // ---- Countries ----
@@ -86,7 +84,7 @@ export async function ListingsGrid({ type }: { type: "STAY" | "EXPERIENCE" }) {
 
 export function ListingsGridSkeleton() {
   return (
-    <div role="status" aria-label="Loading listings" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div role="status" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
         <div key={i} className={i > 0 ? "hidden sm:block" : undefined}>
           <ListingCardSkeleton />

@@ -1,3 +1,6 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 /**
  * Feature tests run against their own database, never the dev one:
  * TEST_DATABASE_URL in CI, else a `tripnest_test` database next to the dev one (docker compose, port 5433).
@@ -12,4 +15,5 @@ export const testEnv = {
   AUTOMATION_API_KEY: 'e2e-automation-key',
   N8N_WEBHOOK_URL: '', // no events sent during tests
   OLLAMA_URL: '', // no AI during tests: /ai/search answers 503
+  UPLOAD_DIR: join(tmpdir(), 'tripnest-e2e-uploads'), // never the real uploads folder
 };

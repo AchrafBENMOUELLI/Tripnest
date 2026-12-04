@@ -5,6 +5,11 @@ const redirect = vi.fn((url: string) => {
   throw new Error(`NEXT_REDIRECT ${url}`); // like Next: redirect() stops the action
 });
 vi.mock("next/navigation", () => ({ redirect }));
+// The language comes from a cookie in a real request; these tests read the English texts.
+vi.mock("@/i18n/action-messages", async () => {
+  const { en } = await import("@/i18n/messages/en");
+  return { actionMessages: async () => ({ ...en, lang: "en", locale: "en" }) };
+});
 
 const { searchInWords } = await import("./ai-search");
 

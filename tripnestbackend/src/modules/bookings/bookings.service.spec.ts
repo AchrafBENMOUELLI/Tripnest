@@ -16,9 +16,11 @@ const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const stay = { id: 1, type: 'STAY', price: new Prisma.Decimal(190), maxGuests: 4, providerId: 2 };
 const experience = { id: 7, type: 'EXPERIENCE', price: new Prisma.Decimal(120), maxGuests: 6, providerId: 2 };
 
-function setup(listing: object | null, { overlapping = 0, placesTaken = 0 } = {}) {
+function setup(listing: object | null, { overlapping = 0, placesTaken = 0, closedDays = 0 } = {}) {
   const tx = {
     listing: { findFirst: vi.fn().mockResolvedValue(listing) },
+    // Days the host closed in their calendar.
+    listingBlock: { count: vi.fn().mockResolvedValue(closedDays) },
     trip: { findFirst: vi.fn() },
     booking: {
       count: vi.fn().mockResolvedValue(overlapping),
@@ -84,6 +86,26 @@ describe('BookingsService.create', () => {
     await expect(
       service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-04'), guests: 2 }),
     ).rejects.toThrow(new ConflictException('These dates are not available'));
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses a stay over days the host closed', async () => {
+    const { service, tx } = setup(stay, { closedDays: 1 });
+    await expect(
+      service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-04'), guests: 2 }),
+    ).rejects.toThrow(new ConflictException('These dates are not available'));
+    // Nights run from check-in up to check-out: a block starting on check-out day doesn't count.
+    expect(tx.listingBlock.count).toHaveBeenCalledWith({
+      where: { listingId: 1, startDate: { lt: day('2027-06-04') }, endDate: { gte: day('2027-06-01') } },
+    });
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses an experience on a day the host closed', async () => {
+    const { service, tx } = setup(experience, { closedDays: 1 });
+    await expect(service.create(traveler, { listingId: 7, startDate: day('2027-06-01'), guests: 1 })).rejects.toThrow(
+      new ConflictException('The host has closed this date'),
+    );
     expect(tx.booking.create).not.toHaveBeenCalled();
   });
 

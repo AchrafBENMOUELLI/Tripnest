@@ -4,9 +4,8 @@ import { useId, useState, useTransition } from "react";
 import { CircleCheckIcon, StarIcon } from "lucide-react";
 import { createReview } from "@/lib/actions/reviews";
 import { Button } from "@/components/ui/button";
+import { useMessages } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-
-const labels = ["Poor", "Fair", "Good", "Very good", "Excellent"];
 
 /** "Leave a review" opens a small inline form: 1–5 stars (radio buttons) and a comment. */
 export function ReviewForm({ listingId, title }: { listingId: number; title: string }) {
@@ -17,11 +16,14 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
+  const m = useMessages();
+  const t = m.reviewForm;
+  const labels = t.labels;
 
   if (done) {
     return (
       <p role="status" className="flex items-center gap-2 text-sm font-semibold text-forest">
-        <CircleCheckIcon className="size-4" aria-hidden="true" /> Thanks! Your review is on the listing page.
+        <CircleCheckIcon className="size-4" aria-hidden="true" /> {t.thanks}
       </p>
     );
   }
@@ -29,7 +31,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
     return (
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
         <StarIcon data-icon="inline-start" aria-hidden="true" />
-        Leave a review
+        {t.leave}
       </Button>
     );
   }
@@ -48,7 +50,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
       }}
     >
       <fieldset className="flex flex-col gap-1">
-        <legend className="pb-1 text-sm font-bold">How was {title}?</legend>
+        <legend className="pb-1 text-sm font-bold">{t.howWas(title)}</legend>
         <div className="flex items-center gap-1">
           {labels.map((label, i) => {
             const value = i + 1;
@@ -57,18 +59,18 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
                 <input type="radio" name={`${uid}-rating`} value={value} checked={rating === value} onChange={() => setRating(value)} className="sr-only" />
                 <StarIcon className={cn("size-7", value <= rating ? "fill-sand-deep text-sand-deep" : "text-input")} aria-hidden="true" />
                 <span className="sr-only">
-                  {value} {value === 1 ? "star" : "stars"}, {label}
+                  {t.starLabel(value, label)}
                 </span>
               </label>
             );
           })}
-          <span className="ml-2 text-sm font-semibold text-muted-foreground" aria-hidden="true">
+          <span className="ms-2 text-sm font-semibold text-muted-foreground" aria-hidden="true">
             {rating ? labels[rating - 1] : ""}
           </span>
         </div>
       </fieldset>
       <label htmlFor={`${uid}-comment`} className="text-sm font-bold">
-        Your review
+        {t.yours}
       </label>
       <textarea
         id={`${uid}-comment`}
@@ -76,7 +78,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
         onChange={(e) => setComment(e.target.value)}
         rows={3}
         maxLength={2000}
-        placeholder="What did you enjoy? What should other travelers know?"
+        placeholder={t.placeholder}
         className="rounded-xl border border-input bg-white px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       {error && (
@@ -86,10 +88,10 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
       )}
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Posting..." : "Post review"}
+          {pending ? t.posting : t.post}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-          Cancel
+          {m.common.cancel}
         </Button>
       </div>
     </form>

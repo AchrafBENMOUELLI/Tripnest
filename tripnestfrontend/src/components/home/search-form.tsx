@@ -8,23 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { guestOptions, SelectField } from "@/components/shared/select-field";
+import { useMessages } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import type { ListingType } from "@/types";
 
 /** Stays and Experiences search with fields; "Describe it" with one sentence read by the local AI. */
 type Mode = ListingType | "WORDS";
 
-const tabs: { value: Mode; label: string }[] = [
-  { value: "STAY", label: "Stays" },
-  { value: "EXPERIENCE", label: "Experiences" },
-  { value: "WORDS", label: "Describe it" },
-];
+const tabs: Mode[] = ["STAY", "EXPERIENCE", "WORDS"];
 
 export function SearchForm({ className }: { className?: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("STAY");
   const type: ListingType = mode === "EXPERIENCE" ? "EXPERIENCE" : "STAY";
   const [checkIn, setCheckIn] = useState("");
+  const m = useMessages();
+  const t = m.home;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,20 +42,20 @@ export function SearchForm({ className }: { className?: string }) {
 
   return (
     <div role="search" className={cn("flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-[0_24px_60px_rgba(22,32,27,0.14)]", className)}>
-      <div className="flex flex-wrap gap-1.5" aria-label="Search for">
+      <div className="flex flex-wrap gap-1.5" aria-label={t.searchFor}>
         {tabs.map((tab) => (
           <button
-            key={tab.value}
+            key={tab}
             type="button"
-            aria-pressed={mode === tab.value}
-            onClick={() => setMode(tab.value)}
+            aria-pressed={mode === tab}
+            onClick={() => setMode(tab)}
             className={cn(
               "inline-flex h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition-colors",
-              mode === tab.value ? "bg-mint text-forest" : "text-muted-foreground hover:bg-muted",
+              mode === tab ? "bg-mint text-forest" : "text-muted-foreground hover:bg-muted",
             )}
           >
-            {tab.value === "WORDS" && <SparklesIcon className="size-4" aria-hidden="true" />}
-            {tab.label}
+            {tab === "WORDS" && <SparklesIcon className="size-4" aria-hidden="true" />}
+            {t.tabs[tab]}
           </button>
         ))}
       </div>
@@ -66,19 +65,19 @@ export function SearchForm({ className }: { className?: string }) {
         <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
           <div className="flex min-w-56 flex-[1.6] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
             <Label htmlFor="search-q" className="text-xs font-bold text-muted-foreground">
-              Where
+              {t.where}
             </Label>
             <Input
               id="search-q"
               name="q"
-              placeholder="A country, a city or a place"
+              placeholder={t.wherePlaceholder}
               className="h-7 border-0 p-0 text-base font-medium shadow-none focus-visible:ring-0"
             />
           </div>
-          <div className="flex min-w-72 flex-[1.8] divide-x divide-border rounded-2xl border border-border focus-within:border-forest">
+          <div className="flex min-w-72 flex-[1.8] divide-x divide-border rtl:divide-x-reverse rounded-2xl border border-border focus-within:border-forest">
             <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
               <Label htmlFor="search-checkin" className="text-xs font-bold text-muted-foreground">
-                {type === "STAY" ? "Check-in" : "Date"}
+                {type === "STAY" ? m.booking.checkIn : m.booking.date}
               </Label>
               <input
                 id="search-checkin"
@@ -92,7 +91,7 @@ export function SearchForm({ className }: { className?: string }) {
             {type === "STAY" && (
               <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
                 <Label htmlFor="search-checkout" className="text-xs font-bold text-muted-foreground">
-                  Check-out
+                  {m.booking.checkOut}
                 </Label>
                 <input
                   id="search-checkout"
@@ -106,13 +105,13 @@ export function SearchForm({ className }: { className?: string }) {
           </div>
           <div className="flex min-w-36 flex-1 flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
             <Label htmlFor="search-guests" className="text-xs font-bold text-muted-foreground">
-              Guests
+              {m.booking.guests}
             </Label>
-            <SelectField id="search-guests" name="guests" defaultValue="" options={guestOptions(10, "Any")} variant="bare" />
+            <SelectField id="search-guests" name="guests" defaultValue="" options={guestOptions(10, m.booking.any, m.booking.guestCount)} variant="bare" />
           </div>
           <Button type="submit" size="lg" className="h-auto min-h-16 flex-1 basis-32 rounded-2xl">
             <SearchIcon data-icon="inline-start" aria-hidden="true" />
-            Search
+            {t.search}
           </Button>
         </form>
       )}

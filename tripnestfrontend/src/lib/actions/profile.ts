@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/i18n/revalidate";
+import { actionMessages } from "@/i18n/action-messages";
 import { authApi } from "@/lib/session";
 
 export type ProfileState = { ok?: boolean; error?: string } | undefined;
@@ -11,13 +12,14 @@ export async function updateProfile(_prev: ProfileState, data: FormData): Promis
   const lastName = text("lastName");
   const phone = text("phone");
   const avatarUrl = text("avatarUrl");
-  if (!firstName || !lastName) return { error: "First and last name are required." };
-  if (phone.length > 30) return { error: "The phone number is too long." };
-  if (avatarUrl && !/^https?:\/\/\S+$/.test(avatarUrl)) return { error: "The photo link must start with https://" };
+  const t = (await actionMessages()).profile;
+  if (!firstName || !lastName) return { error: t.errorNames };
+  if (phone.length > 30) return { error: t.errorPhone };
+  if (avatarUrl && !/^https?:\/\/\S+$/.test(avatarUrl)) return { error: t.errorPhoto };
   try {
     await authApi("/users/me", { method: "PATCH", body: JSON.stringify({ firstName, lastName, phone: phone || null, avatarUrl: avatarUrl || null }) });
   } catch {
-    return { error: "We couldn't save your profile. Please try again." };
+    return { error: t.errorSave };
   }
   revalidatePath("/", "layout"); // the header shows the name
   return { ok: true };

@@ -1,18 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { LoadingStatus as Loading } from "./loading-status";
 
 /**
  * Loading placeholders shaped like the real content, so the page doesn't jump when data arrives.
  * The wrapper announces "Loading" once to screen readers; the shapes themselves are hidden.
  */
-function Loading({ label = "Loading", className, children }: { label?: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div role="status" aria-label={label} className={className}>
-      {children}
-    </div>
-  );
-}
-
 /** A page title and its one-line description. */
 export function HeaderSkeleton({ action = false }: { action?: boolean }) {
   return (
@@ -43,7 +36,7 @@ export function ListingCardSkeleton() {
 
 export function ListingGridSkeleton({ count = 6, className = "sm:grid-cols-2 xl:grid-cols-3" }: { count?: number; className?: string }) {
   return (
-    <Loading label="Loading listings" className={cn("grid gap-x-6 gap-y-10", className)}>
+    <Loading className={cn("grid gap-x-6 gap-y-10", className)}>
       {Array.from({ length: count }, (_, i) => (
         <ListingCardSkeleton key={i} />
       ))}
@@ -87,7 +80,7 @@ export function StatsSkeleton({ count = 4 }: { count?: number }) {
 /** A form in white sections: a heading, then label + field pairs. */
 export function FormSkeleton({ sections = 2, fields = 3 }: { sections?: number; fields?: number }) {
   return (
-    <Loading label="Loading form" className="flex flex-col gap-8">
+    <Loading className="flex flex-col gap-8">
       {Array.from({ length: sections }, (_, s) => (
         <div key={s} className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
           <Skeleton className="h-5 w-48" />
@@ -106,7 +99,7 @@ export function FormSkeleton({ sections = 2, fields = 3 }: { sections?: number; 
 /** Wide photo cards (trips). */
 export function WideCardsSkeleton({ count = 2 }: { count?: number }) {
   return (
-    <Loading label="Loading" className="grid gap-6 sm:grid-cols-2">
+    <Loading className="grid gap-6 sm:grid-cols-2">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="flex flex-col gap-3">
           <Skeleton className="aspect-[16/9] rounded-3xl" />

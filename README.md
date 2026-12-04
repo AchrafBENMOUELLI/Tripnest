@@ -11,16 +11,18 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 ## Features
 
 ### Travelers
-- **Search** stays and experiences by place, dates, number of guests, country, destination and price (in the country's currency).
-- **Listing pages**: photos, host, details, reviews and a booking card that calculates the total.
+- **Search** stays and experiences by place, dates, number of guests, country, destination and price (in the country's currency), with the results on a **map** (OpenStreetMap, no API key).
+- **Listing pages**: photos, host, details, a map of where it is, reviews with the host's replies, and a booking card that calculates the total.
 - **Book** with an availability check: dates already taken can't be booked twice, and experiences can't go over their group size.
 - **Simulated payment**: pay to confirm a booking, or cancel it for a refund.
-- **Trips**: group bookings into a trip, see every day at a glance, add notes.
-- **Favorites**, **reviews** after a confirmed booking, and a **profile** with an optional photo.
+- **Trips with friends**: group bookings into a trip, see every day at a glance, add notes, and invite friends by email. Friends see the trip and can add their own bookings to it; the owner can remove them, and they can leave.
+- **Favorites**, **reviews** after a confirmed booking, and a **profile** with a photo you upload.
 
 ### Hosts
 - **Dashboard** with revenue (per currency), upcoming bookings and average rating.
-- **Listings**: create, edit, hide/show and delete stays and experiences.
+- **Listings**: create, edit, hide/show and delete stays and experiences. Upload photos (JPG, PNG or WebP, up to 5 MB) and place the listing on a map.
+- **Calendar**: see each month's bookings and close days (holidays, repairs). Closed days can't be booked and the listing leaves the search for those dates.
+- **Guest reviews**: read the reviews of your listings and answer them publicly.
 - **Bookings received**, with the option to cancel one.
 
 ### Admins
@@ -30,6 +32,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ### Everyone
 - Sign up as a traveler or a host, sign in, and reset a forgotten password.
+- **Three languages**: English, French and Arabic (right to left), from the language menu in the header or the footer. The choice is remembered. Admin pages stay in English.
 - Responsive design that works on phones, tablets and desktops.
 
 ---
@@ -86,6 +89,8 @@ Tripnest/
 | **Node.js 22** or newer | Runs the API and the website | https://nodejs.org |
 | **Docker Desktop** | Runs the PostgreSQL database (image `postgres:17-alpine`, about 420 MB, downloaded automatically) | https://www.docker.com/products/docker-desktop |
 | **Git** | To clone the project | https://git-scm.com |
+
+The maps load their tiles from OpenStreetMap, so they need an internet connection (everything else runs offline). Uploaded photos are saved in `tripnestbackend/uploads/`.
 
 **Optional, only for the extra features.** TripNest works without them; each feature stays off until you set it up:
 
@@ -155,6 +160,7 @@ docker compose up -d                  # the database must be running
 cd tripnestbackend
 npm install                           # new packages (also regenerates the Prisma client)
 npx prisma migrate deploy             # applies new database changes, keeps your data
+npm run db:map                        # once: puts the demo listings on the map (skips any already placed)
 
 cd ../tripnestfrontend
 npm install
@@ -205,6 +211,7 @@ Backend (`tripnestbackend/`):
 | `npm run db:up` | Start the database container |
 | `npm run db:migrate` | Apply database migrations |
 | `npm run db:seed` | **Erase all data** and reload the demo data |
+| `npm run db:map` | Put the demo listings on the map (only fills listings without a location) |
 | `npm run db:studio` | Open Prisma Studio to browse the database |
 | `npm test` | Run the unit tests |
 | `npm run test:e2e` | Run the feature tests (needs the database running) |
@@ -234,9 +241,11 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 | Countries | `GET /countries`, `GET /countries/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
 | Destinations | `GET /destinations?country=`, `GET /destinations/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
 | Listings | `GET /listings?type=&q=&country=&destination=&checkIn=&checkOut=&guests=&minPrice=&maxPrice=`, `GET /listings/:id`, `GET /listings/mine`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / host |
+| Calendar | `GET /listings/:id/calendar?month=2027-04`, `POST /listings/:id/blocks`, `DELETE /listings/:id/blocks/:blockId` | Host (own listings) |
+| Photos | `POST /uploads/photos` (multipart, field `file`), files served at `GET /uploads/<name>` | Signed in / public |
 | Bookings | `POST /bookings`, `GET /bookings/mine`, `GET /bookings/received`, `POST /bookings/:id/pay`, `POST /bookings/:id/cancel`, `PATCH /bookings/:id/trip` | Signed in / host |
-| Trips | `GET /trips`, `GET /trips/:id`, `POST`, `PATCH /:id`, `DELETE /:id` | Signed in (own trips) |
-| Reviews | `GET /reviews?listingId=`, `POST /reviews`, `DELETE /reviews/:id` | Public / signed in |
+| Trips | `GET /trips`, `GET /trips/:id`, `POST`, `PATCH /:id`, `DELETE /:id`, `POST /:id/members`, `DELETE /:id/members/:userId` | Signed in (owner, or member to read and leave) |
+| Reviews | `GET /reviews?listingId=`, `POST /reviews`, `DELETE /reviews/:id`, `GET /reviews/received`, `PUT /reviews/:id/reply`, `DELETE /reviews/:id/reply` | Public / signed in / host |
 | Users | `PATCH /users/me`, `GET/PUT/DELETE /users/me/favorites/:listingId`, `GET /users`, `PATCH /users/:id/role`, `DELETE /users/:id` | Signed in / admin |
 
 ---
@@ -245,9 +254,9 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (83) | Booking prices and rules, sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (65) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips, reviews, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (33) | Price formatting per currency, dates, search filters, booking statuses, pagination, the API client, search by description | `tripnestfrontend/src/**/*.test.ts` |
+| **Backend unit tests** (87) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (82) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews and host replies, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Frontend unit tests** (49) | Price formatting per currency, dates, the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 

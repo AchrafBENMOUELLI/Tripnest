@@ -11,6 +11,7 @@ import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
+import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
 import type { CreateListingDto, ListingQueryDto, UpdateListingDto } from './dto/listing.dto.js';
 
 const listingInclude = {
@@ -63,7 +64,7 @@ export class ListingsService {
 
   /**
    * Filters for the requested dates (none without checkIn): stays with no active booking
-   * overlapping [checkIn, checkOut), experiences not full on the checkIn day.
+   * overlapping [checkIn, checkOut), experiences not full on the checkIn day; neither closed by the host.
    * Mirrors the checks in BookingsService.create.
    */
   private async availability(query: ListingQueryDto): Promise<Prisma.ListingWhereInput[]> {
@@ -89,8 +90,10 @@ export class ListingsService {
       { id: { notIn: full } },
       {
         OR: [
-          { type: 'EXPERIENCE' },
+          { type: 'EXPERIENCE', blocks: { none: blocksOnDay(checkIn) } },
           {
+            type: 'STAY',
+            blocks: { none: blocksOverStay(checkIn, checkOut) },
             bookings: {
               none: { status: { not: 'CANCELLED' }, startDate: { lt: checkOut }, endDate: { gt: checkIn } },
             },

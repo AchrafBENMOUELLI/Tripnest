@@ -2,11 +2,13 @@ import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { HeaderActions } from "@/components/layout/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getMessages } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { WorkspaceNav } from "./workspace-nav";
 
 /** The tool-like shell shared by the host and admin areas: slim header, sidebar, content. */
-export function WorkspaceShell({ variant, children }: { variant: "provider" | "admin"; children: React.ReactNode }) {
+export async function WorkspaceShell({ variant, children }: { variant: "provider" | "admin"; children: React.ReactNode }) {
+  const m = await getMessages();
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur">
@@ -19,7 +21,7 @@ export function WorkspaceShell({ variant, children }: { variant: "provider" | "a
                 variant === "admin" ? "bg-forest text-white" : "bg-sand text-ink",
               )}
             >
-              {variant === "admin" ? "Admin" : "Hosting"}
+              {variant === "admin" ? m.common.admin : m.common.hosting}
             </span>
           </div>
           <Suspense fallback={<Skeleton className="h-11 w-28 rounded-full" />}>

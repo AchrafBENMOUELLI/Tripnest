@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { getMessages } from "@/i18n/server";
 import type { Destination } from "@/types";
 import { Photo } from "./photo";
 
-export function DestinationCard({ destination }: { destination: Destination }) {
+export async function DestinationCard({ destination }: { destination: Destination }) {
   const count = destination._count?.listings ?? 0;
+  const t = (await getMessages()).home;
   return (
     <Link href={`/destinations/${destination.slug}`} className="group flex flex-col gap-3 rounded-2xl outline-offset-4">
       <Photo
@@ -15,7 +17,7 @@ export function DestinationCard({ destination }: { destination: Destination }) {
       <div>
         <h3 className="font-bold">{destination.name}</h3>
         <p className="text-sm text-muted-foreground">
-          {destination.country.name} · {count === 0 ? "Coming soon" : `${count} ${count === 1 ? "place" : "places"}`}
+          {destination.country.name} · {t.places(count)}
         </p>
       </div>
     </Link>

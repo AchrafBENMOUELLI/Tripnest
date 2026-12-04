@@ -9,7 +9,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { guestOptions, SelectField } from "@/components/shared/select-field";
-import { formatPrice, priceUnit } from "@/lib/format";
+import { useMessages } from "@/i18n/client";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ListingType } from "@/types";
 
@@ -42,7 +43,9 @@ function nightsBetween(start: string, end: string) {
 
 export function BookingCard({ listingId, type, price, currency, maxGuests, initial, trips = [], className }: BookingCardProps) {
   const router = useRouter();
+  const m = useMessages();
   const isStay = type === "STAY";
+  const price$ = (amount: string | number) => formatPrice(amount, currency, m.locale);
   const uid = useId(); // unique ids: earlier visited listing pages stay mounted (hidden)
   const [today] = useState(() => isoDate(new Date()));
   const [start, setStart] = useState(initial?.checkIn ?? "");
@@ -69,10 +72,10 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!start) return setError(isStay ? "Choose your check-in date." : "Choose a date.");
-    if (start < today) return setError("This date is in the past.");
-    if (isStay && !end) return setError("Choose your check-out date.");
-    if (isStay && nights < 1) return setError("Check-out must be after check-in.");
+    if (!start) return setError(isStay ? m.booking.chooseCheckIn : m.booking.chooseDate);
+    if (start < today) return setError(m.booking.pastDate);
+    if (isStay && !end) return setError(m.booking.chooseCheckOut);
+    if (isStay && nights < 1) return setError(m.booking.checkOutAfter);
     startTransition(async () => {
       const result = await createBooking({
         listingId,
@@ -99,13 +102,13 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
           <CircleCheckIcon className="size-6" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-extrabold">Booking requested</h2>
+          <h2 className="text-xl font-extrabold">{m.booking.requested}</h2>
           <p className="text-muted-foreground">
-            Your dates are held. Pay {formatPrice(booked.total, currency)} from your bookings to confirm.
+            {m.booking.requestedText(price$(booked.total))}
           </p>
         </div>
         <Link href="/bookings" className={buttonVariants({ size: "lg" })}>
-          Go to my bookings
+          {m.booking.goToBookings}
         </Link>
       </div>
     );
@@ -118,19 +121,19 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
       id={`book-${listingId}`}
       onSubmit={onSubmit}
       noValidate
-      aria-label="Reserve"
+      aria-label={m.booking.reserve}
       className={cn("flex scroll-mt-24 flex-col gap-5 rounded-3xl border border-border bg-white p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
     >
       <p className="text-lg">
-        <span className="text-2xl font-extrabold">{formatPrice(price, currency)}</span>{" "}
-        <span className="text-muted-foreground">/ {priceUnit(type)}</span>
+        <span className="text-2xl font-extrabold">{price$(price)}</span>{" "}
+        <span className="text-muted-foreground">/ {isStay ? m.common.perNight : m.common.perPerson}</span>
       </p>
 
       <div className="overflow-hidden rounded-2xl border border-input">
         <div className={cn("grid", isStay && "grid-cols-2")}>
           <div className={fieldBox}>
             <Label htmlFor={`${uid}-start`} className={fieldLabel}>
-              {isStay ? "Check-in" : "Date"}
+              {isStay ? m.booking.checkIn : m.booking.date}
             </Label>
             <input
               id={`${uid}-start`}
@@ -142,9 +145,9 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
             />
           </div>
           {isStay && (
-            <div className={cn(fieldBox, "border-l border-input")}>
+            <div className={cn(fieldBox, "border-s border-input")}>
               <Label htmlFor={`${uid}-end`} className={fieldLabel}>
-                Check-out
+                {m.booking.checkOut}
               </Label>
               <input
                 id={`${uid}-end`}
@@ -162,13 +165,13 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
         </div>
         <div className={cn(fieldBox, "border-t border-input")}>
           <Label htmlFor={`${uid}-guests`} className={fieldLabel}>
-            Guests
+            {m.booking.guests}
           </Label>
           <SelectField
             id={`${uid}-guests`}
             value={String(guests)}
             onValueChange={(v) => setGuests(Number(v))}
-            options={guestOptions(maxGuests)}
+            options={guestOptions(maxGuests, undefined, m.booking.guestCount)}
             variant="bare"
           />
         </div>
@@ -177,13 +180,13 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
       {trips.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${uid}-trip`} className="text-sm font-bold">
-            Add to a trip <span className="font-normal text-muted-foreground">(optional)</span>
+            {m.booking.addToTrip} <span className="font-normal text-muted-foreground">{m.booking.optional}</span>
           </Label>
           <SelectField
             id={`${uid}-trip`}
             value={tripId}
             onValueChange={setTripChoice}
-            options={[{ value: "", label: "No trip" }, ...trips.map((t) => ({ value: String(t.id), label: t.title }))]}
+            options={[{ value: "", label: m.booking.noTrip }, ...trips.map((t) => ({ value: String(t.id), label: t.title }))]}
           />
         </div>
       )}
@@ -195,9 +198,9 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
       )}
 
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? "Reserving..." : "Reserve"}
+        {pending ? m.booking.reserving : m.booking.reserve}
       </Button>
-      <p className="-mt-2 text-center text-sm text-muted-foreground">You won&apos;t pay anything yet.</p>
+      <p className="-mt-2 text-center text-sm text-muted-foreground">{m.booking.noPayYet}</p>
 
       {total !== null && (
         <>
@@ -205,13 +208,13 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
           <dl className="flex flex-col gap-2 text-[15px]">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">
-                {formatPrice(price, currency)} × {units} {isStay ? (units === 1 ? "night" : "nights") : units === 1 ? "person" : "people"}
+                {price$(price)} × {isStay ? m.booking.nights(units) : m.booking.people(units)}
               </dt>
-              <dd>{formatPrice(total, currency)}</dd>
+              <dd>{price$(total)}</dd>
             </div>
             <div className="flex justify-between gap-4 text-base font-extrabold">
-              <dt>Total</dt>
-              <dd>{formatPrice(total, currency)}</dd>
+              <dt>{m.booking.total}</dt>
+              <dd>{price$(total)}</dd>
             </div>
           </dl>
         </>

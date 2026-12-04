@@ -3,12 +3,15 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { MailCheckIcon } from "lucide-react";
-import { requestPasswordReset } from "@/app/(auth)/actions";
+import { requestPasswordReset } from "@/app/[lang]/(auth)/actions";
 import { Button } from "@/components/ui/button";
+import { useMessages } from "@/i18n/client";
 import { Field, FormError } from "./form-parts";
 
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, undefined);
+  const m = useMessages();
+  const t = m.auth;
 
   if (state?.sent) {
     return (
@@ -17,18 +20,14 @@ export function ForgotPasswordForm() {
           <MailCheckIcon className="size-6" aria-hidden="true" />
         </span>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-4xl tracking-[-0.02em]">Check your inbox</h1>
-          <p className="text-muted-foreground">
-            If an account uses <strong className="text-ink">{state.email}</strong>, we&apos;ve sent a link to choose a new
-            password. It works once, for 30 minutes.
-          </p>
+          <h1 className="font-display text-4xl tracking-[-0.02em]">{t.inboxTitle}</h1>
+          <p className="text-muted-foreground">{t.inboxText(state.email ?? "")}</p>
         </div>
         <p className="rounded-2xl bg-sand/50 p-4 text-sm leading-relaxed">
-          <strong>Local demo:</strong> emails are simulated. The link is printed in the terminal where the API runs (the line
-          starting with <code className="font-mono">[simulated email</code>).
+          {t.demoNote}
         </p>
         <Link href="/login" className="font-bold text-forest hover:underline">
-          Back to sign in
+          {t.backToLogin}
         </Link>
       </div>
     );
@@ -37,20 +36,20 @@ export function ForgotPasswordForm() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl tracking-[-0.02em]">Forgot your password?</h1>
-        <p className="text-muted-foreground">Enter your email and we&apos;ll send you a link to choose a new one.</p>
+        <h1 className="font-display text-4xl tracking-[-0.02em]">{t.forgotTitle}</h1>
+        <p className="text-muted-foreground">{t.forgotText}</p>
       </div>
       <form action={action} className="flex flex-col gap-5">
         <FormError message={state?.error} />
-        <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
+        <Field label={t.email} name="email" type="email" autoComplete="email" required defaultValue={state?.email} />
         <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Sending..." : "Send reset link"}
+          {pending ? t.sending : t.sendLink}
         </Button>
       </form>
       <p className="text-center text-muted-foreground">
-        Remembered it?{" "}
+        {t.remembered}{" "}
         <Link href="/login" className="font-bold text-forest hover:underline">
-          Sign in
+          {m.common.signIn}
         </Link>
       </p>
     </div>

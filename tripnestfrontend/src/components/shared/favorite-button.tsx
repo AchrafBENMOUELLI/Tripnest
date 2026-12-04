@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HeartIcon } from "lucide-react";
+import { useMessages } from "@/i18n/client";
 import { setFavorite } from "@/lib/actions/favorites";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export function FavoriteButton({
   className?: string;
 }) {
   const router = useRouter();
+  const m = useMessages();
   const pathname = usePathname();
   const [saved, setSaved] = useState(initialSaved);
   const [pending, startTransition] = useTransition();
@@ -42,7 +44,7 @@ export function FavoriteButton({
       onClick={toggle}
       disabled={pending}
       aria-pressed={saved}
-      aria-label={saved ? `Remove ${title} from favorites` : `Save ${title} to favorites`}
+      aria-label={saved ? m.listing.removeFromFavorites(title) : m.listing.saveToFavorites(title)}
       className={cn(
         "flex items-center justify-center gap-2 transition-colors disabled:opacity-70",
         variant === "overlay"
@@ -52,7 +54,7 @@ export function FavoriteButton({
       )}
     >
       <HeartIcon className={cn("size-5", saved && "fill-danger text-danger")} aria-hidden="true" />
-      {variant === "inline" && (saved ? "Saved" : "Save")}
+      {variant === "inline" && (saved ? m.listing.saved : m.listing.save)}
     </button>
   );
 }

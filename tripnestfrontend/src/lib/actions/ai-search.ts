@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { actionMessages } from "@/i18n/action-messages";
 import { api, ApiError } from "@/lib/api";
 import { listingsHref, type ListingFilters } from "@/lib/search-params";
 
@@ -12,7 +13,8 @@ export type AiSearchState = { error: string; query: string } | null;
  */
 export async function searchInWords(_prev: AiSearchState, formData: FormData): Promise<AiSearchState> {
   const query = String(formData.get("query") ?? "").trim();
-  if (query.length < 3) return { error: "Describe your trip in a few words.", query };
+  const t = (await actionMessages()).home.aiErrors;
+  if (query.length < 3) return { error: t.tooShort, query };
 
   let filters: Record<string, string | number>;
   try {
@@ -23,9 +25,7 @@ export async function searchInWords(_prev: AiSearchState, formData: FormData): P
   } catch (e) {
     const off = e instanceof ApiError && e.status === 503;
     return {
-      error: off
-        ? "Search by description is off right now. Use Stays or Experiences to search with filters."
-        : "We couldn't read that search. Try other words, or use Stays or Experiences.",
+      error: off ? t.off : t.failed,
       query,
     };
   }

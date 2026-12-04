@@ -3,11 +3,18 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { idSchema } from '../../common/validation.js';
 import type { User } from '../auth/auth.types.js';
-import { createTripSchema, updateTripSchema, type CreateTripDto, type UpdateTripDto } from './dto/trip.dto.js';
+import {
+  addMemberSchema,
+  createTripSchema,
+  updateTripSchema,
+  type AddMemberDto,
+  type CreateTripDto,
+  type UpdateTripDto,
+} from './dto/trip.dto.js';
 import { TripsService } from './trips.service.js';
 
 @Controller('trips')
-@Can.Anyone() // any signed-in user, on their own trips only (scoped in the service)
+@Can.Anyone() // any signed-in user, on trips they own or were added to (scoped in the service)
 export class TripsController {
   constructor(private readonly tripsService: TripsService) {}
 
@@ -39,5 +46,26 @@ export class TripsController {
   @HttpCode(204)
   remove(@CurrentUser() user: User, @Param('id', { schema: idSchema }) id: number) {
     return this.tripsService.remove(user, id);
+  }
+
+  /** Share the trip with a friend (owner only). */
+  @Post(':id/members')
+  addMember(
+    @CurrentUser() user: User,
+    @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: addMemberSchema }) body: AddMemberDto,
+  ) {
+    return this.tripsService.addMember(user, id, body);
+  }
+
+  /** The owner removes someone, or a member leaves (their own id). */
+  @Delete(':id/members/:userId')
+  @HttpCode(204)
+  removeMember(
+    @CurrentUser() user: User,
+    @Param('id', { schema: idSchema }) id: number,
+    @Param('userId', { schema: idSchema }) userId: number,
+  ) {
+    return this.tripsService.removeMember(user, id, userId);
   }
 }

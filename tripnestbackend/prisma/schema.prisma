@@ -51,6 +51,7 @@ model User {
   reviews        Review[]
   favorites      Favorite[]
   passwordResets PasswordReset[]
+  tripMembers    TripMember[] // trips friends invited them to
 }
 
 // Countries are the top level: Country -> Destination -> Listing.
@@ -93,6 +94,8 @@ model Listing {
   maxGuests               Int         @default(2)
   durationHours           Int? // experiences only
   address                 String?
+  latitude                Float? // for the map (OpenStreetMap); both or neither
+  longitude               Float?
   imageUrls               String[]
   isActive                Boolean     @default(true)
   // "What guests say": written from the reviews by the local AI (src/modules/ai/review-summary.service.ts)
@@ -110,6 +113,7 @@ model Listing {
   bookings  Booking[]
   reviews   Review[]
   favorites Favorite[]
+  blocks    ListingBlock[]
 
   @@index([destinationId])
   @@index([providerId])
@@ -150,14 +154,46 @@ model Trip {
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   destinations Destination[]
   bookings     Booking[]
+  members      TripMember[] // friends who share the trip (the owner is userId)
 
   @@index([userId])
+}
+
+// A friend added to a trip: sees it and can put their own bookings in it.
+// Only the owner edits the trip or adds people; a member can leave.
+model TripMember {
+  createdAt DateTime @default(now())
+
+  tripId Int
+  trip   Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, userId])
+  @@index([userId])
+}
+
+// Days a host closes a listing (holidays, works), first and last day included.
+// Nobody can book them, and search hides the listing for those dates.
+model ListingBlock {
+  id        Int      @id @default(autoincrement())
+  startDate DateTime
+  endDate   DateTime // last closed day (included)
+  reason    String?
+  createdAt DateTime @default(now())
+
+  listingId Int
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
 }
 
 model Review {
   id        Int      @id @default(autoincrement())
   rating    Int // 1 to 5
   comment   String
+  reply     String? // the host's public answer
+  repliedAt DateTime?
   createdAt DateTime @default(now())
 
   userId    Int

@@ -1,9 +1,20 @@
 // The API sends booking days as UTC midnight ("2027-04-10T00:00:00.000Z"): format them in UTC
-// so a day never shifts with the viewer's time zone.
-const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// so a day never shifts with the viewer's time zone. `locale` comes from messages.locale.
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(locale: string, options: Intl.DateTimeFormatOptions) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    formatters.set(key, f);
+  }
+  return f;
+}
 
 /** "10 Apr 2027" or "10 – 13 Apr 2027". */
-export function formatDays(start: string, end?: string | null) {
+export function formatDays(start: string, end?: string | null, locale = "en") {
+  const day = formatter(locale, { day: "numeric", month: "short", year: "numeric" });
   return end ? day.formatRange(new Date(start), new Date(end)) : day.format(new Date(start));
 }
 
@@ -11,11 +22,14 @@ export function nightsBetween(start: string, end: string) {
   return Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000);
 }
 
-const weekdayDay = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-
 /** "Sat, 10 Apr" */
-export function formatWeekday(iso: string) {
-  return weekdayDay.format(new Date(iso));
+export function formatWeekday(iso: string, locale = "en") {
+  return formatter(locale, { weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+}
+
+/** "April 2027" */
+export function formatMonth(iso: string, locale = "en") {
+  return formatter(locale, { month: "long", year: "numeric" }).format(new Date(iso));
 }
 
 /** Every day from start to end (inclusive), as "YYYY-MM-DD". */
@@ -25,4 +39,10 @@ export function daysBetween(start: string, end: string) {
     days.push(new Date(t).toISOString().slice(0, 10));
   }
   return days;
+}
+
+/** Day number and short month apart, for a calendar tile: { day: "10", month: "Apr" }. */
+export function dayAndMonth(iso: string, locale = "en") {
+  const date = new Date(iso);
+  return { day: formatter(locale, { day: "numeric" }).format(date), month: formatter(locale, { month: "short" }).format(date) };
 }

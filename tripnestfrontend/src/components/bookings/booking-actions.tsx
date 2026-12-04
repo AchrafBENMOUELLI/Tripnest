@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 import { CreditCardIcon } from "lucide-react";
 import { cancelBooking, payBooking } from "@/lib/actions/bookings";
 import { Button } from "@/components/ui/button";
+import { useMessages } from "@/i18n/client";
 
 /** Pay (simulated) and cancel buttons for one booking. The list refreshes after each action. */
 export function BookingActions({ id, canPay, canCancel, total }: { id: number; canPay: boolean; canCancel: boolean; total: string }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useMessages().bookings;
 
   function run(action: typeof payBooking) {
     setError(null);
@@ -27,22 +29,22 @@ export function BookingActions({ id, canPay, canCancel, total }: { id: number; c
         {canPay && (
           <Button size="sm" disabled={pending} onClick={() => run(payBooking)}>
             <CreditCardIcon data-icon="inline-start" aria-hidden="true" />
-            Pay {total}
+            {t.pay(total)}
           </Button>
         )}
         {canCancel &&
           (confirming ? (
             <>
               <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(cancelBooking)}>
-                Yes, cancel it
+                {t.confirmCancel}
               </Button>
               <Button size="sm" variant="ghost" disabled={pending} onClick={() => setConfirming(false)}>
-                Keep it
+                {t.keep}
               </Button>
             </>
           ) : (
             <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirming(true)}>
-              Cancel booking
+              {t.cancel}
             </Button>
           ))}
       </div>

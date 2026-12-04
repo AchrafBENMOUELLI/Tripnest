@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Photo } from "@/components/shared/photo";
+import { getMessages } from "@/i18n/server";
 import { Badge } from "@/components/ui/badge";
 import { bookingStatus } from "@/lib/booking-status";
 import { formatDays, nightsBetween } from "@/lib/dates";
@@ -8,7 +9,7 @@ import type { Booking } from "@/types";
 import { BookingActions } from "./booking-actions";
 import { ReviewForm } from "./review-form";
 
-export function BookingRow({
+export async function BookingRow({
   booking,
   upcoming,
   canReview = false,
@@ -20,12 +21,13 @@ export function BookingRow({
   const { listing } = booking;
   const { country } = listing.destination;
   const isStay = listing.type === "STAY";
-  const s = bookingStatus(booking);
-  const total = formatPrice(booking.totalPrice, country.currency);
+  const m = await getMessages();
+  const s = bookingStatus(booking, m.status);
+  const total = formatPrice(booking.totalPrice, country.currency, m.locale);
   const detail =
     isStay && booking.endDate
-      ? `${nightsBetween(booking.startDate, booking.endDate)} nights`
-      : "Experience";
+      ? m.booking.nights(nightsBetween(booking.startDate, booking.endDate))
+      : m.bookings.experience;
 
   return (
     <li className="flex flex-col gap-4 rounded-3xl border border-border bg-white p-4">
@@ -53,12 +55,12 @@ export function BookingRow({
           </h3>
           <p className="text-sm text-muted-foreground">
             {listing.destination.name}, {country.name} ·{" "}
-            {formatDays(booking.startDate, booking.endDate)} · {detail} ·{" "}
-            {booking.guests} {booking.guests === 1 ? "guest" : "guests"}
+            {formatDays(booking.startDate, booking.endDate, m.locale)} · {detail} ·{" "}
+            {m.booking.guestCount(booking.guests)}
           </p>
           {booking.trip && (
             <p className="text-sm">
-              Part of{" "}
+              {m.bookings.partOf}{" "}
               <Link
                 href={`/trips/${booking.trip.id}`}
                 className="font-semibold text-forest hover:underline"

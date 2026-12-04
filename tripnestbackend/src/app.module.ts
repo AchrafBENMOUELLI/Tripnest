@@ -15,6 +15,8 @@ import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
 import { AiModule } from './modules/ai/ai.module.js';
+import { CalendarModule } from './modules/calendar/calendar.module.js';
+import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { AutomationModule } from './modules/automation/automation.module.js';
 import { HealthModule } from './observability/health.module.js';
 import { MetricsModule } from './observability/metrics.module.js';
@@ -38,11 +40,13 @@ import { MetricsModule } from './observability/metrics.module.js';
     CountriesModule,
     DestinationsModule,
     ListingsModule,
+    CalendarModule, // hosts' calendar: bookings and closed days
     BookingsModule,
     AutomationModule, // n8n: booking events out, /automation/* in
     AiModule, // free local AI (Ollama): search in plain words
     TripsModule,
     ReviewsModule,
+    UploadsModule, // photos saved on the API's disk, served at /uploads
   ],
   controllers: [AppController],
   providers: [AppService, RolesPolicy],

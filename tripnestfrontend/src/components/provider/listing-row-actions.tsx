@@ -5,6 +5,7 @@ import Link from "next/link";
 import { EyeIcon, EyeOffIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { deleteListing, setListingActive } from "@/lib/actions/listings";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useMessages } from "@/i18n/client";
 
 /** Edit / Hide-Show / Delete for a listing row. Admins (editable=false) moderate without the host's edit form. */
 export function ListingRowActions({
@@ -21,12 +22,14 @@ export function ListingRowActions({
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const m = useMessages();
+  const t = m.host;
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>) {
     setError(null);
     startTransition(async () => {
       const result = await action();
-      if (!result.ok) setError(result.error ?? "Something went wrong.");
+      if (!result.ok) setError(result.error ?? m.common.tryAgain);
       setConfirmDelete(false);
     });
   }
@@ -42,7 +45,7 @@ export function ListingRowActions({
               disabled={pending}
               onClick={() => run(() => deleteListing(id))}
             >
-              Yes, delete
+              {t.confirmDelete}
             </Button>
             <Button
               size="sm"
@@ -50,7 +53,7 @@ export function ListingRowActions({
               disabled={pending}
               onClick={() => setConfirmDelete(false)}
             >
-              Keep it
+              {t.keep}
             </Button>
           </>
         ) : (
@@ -59,10 +62,10 @@ export function ListingRowActions({
               <Link
                 href={`/provider/listings/${id}/edit`}
                 className={buttonVariants({ size: "sm", variant: "outline" })}
-                aria-label={`Edit ${title}`}
+                aria-label={t.editLabel(title)}
               >
                 <PencilIcon data-icon="inline-start" aria-hidden="true" />
-                Edit
+                {m.common.edit}
               </Link>
             )}
             <Button
@@ -70,21 +73,21 @@ export function ListingRowActions({
               variant="outline"
               disabled={pending}
               onClick={() => run(() => setListingActive(id, !isActive))}
-              aria-label={`${isActive ? "Hide" : "Show"} ${title}`}
+              aria-label={isActive ? t.hideLabel(title) : t.showLabel(title)}
             >
               {isActive ? (
                 <EyeOffIcon data-icon="inline-start" aria-hidden="true" />
               ) : (
                 <EyeIcon data-icon="inline-start" aria-hidden="true" />
               )}
-              {isActive ? "Hide" : "Show"}
+              {isActive ? t.hide : t.show}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               disabled={pending}
               onClick={() => setConfirmDelete(true)}
-              aria-label={`Delete ${title}`}
+              aria-label={t.deleteLabel(title)}
             >
               <Trash2Icon aria-hidden="true" />
             </Button>

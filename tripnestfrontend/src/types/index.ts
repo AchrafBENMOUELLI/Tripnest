@@ -35,6 +35,9 @@ export type ListingSummary = {
   maxGuests: number;
   durationHours: number | null;
   imageUrls: string[];
+  /** On the map (OpenStreetMap), or null when the host hasn't placed it. */
+  latitude: number | null;
+  longitude: number | null;
   destination: { id: number; name: string; slug: string; country: Country };
   provider: { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
   averageRating: number | null;
@@ -47,6 +50,9 @@ export type Review = {
   id: number;
   rating: number; // 1 to 5
   comment: string;
+  /** The host's public answer. */
+  reply: string | null;
+  repliedAt: string | null;
   createdAt: string;
   user: { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
 };
@@ -115,8 +121,11 @@ export type Favorite = {
   listing: ListingCardData & { isActive: boolean };
 };
 
-/** GET /reviews (admin moderation list) */
-export type ReviewWithListing = Review & { listing: { id: number; title: string } };
+/** GET /reviews (admin moderation list) and GET /reviews/received (host) */
+export type ReviewWithListing = Review & { listing: { id: number; title: string; providerId: number } };
+
+/** Someone on a trip: the owner or a friend they added. */
+export type Person = { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
 
 type TripDestination = { id: number; name: string; slug: string; imageUrl: string | null; country: Country };
 
@@ -128,15 +137,40 @@ export type TripSummary = {
   endDate: string;
   notes: string | null;
   destinations: TripDestination[];
-  _count: { bookings: number };
+  /** The owner. Friends added to the trip see it too. */
+  user: Person;
+  _count: { bookings: number; members: number };
 };
 
 /** GET /trips/:id */
 export type Trip = Omit<TripSummary, "_count"> & {
+  members: { createdAt: string; user: Person }[];
   bookings: (Omit<Booking, "listing" | "trip" | "user"> & {
     listing: Booking["listing"];
+    /** Who booked it: in a shared trip, not always you. */
+    user: Person;
   })[];
 };
+
+/** GET /listings/:id/calendar?month=2027-01 (the listing's host) */
+export type ListingCalendar = {
+  listing: { id: number; title: string; type: ListingType; maxGuests: number };
+  from: string;
+  to: string;
+  bookings: {
+    id: number;
+    startDate: string;
+    endDate: string | null;
+    guests: number;
+    status: BookingStatus;
+    paymentStatus: PaymentStatus;
+    user: { firstName: string; lastName: string };
+  }[];
+  blocks: ListingBlock[];
+};
+
+/** Days a host closed, first and last included. */
+export type ListingBlock = { id: number; startDate: string; endDate: string; reason: string | null };
 
 /** GET /countries/:slug */
 export type CountryDetail = Country & { destinations: Omit<Destination, "country">[] };

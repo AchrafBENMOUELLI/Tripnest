@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMessages } from "@/i18n/client";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ export function SelectField({
   onValueChange,
   name,
   id,
-  placeholder = "Choose...",
+  placeholder,
   disabled,
   required,
   variant = "field",
@@ -68,6 +69,7 @@ export function SelectField({
   ...aria
 }: SelectFieldProps) {
   // Uncontrolled use (defaultValue) still needs the current value, for the hidden form field.
+  const choose = useMessages().common.choose;
   const [ownValue, setOwnValue] = useState(defaultValue ?? "");
   const current = value ?? ownValue;
 
@@ -96,12 +98,12 @@ export function SelectField({
           id={id}
           {...aria}
           className={cn(
-            "flex items-center justify-between gap-2 text-left whitespace-nowrap text-ink outline-none transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive data-placeholder:text-muted-foreground",
+            "flex items-center justify-between gap-2 text-start whitespace-nowrap text-ink outline-none transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive data-placeholder:text-muted-foreground",
             triggerStyles[variant],
             className,
           )}
         >
-          <SelectPrimitive.Value placeholder={placeholder} className="min-w-0 flex-1 truncate" />
+          <SelectPrimitive.Value placeholder={placeholder ?? choose} className="min-w-0 flex-1 truncate" />
           <SelectPrimitive.Icon render={<ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />} />
         </SelectPrimitive.Trigger>
         <SelectPrimitive.Portal>
@@ -119,10 +121,10 @@ export function SelectField({
                       key={option.value}
                       value={toInner(option.value)}
                       disabled={option.disabled}
-                      className="relative flex min-h-10 cursor-default items-center rounded-xl py-2 pr-9 pl-3 text-[15px] outline-none select-none data-disabled:opacity-50 data-highlighted:bg-mint data-highlighted:text-forest data-selected:font-semibold"
+                      className="relative flex min-h-10 cursor-default items-center rounded-xl py-2 pe-9 ps-3 text-[15px] outline-none select-none data-disabled:opacity-50 data-highlighted:bg-mint data-highlighted:text-forest data-selected:font-semibold"
                     >
                       <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-                      <SelectPrimitive.ItemIndicator className="absolute right-3 flex text-forest">
+                      <SelectPrimitive.ItemIndicator className="absolute end-3 flex text-forest">
                         <CheckIcon className="size-4" aria-hidden="true" />
                       </SelectPrimitive.ItemIndicator>
                     </SelectPrimitive.Item>
@@ -148,7 +150,11 @@ export function SelectField({
 }
 
 /** "1 guest", "2 guests"... up to max, optionally after an empty choice like "Any". */
-export function guestOptions(max: number, emptyLabel?: string): SelectOption[] {
-  const counts = Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: `${i + 1} ${i === 0 ? "guest" : "guests"}` }));
+export function guestOptions(
+  max: number,
+  emptyLabel?: string,
+  label: (n: number) => string = (n) => `${n} ${n === 1 ? "guest" : "guests"}`,
+): SelectOption[] {
+  const counts = Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: label(i + 1) }));
   return emptyLabel ? [{ value: "", label: emptyLabel }, ...counts] : counts;
 }

@@ -5,6 +5,7 @@ import { destinationPhotos, listingPhotos } from './seed-photos.js';
 import { PasswordHasher } from '@nestjs/authentication';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { coordinatesOf } from './coordinates.js';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -84,7 +85,7 @@ async function main() {
   for (const { destination, ...l } of listingData) {
     listings.push(
       await prisma.listing.create({
-        data: { ...l, imageUrls: listingPhotos[l.title] ?? [], providerId: provider.id, destinationId: dest[destination] },
+        data: { ...l, ...coordinatesOf(l.title), imageUrls: listingPhotos[l.title] ?? [], providerId: provider.id, destinationId: dest[destination] },
       }),
     );
   }
