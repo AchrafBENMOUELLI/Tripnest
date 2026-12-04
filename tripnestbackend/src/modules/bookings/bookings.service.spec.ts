@@ -4,6 +4,7 @@ import type { AutomationEventsService } from '../automation/automation-events.se
 import type { MetricsService } from '../../observability/metrics.service.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import { BookingsService } from './bookings.service.js';
 
 /**
@@ -36,6 +37,7 @@ function setup(listing: object | null, { overlapping = 0, placesTaken = 0, close
     prisma as unknown as PrismaService,
     metrics as unknown as MetricsService,
     events as unknown as AutomationEventsService,
+    { booking: vi.fn().mockResolvedValue(undefined) } as unknown as NotificationsService,
   );
   return { service, tx, prisma, metrics, events };
 }

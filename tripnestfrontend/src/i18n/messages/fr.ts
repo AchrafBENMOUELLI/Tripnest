@@ -1,3 +1,4 @@
+import type { NotificationData } from "@/types";
 import type { Messages } from "./en";
 
 export const fr: Messages = {
@@ -59,6 +60,29 @@ export const fr: Messages = {
     daysClosed: "Jours fermés : les voyageurs ne peuvent pas les réserver.",
     daysReopened: "Jours rouverts.",
     replyDeleted: "Réponse supprimée.",
+  },
+  notifications: {
+    title: "Notifications",
+    bell: (n: number) => (n === 0 ? "Notifications" : `Notifications, ${n} non lue${n > 1 ? "s" : ""}`),
+    markAllRead: "Tout marquer comme lu",
+    empty: "Rien de nouveau. Les réservations, voyages et avis qui vous concernent apparaissent ici.",
+    loading: "Chargement…",
+    failed: "Impossible de charger vos notifications.",
+    unread: "Non lue",
+    text: {
+      BOOKING_REQUESTED: (d: NotificationData) => `${d.name} souhaite réserver ${d.listingTitle}.`,
+      BOOKING_PAID: (d: NotificationData) => `${d.name} a payé ${d.listingTitle}. La réservation est confirmée.`,
+      BOOKING_CANCELLED: (d: NotificationData) =>
+        d.side === "host"
+          ? `La réservation de ${d.name} pour ${d.listingTitle} a été annulée.`
+          : `Votre réservation pour ${d.listingTitle} a été annulée.`,
+      BOOKING_EXPIRED: (d: NotificationData) => `Votre réservation pour ${d.listingTitle} a expiré : elle n'a pas été payée sous 72 heures.`,
+      TRIP_ADDED: (d: NotificationData) => `${d.name} vous a ajouté au voyage ${d.tripTitle}.`,
+      TRIP_LEFT: (d: NotificationData) => `${d.name} a quitté votre voyage ${d.tripTitle}.`,
+      REVIEW_RECEIVED: (d: NotificationData) => `${d.name} a noté ${d.listingTitle} ${d.rating}/5.`,
+      REVIEW_REPLIED: (d: NotificationData) => `${d.name} a répondu à votre avis sur ${d.listingTitle}.`,
+      REVIEW_HELD: (d: NotificationData) => `Un avis de ${d.name} sur ${d.listingTitle} attend une vérification.`,
+    },
   },
   nav: {
     main: "Principal",

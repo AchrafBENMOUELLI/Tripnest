@@ -10,6 +10,7 @@ import { ReviewCheckService } from '../ai/review-check.service.js';
 import { linkReason } from '../ai/review-check.js';
 import { ReviewSummaryService } from '../ai/review-summary.service.js';
 import { AutomationEventsService } from '../automation/automation-events.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { CreateReviewDto, ReplyDto, ReviewQueryDto } from './dto/review.dto.js';
@@ -26,6 +27,7 @@ export class ReviewsService {
     private readonly summaries: ReviewSummaryService,
     private readonly checks: ReviewCheckService,
     private readonly events: AutomationEventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Published reviews only: held ones are on the admin page (findFlagged) and with their author (findMine). */
@@ -54,7 +56,13 @@ export class ReviewsService {
         include: reviewInclude,
       });
       // In the background, in this order: a review the AI holds never reaches "What guests say".
-      void this.checks.check(review.id).then(() => this.summaries.refresh(dto.listingId));
+      // The host is told once it's public; the admins when it's held.
+      if (flagReason) void this.notifications.reviewHeld(review.id);
+      else
+        void this.checks.check(review.id).then(async (held) => {
+          await (held ? this.notifications.reviewHeld(review.id) : this.notifications.reviewPublished(review.id));
+          await this.summaries.refresh(dto.listingId);
+        });
       return review;
     } catch (e) {
       if (isPrismaError(e, 'P2002')) throw new ConflictException('You already reviewed this listing');
@@ -82,6 +90,7 @@ export class ReviewsService {
       include: reviewInclude,
     });
     void this.summaries.refresh(review.listingId);
+    void this.notifications.reviewPublished(id);
     return approved;
   }
 
@@ -105,7 +114,10 @@ export class ReviewsService {
       data: { reply: dto.reply, repliedAt: new Date() },
       include: reviewInclude,
     });
-    if (review.reply === null) void this.events.reviewReplied(id);
+    if (review.reply === null) {
+      void this.events.reviewReplied(id);
+      void this.notifications.reviewReplied(id);
+    }
     return answered;
   }
 

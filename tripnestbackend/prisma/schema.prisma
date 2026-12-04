@@ -52,6 +52,7 @@ model User {
   favorites      Favorite[]
   passwordResets PasswordReset[]
   tripMembers    TripMember[] // trips friends invited them to
+  notifications  Notification[]
 }
 
 // Countries are the top level: Country -> Destination -> Listing.
@@ -239,4 +240,33 @@ model PasswordReset {
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// What happened that concerns someone, for the bell in the site's header.
+// The text isn't stored: `type` + `data` (names, titles) are turned into a sentence
+// in the reader's language by the website.
+enum NotificationType {
+  BOOKING_REQUESTED // to the host
+  BOOKING_PAID // to the host
+  BOOKING_CANCELLED // to whoever didn't cancel (traveler and/or host)
+  BOOKING_EXPIRED // to the traveler: unpaid for 72 h
+  TRIP_ADDED // to the friend added to a trip
+  TRIP_LEFT // to the trip's owner
+  REVIEW_RECEIVED // to the host, once the review is published
+  REVIEW_REPLIED // to the review's author
+  REVIEW_HELD // to every admin: a review waits for a check
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  type      NotificationType
+  data      Json // { name?, listingTitle?, tripTitle?, rating?, side? }
+  link      String // site path to open, e.g. "/provider/bookings"
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

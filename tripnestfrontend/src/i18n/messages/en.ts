@@ -1,3 +1,4 @@
+import type { NotificationData } from "@/types";
 // English texts. fr.ts and ar.ts must have the same keys (checked by TypeScript through `Messages`).
 export const en = {
   meta: {
@@ -58,6 +59,27 @@ export const en = {
     daysClosed: "Days closed: travelers can't book them.",
     daysReopened: "Days open again.",
     replyDeleted: "Reply deleted.",
+  },
+  notifications: {
+    title: "Notifications",
+    bell: (n: number) => (n === 0 ? "Notifications" : `Notifications, ${n} unread`),
+    markAllRead: "Mark all as read",
+    empty: "Nothing new. Bookings, trips and reviews that concern you show up here.",
+    loading: "Loading…",
+    failed: "We couldn't load your notifications.",
+    unread: "Unread",
+    text: {
+      BOOKING_REQUESTED: (d: NotificationData) => `${d.name} wants to book ${d.listingTitle}.`,
+      BOOKING_PAID: (d: NotificationData) => `${d.name} paid for ${d.listingTitle}. The booking is confirmed.`,
+      BOOKING_CANCELLED: (d: NotificationData) =>
+        d.side === "host" ? `${d.name}'s booking for ${d.listingTitle} was cancelled.` : `Your booking for ${d.listingTitle} was cancelled.`,
+      BOOKING_EXPIRED: (d: NotificationData) => `Your booking for ${d.listingTitle} expired: it wasn't paid within 72 hours.`,
+      TRIP_ADDED: (d: NotificationData) => `${d.name} added you to the trip ${d.tripTitle}.`,
+      TRIP_LEFT: (d: NotificationData) => `${d.name} left your trip ${d.tripTitle}.`,
+      REVIEW_RECEIVED: (d: NotificationData) => `${d.name} rated ${d.listingTitle} ${d.rating}/5.`,
+      REVIEW_REPLIED: (d: NotificationData) => `${d.name} answered your review of ${d.listingTitle}.`,
+      REVIEW_HELD: (d: NotificationData) => `A review by ${d.name} on ${d.listingTitle} is waiting for a check.`,
+    },
   },
   nav: {
     main: "Main",

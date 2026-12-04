@@ -41,6 +41,25 @@ export function daysBetween(start: string, end: string) {
   return days;
 }
 
+const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 86_400],
+  ["month", 30 * 86_400],
+  ["week", 7 * 86_400],
+  ["day", 86_400],
+  ["hour", 3_600],
+  ["minute", 60],
+];
+
+/** "5 minutes ago", "yesterday", "il y a 2 heures"... Under a minute: "now". */
+export function timeAgo(iso: string, locale = "en", now = Date.now()) {
+  const seconds = Math.round((Date.parse(iso) - now) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  for (const [unit, size] of STEPS) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.trunc(seconds / size), unit);
+  }
+  return rtf.format(0, "second");
+}
+
 /** Day number and short month apart, for a calendar tile: { day: "10", month: "Apr" }. */
 export function dayAndMonth(iso: string, locale = "en") {
   const date = new Date(iso);

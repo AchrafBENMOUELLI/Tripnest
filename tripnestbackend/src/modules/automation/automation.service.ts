@@ -3,6 +3,7 @@ import { DAY_MS, today } from '../../common/validation.js';
 import { MetricsService } from '../../observability/metrics.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AutomationEventsService } from './automation-events.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { bookingSnapshotInclude, toBookingSnapshot } from './booking-snapshot.js';
 
 const unpaid = { status: 'PENDING', paymentStatus: 'UNPAID' } as const;
@@ -14,6 +15,7 @@ export class AutomationService {
     private readonly prisma: PrismaService,
     private readonly metrics: MetricsService,
     private readonly events: AutomationEventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Bookings waiting for payment, oldest first, with their age in hours. */
@@ -42,6 +44,7 @@ export class AutomationService {
     }
     this.metrics.bookingsCancelled.inc();
     void this.events.booking('booking.cancelled', id, { reason: 'unpaid' });
+    void this.notifications.booking('expired', id);
     return this.snapshot(id);
   }
 

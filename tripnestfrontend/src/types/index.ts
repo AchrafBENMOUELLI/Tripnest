@@ -178,3 +178,33 @@ export type ListingBlock = { id: number; startDate: string; endDate: string; rea
 
 /** GET /countries/:slug */
 export type CountryDetail = Country & { destinations: Omit<Destination, "country">[] };
+
+/** What the bell's sentence is built from (the API stores no text: each reader gets their language). */
+export type NotificationData = {
+  name?: string;
+  listingTitle?: string;
+  tripTitle?: string;
+  rating?: number;
+  side?: "host" | "traveler";
+};
+
+export type NotificationType =
+  | "BOOKING_REQUESTED"
+  | "BOOKING_PAID"
+  | "BOOKING_CANCELLED"
+  | "BOOKING_EXPIRED"
+  | "TRIP_ADDED"
+  | "TRIP_LEFT"
+  | "REVIEW_RECEIVED"
+  | "REVIEW_REPLIED"
+  | "REVIEW_HELD";
+
+/** GET /notifications */
+export type AppNotification = {
+  id: number;
+  type: NotificationType;
+  data: NotificationData;
+  link: string;
+  readAt: string | null;
+  createdAt: string;
+};

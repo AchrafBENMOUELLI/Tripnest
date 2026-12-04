@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/session";
 import { LanguageSwitcher } from "./language-switcher";
 import { MobileNav } from "./mobile-nav";
 import { mainNav } from "./nav-links";
+import { NotificationBell } from "./notification-bell";
 import { UserMenu } from "./user-menu";
 
 /** Reads the session cookie, so it streams in after the static header (wrap it in Suspense). */
@@ -26,7 +27,10 @@ export async function HeaderActions() {
         </Link>
       )}
       {user ? (
-        <UserMenu user={user} />
+        <>
+          <NotificationBell />
+          <UserMenu user={user} />
+        </>
       ) : (
         <Link href="/login" className={buttonVariants({ size: "sm", className: "sm:h-11 sm:px-5 sm:text-[15px]" })}>
           {m.common.signIn}

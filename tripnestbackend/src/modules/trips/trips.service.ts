@@ -10,6 +10,7 @@ import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AutomationEventsService } from '../automation/automation-events.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import type { User } from '../auth/auth.types.js';
 import type { AddMemberDto, CreateTripDto, UpdateTripDto } from './dto/trip.dto.js';
 import { tripOf } from './trip-access.js';
@@ -43,6 +44,7 @@ export class TripsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: AutomationEventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   findAll(user: User) {
@@ -114,6 +116,7 @@ export class TripsService {
       throw e;
     }
     void this.events.tripMemberAdded(id, friend.id);
+    void this.notifications.tripMemberAdded(id, friend.id);
     return this.findOne(user, id);
   }
 
@@ -129,6 +132,7 @@ export class TripsService {
     const { count } = await this.prisma.tripMember.deleteMany({ where: { tripId: id, userId: memberId } });
     if (count === 0) throw new NotFoundException('This person is not on the trip');
     await this.prisma.booking.updateMany({ where: { tripId: id, userId: memberId }, data: { tripId: null } });
+    if (memberId === user.id) void this.notifications.tripMemberLeft(id, memberId); // left on their own
   }
 
   /** A trip the user can see, which they must own to change. Members get 403, strangers 404. */

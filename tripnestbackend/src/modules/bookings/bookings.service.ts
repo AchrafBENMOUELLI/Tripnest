@@ -10,6 +10,7 @@ import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
 import { MetricsService } from '../../observability/metrics.service.js';
 import { AutomationEventsService } from '../automation/automation-events.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
 import { tripOf } from '../trips/trip-access.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -37,6 +38,7 @@ export class BookingsService {
     private readonly prisma: PrismaService,
     private readonly metrics: MetricsService,
     private readonly events: AutomationEventsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(user: User, dto: CreateBookingDto) {
@@ -105,6 +107,7 @@ export class BookingsService {
       );
       // After the commit, so n8n reads the saved booking.
       void this.events.booking('booking.created', booking.id);
+      void this.notifications.booking('created', booking.id);
       return booking;
     } catch (e) {
       if (isPrismaError(e, 'P2034')) {
@@ -151,6 +154,7 @@ export class BookingsService {
     if (count === 0) throw new ConflictException(`This booking can't be paid (${booking.status}, ${booking.paymentStatus})`);
     this.metrics.bookingsPaid.inc();
     void this.events.booking('booking.paid', id);
+    void this.notifications.booking('paid', id);
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 
@@ -167,6 +171,7 @@ export class BookingsService {
     if (count === 0) throw new ConflictException('Booking is already cancelled');
     this.metrics.bookingsCancelled.inc();
     void this.events.booking('booking.cancelled', id, { reason: 'cancelled' });
+    void this.notifications.booking('cancelled', id, user.id);
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 

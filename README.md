@@ -34,6 +34,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 ### Everyone
 - Sign up as a traveler or a host, sign in, and reset a forgotten password.
 - **Three languages**: English, French and Arabic (right to left), from the language menu in the header or the footer. The choice is remembered. Admin pages stay in English.
+- **Notification bell** in the header: what other people did that concerns you (a booking request on your listing, a payment, a cancellation, a friend adding you to a trip, a new review, an answer to your review, a review held for admins). Unread count, mark one or all as read, checked every 30 seconds, and a toast when something new arrives.
 - Responsive design that works on phones, tablets and desktops.
 
 ---
@@ -247,6 +248,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 | Bookings | `POST /bookings`, `GET /bookings/mine`, `GET /bookings/received`, `POST /bookings/:id/pay`, `POST /bookings/:id/cancel`, `PATCH /bookings/:id/trip` | Signed in / host |
 | Trips | `GET /trips`, `GET /trips/:id`, `POST`, `PATCH /:id`, `DELETE /:id`, `POST /:id/members`, `DELETE /:id/members/:userId` | Signed in (owner, or member to read and leave) |
 | Reviews | `GET /reviews?listingId=`, `POST /reviews`, `GET /reviews/mine`, `DELETE /reviews/:id`, `GET /reviews/received`, `PUT /reviews/:id/reply`, `DELETE /reviews/:id/reply`, `GET /reviews/flagged`, `PUT /reviews/:id/approve` | Public / signed in / host / admin |
+| Notifications | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/:id/read`, `POST /notifications/read-all` | Signed in (own only) |
 | Users | `PATCH /users/me`, `GET/PUT/DELETE /users/me/favorites/:listingId`, `GET /users`, `PATCH /users/:id/role`, `DELETE /users/:id` | Signed in / admin |
 
 ---
@@ -255,9 +257,9 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (107) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (83) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews, held reviews and host replies, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (64) | Price formatting per currency, dates, the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
+| **Backend unit tests** (113) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, who gets each notification, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (87) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews, held reviews and host replies, notifications, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Frontend unit tests** (68) | Price formatting per currency, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 

@@ -1,3 +1,4 @@
+import type { NotificationData } from "@/types";
 import type { Messages } from "./en";
 
 export const ar: Messages = {
@@ -59,6 +60,27 @@ export const ar: Messages = {
     daysClosed: "تم إغلاق الأيام: لا يمكن للمسافرين حجزها.",
     daysReopened: "تمت إعادة فتح الأيام.",
     replyDeleted: "تم حذف الرد.",
+  },
+  notifications: {
+    title: "الإشعارات",
+    bell: (n: number) => (n === 0 ? "الإشعارات" : `الإشعارات، ${n} غير مقروءة`),
+    markAllRead: "تحديد الكل كمقروء",
+    empty: "لا جديد. تظهر هنا الحجوزات والرحلات والتقييمات التي تخصك.",
+    loading: "جارٍ التحميل…",
+    failed: "تعذّر تحميل إشعاراتك.",
+    unread: "غير مقروء",
+    text: {
+      BOOKING_REQUESTED: (d: NotificationData) => `يرغب ${d.name} في حجز ${d.listingTitle}.`,
+      BOOKING_PAID: (d: NotificationData) => `دفع ${d.name} ثمن ${d.listingTitle}. الحجز مؤكد.`,
+      BOOKING_CANCELLED: (d: NotificationData) =>
+        d.side === "host" ? `تم إلغاء حجز ${d.name} في ${d.listingTitle}.` : `تم إلغاء حجزك في ${d.listingTitle}.`,
+      BOOKING_EXPIRED: (d: NotificationData) => `انتهت صلاحية حجزك في ${d.listingTitle}: لم يُدفع خلال 72 ساعة.`,
+      TRIP_ADDED: (d: NotificationData) => `أضافك ${d.name} إلى رحلة ${d.tripTitle}.`,
+      TRIP_LEFT: (d: NotificationData) => `غادر ${d.name} رحلتك ${d.tripTitle}.`,
+      REVIEW_RECEIVED: (d: NotificationData) => `قيّم ${d.name} ${d.listingTitle} بـ ${d.rating}/5.`,
+      REVIEW_REPLIED: (d: NotificationData) => `ردّ ${d.name} على تقييمك لـ ${d.listingTitle}.`,
+      REVIEW_HELD: (d: NotificationData) => `تقييم من ${d.name} على ${d.listingTitle} بانتظار المراجعة.`,
+    },
   },
   nav: {
     main: "الرئيسية",
