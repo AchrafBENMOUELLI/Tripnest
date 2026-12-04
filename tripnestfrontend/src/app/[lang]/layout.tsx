@@ -3,6 +3,7 @@ import { Fraunces, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/goo
 import { LANGS, dirOf } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getMessages } from "@/i18n/server";
+import { Toaster } from "@/components/shared/toaster";
 import "../globals.css";
 
 // Interface and body text
@@ -40,7 +41,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html lang={lang} dir={dirOf(lang)} className={`${jakarta.variable} ${fraunces.variable} ${arabic.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <LangProvider lang={lang}>{children}</LangProvider>
+        <LangProvider lang={lang}>
+          {children}
+          <Toaster />
+        </LangProvider>
       </body>
     </html>
   );

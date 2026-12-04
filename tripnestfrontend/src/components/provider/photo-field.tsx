@@ -4,6 +4,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { ImagePlusIcon, LinkIcon, StarIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { uploadPhoto } from "@/lib/actions/uploads";
 import { cn } from "@/lib/utils";
 
@@ -26,13 +27,17 @@ export function PhotoField({ initial, invalid, describedBy }: { initial: string[
     setError(null);
     const chosen = Array.from(files).slice(0, Math.max(20 - photos.length, 0));
     startTransition(async () => {
+      let uploaded = 0;
       for (const file of chosen) {
         const data = new FormData();
         data.set("file", file);
         const result = await uploadPhoto(data);
-        if (result.ok) setPhotos((current) => [...current, result.url]);
-        else setError(result.error);
+        if (result.ok) {
+          setPhotos((current) => [...current, result.url]);
+          uploaded++;
+        } else setError(result.error);
       }
+      if (uploaded > 0) toast.success(m.toasts.photoUploaded);
       if (fileInput.current) fileInput.current.value = "";
     });
   }

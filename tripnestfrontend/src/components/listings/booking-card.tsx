@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { guestOptions, SelectField } from "@/components/shared/select-field";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ListingType } from "@/types";
@@ -84,7 +85,10 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
         guests,
         tripId: tripId ? Number(tripId) : undefined,
       });
-      if (result.ok) return setBooked({ id: result.booking.id, total: result.booking.totalPrice });
+      if (result.ok) {
+        toast.success(m.toasts.bookingRequested);
+        return setBooked({ id: result.booking.id, total: result.booking.totalPrice });
+      }
       // Booking needs an account: sign in first, then come back to this listing.
       if (result.needsLogin) return router.push(`/login?next=${encodeURIComponent(`/listings/${listingId}`)}`);
       setError(result.error);
@@ -95,7 +99,6 @@ export function BookingCard({ listingId, type, price, currency, maxGuests, initi
     return (
       <div
         id={`book-${listingId}`}
-        role="status"
         className={cn("flex scroll-mt-24 flex-col gap-4 rounded-3xl border border-border bg-white p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
       >
         <span className="flex size-12 items-center justify-center rounded-2xl bg-mint text-forest">

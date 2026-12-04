@@ -6,6 +6,7 @@ import { deleteTrip, setBookingTrip } from "@/lib/actions/trips";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/shared/select-field";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 
 /** Pick one of your bookings that isn't in a trip yet and add it to this one. */
 export function AddBookingToTrip({ tripId, options }: { tripId: number; options: { id: number; label: string }[] }) {
@@ -14,7 +15,6 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
   // The options change when bookings join or leave the trip: fall back to the first one still listed.
   const bookingId = options.some((o) => String(o.id) === picked) ? picked : String(options[0]?.id ?? "");
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
 
   if (options.length === 0) {
     return <p className="text-sm text-muted-foreground">{m.trips.allInTrips}</p>;
@@ -36,9 +36,9 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
           disabled={pending || !bookingId}
           onClick={() =>
             startTransition(async () => {
-              setError(null);
               const r = await setBookingTrip(Number(bookingId), tripId);
-              if (!r.ok) setError(r.error);
+              if (r.ok) toast.success(m.toasts.bookingAddedToTrip);
+              else toast.error(r.error);
             })
           }
         >
@@ -46,11 +46,6 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
           {m.trips.addToTrip}
         </Button>
       </div>
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-danger">
-          {error}
-        </p>
-      )}
     </div>
   );
 }
@@ -58,29 +53,21 @@ export function AddBookingToTrip({ tripId, options }: { tripId: number; options:
 export function RemoveFromTrip({ bookingId }: { bookingId: number }) {
   const m = useMessages();
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   return (
-    <>
-      <Button
+    <Button
         size="sm"
         variant="ghost"
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            setError(null);
             const r = await setBookingTrip(bookingId, null);
-            if (!r.ok) setError(r.error);
+            if (r.ok) toast.success(m.toasts.bookingRemovedFromTrip);
+            else toast.error(r.error);
           })
         }
       >
         {m.trips.removeFromTrip}
       </Button>
-      {error && (
-        <p role="alert" className="w-full text-sm font-semibold text-danger">
-          {error}
-        </p>
-      )}
-    </>
   );
 }
 

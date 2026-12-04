@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LogOutIcon, MenuIcon } from "lucide-react";
 import { logout } from "@/app/[lang]/(auth)/actions";
+import { toast } from "@/components/shared/toaster";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -56,7 +57,10 @@ export function MobileNav({ user }: { user: HeaderUser | null }) {
                 </SheetClose>
               ))}
             </nav>
-            <Button variant="outline" size="lg" className="mt-auto" onClick={() => logout()}>
+            <Button variant="outline" size="lg" className="mt-auto" onClick={() => {
+            toast.info(m.toasts.signedOut);
+            void logout();
+          }}>
               <LogOutIcon data-icon="inline-start" aria-hidden="true" />
               {m.common.signOut}
             </Button>

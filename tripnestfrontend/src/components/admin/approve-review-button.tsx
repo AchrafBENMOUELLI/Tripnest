@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { approveReview } from "@/lib/actions/reviews";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/shared/toaster";
 
 /** Publishes a review the review check held back. */
 export function ApproveReviewButton({ id }: { id: number }) {
@@ -16,7 +17,8 @@ export function ApproveReviewButton({ id }: { id: number }) {
         onClick={() =>
           startTransition(async () => {
             const r = await approveReview(id);
-            if (!r.ok) setError(r.error);
+            if (r.ok) toast.success("Review published.");
+            else setError(r.error);
           })
         }
       >

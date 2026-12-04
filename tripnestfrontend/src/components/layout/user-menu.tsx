@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LogOutIcon } from "lucide-react";
 import { logout } from "@/app/[lang]/(auth)/actions";
+import { toast } from "@/components/shared/toaster";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,7 +45,10 @@ export function UserMenu({ user }: { user: HeaderUser }) {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => logout()} className="rounded-lg px-3 py-2.5 text-[15px] font-semibold">
+        <DropdownMenuItem onClick={() => {
+            toast.info(m.toasts.signedOut);
+            void logout();
+          }} className="rounded-lg px-3 py-2.5 text-[15px] font-semibold">
           <LogOutIcon aria-hidden="true" />
           {m.common.signOut}
         </DropdownMenuItem>

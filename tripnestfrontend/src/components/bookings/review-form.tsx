@@ -5,6 +5,7 @@ import { CircleCheckIcon, StarIcon } from "lucide-react";
 import { createReview } from "@/lib/actions/reviews";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { cn } from "@/lib/utils";
 
 /** "Leave a review" opens a small inline form: 1–5 stars (radio buttons) and a comment. */
@@ -44,7 +45,11 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
         setError(null);
         startTransition(async () => {
           const r = await createReview(listingId, rating, comment);
-          if (r.ok) setDone(r.held ? "held" : "posted");
+          if (r.ok) {
+            setDone(r.held ? "held" : "posted");
+            if (r.held) toast.info(t.held);
+            else toast.success(t.thanks);
+          }
           else setError(r.error);
         });
       }}

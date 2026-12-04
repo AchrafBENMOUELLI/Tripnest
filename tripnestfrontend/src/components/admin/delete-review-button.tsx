@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { deleteReview } from "@/lib/actions/reviews";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/shared/toaster";
 
 export function DeleteReviewButton({ id }: { id: number }) {
   const [confirming, setConfirming] = useState(false);
@@ -19,7 +20,8 @@ export function DeleteReviewButton({ id }: { id: number }) {
             onClick={() =>
               startTransition(async () => {
                 const r = await deleteReview(id);
-                if (!r.ok) setError(r.error);
+                if (r.ok) toast.success("Review deleted.");
+                else setError(r.error);
               })
             }
           >

@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { revalidatePath } from "@/i18n/revalidate";
 import { redirect } from "next/navigation";
 import { actionMessages } from "@/i18n/action-messages";
@@ -130,7 +131,8 @@ export async function saveListing(id: number | null, _prev: ListingFormState, da
     return { error: e.saveFailed, values };
   }
   revalidatePath("/provider", "layout");
-  redirect(`/provider/listings?saved=${id ? "updated" : "created"}`);
+  await flash(id ? "listingUpdated" : "listingCreated");
+  redirect("/provider/listings");
 }
 
 export type SimpleResult = { ok: true } | { ok: false; error: string };

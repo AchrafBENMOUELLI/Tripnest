@@ -5,6 +5,7 @@ import { CameraIcon, Trash2Icon } from "lucide-react";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { uploadPhoto } from "@/lib/actions/uploads";
 
 /** Profile photo: upload one (saved by the API) or remove it. Sent with the form as a hidden "avatarUrl" field. */
@@ -36,8 +37,10 @@ export function AvatarField({ initial, firstName, lastName }: { initial: string;
               const data = new FormData();
               data.set("file", file);
               const result = await uploadPhoto(data);
-              if (result.ok) setUrl(result.url);
-              else setError(result.error);
+              if (result.ok) {
+                setUrl(result.url);
+                toast.success(m.toasts.photoUploaded);
+              } else setError(result.error);
               if (input.current) input.current.value = "";
             });
           }}
@@ -47,7 +50,10 @@ export function AvatarField({ initial, firstName, lastName }: { initial: string;
           {pending ? m.listingForm.uploading : m.upload.changePhoto}
         </Button>
         {url && (
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => setUrl("")}>
+          <Button type="button" variant="ghost" disabled={pending} onClick={() => {
+              setUrl("");
+              toast.info(m.toasts.photoRemoved);
+            }}>
             <Trash2Icon data-icon="inline-start" aria-hidden="true" />
             {m.upload.removePhoto}
           </Button>

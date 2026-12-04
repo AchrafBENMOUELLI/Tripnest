@@ -17,6 +17,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 - **Simulated payment**: pay to confirm a booking, or cancel it for a refund.
 - **Trips with friends**: group bookings into a trip, see every day at a glance, add notes, and invite friends by email. Friends see the trip and can add their own bookings to it; the owner can remove them, and they can leave.
 - **Favorites**, **reviews** after a confirmed booking, and a **profile** with a photo you upload.
+- **Toast messages** after every action (booking paid, trip saved, friend added, days closed...), in the page's language, with Undo when you remove a favorite.
 
 ### Hosts
 - **Dashboard** with revenue (per currency), upcoming bookings and average rating.
@@ -256,7 +257,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 |---|---|---|
 | **Backend unit tests** (107) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
 | **Backend feature tests** (83) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews, held reviews and host replies, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (49) | Price formatting per currency, dates, the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors | `tripnestfrontend/src/**/*.test.ts` |
+| **Frontend unit tests** (64) | Price formatting per currency, dates, the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CheckIcon, LanguagesIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { LANG_NAMES, LANGS } from "@/i18n/config";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 /** English / Français / العربية. The choice is a cookie: the same URLs show the site in the new language. */
 export function LanguageSwitcher({ className }: { className?: string }) {
   const m = useMessages();
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
     <DropdownMenu>
@@ -30,7 +32,14 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <DropdownMenuItem
             key={lang}
             lang={lang}
-            onClick={() => startTransition(() => setLanguage(lang))}
+            onClick={() =>
+              startTransition(async () => {
+                await setLanguage(lang);
+                // The action's own refresh is rendered in the old language: proxy.ts picked the
+                // language from the cookie before the action changed it. Ask for the page again.
+                router.refresh();
+              })
+            }
             className="justify-between rounded-lg px-3 py-2.5 text-[15px] font-semibold"
           >
             {LANG_NAMES[lang]}

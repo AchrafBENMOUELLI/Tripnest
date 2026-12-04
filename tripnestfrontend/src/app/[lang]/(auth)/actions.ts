@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { actionMessages } from "@/i18n/action-messages";
 import { api, ApiError } from "@/lib/api";
+import { flash } from "@/lib/flash";
 import { clearSession, safeNext, setSession } from "@/lib/session";
 import type { User } from "@/types";
 
@@ -40,6 +41,7 @@ export async function login(_prev: AuthFormState, data: FormData): Promise<AuthF
   }
 
   await setSession(session.accessToken, session.user.role, session.expiresIn);
+  await flash("signedIn");
   redirect(homeFor(session.user, safeNext(data.get("next"))));
 }
 
@@ -69,6 +71,7 @@ export async function register(_prev: AuthFormState, data: FormData): Promise<Au
   }
 
   await setSession(session.accessToken, session.user.role, session.expiresIn);
+  await flash("accountCreated");
   redirect(homeFor(session.user, safeNext(data.get("next"))));
 }
 
@@ -110,5 +113,6 @@ export async function resetPassword(_prev: ResetState, data: FormData): Promise<
     }
     return { error: t.resetFailed };
   }
-  redirect("/login?reset=done");
+  await flash("passwordChanged");
+  redirect("/login");
 }

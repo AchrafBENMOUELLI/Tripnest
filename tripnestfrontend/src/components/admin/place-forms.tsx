@@ -1,40 +1,32 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { CircleCheckIcon } from "lucide-react";
 import { Field, FormError } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/shared/select-field";
+import { toast } from "@/components/shared/toaster";
 import { createCountry, createDestination, type AdminFormState } from "@/lib/actions/admin";
 import type { Country } from "@/types";
 
-function Saved({ state, what }: { state: AdminFormState; what: string }) {
-  if (!state?.ok) return null;
-  return (
-    <p role="status" className="flex items-center gap-2 rounded-xl bg-mint px-4 py-3 text-sm font-semibold text-forest">
-      <CircleCheckIcon className="size-4" aria-hidden="true" /> {what} added.
-    </p>
-  );
-}
-
-/** Clears the form after a successful add. */
-function useResetOnSuccess(state: AdminFormState) {
+/** Clears the form and confirms with a toast after a successful add. */
+function useResetOnSuccess(state: AdminFormState, what: string) {
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (state?.ok) ref.current?.reset();
-  }, [state]);
+    if (!state?.ok) return;
+    ref.current?.reset();
+    toast.success(`${what} added.`);
+  }, [state, what]);
   return ref;
 }
 
 export function CountryForm() {
   const [state, action, pending] = useActionState(createCountry, undefined);
-  const ref = useResetOnSuccess(state);
+  const ref = useResetOnSuccess(state, "Country");
   const v = state?.ok ? undefined : state?.values;
   return (
     <form ref={ref} action={action} className="flex flex-col gap-4">
       <FormError message={state?.error} />
-      <Saved state={state} what="Country" />
       <Field label="Name" name="name" required placeholder="Morocco" defaultValue={v?.name} />
       <div className="grid grid-cols-2 gap-4">
         <Field label="Country code" name="code" required maxLength={2} placeholder="MA" defaultValue={v?.code} hint="2 letters (ISO)" />
@@ -49,12 +41,11 @@ export function CountryForm() {
 
 export function DestinationForm({ countries }: { countries: Country[] }) {
   const [state, action, pending] = useActionState(createDestination, undefined);
-  const ref = useResetOnSuccess(state);
+  const ref = useResetOnSuccess(state, "Destination");
   const v = state?.ok ? undefined : state?.values;
   return (
     <form ref={ref} action={action} className="flex flex-col gap-4">
       <FormError message={state?.error} />
-      <Saved state={state} what="Destination" />
       <div className="flex flex-col gap-2">
         <Label htmlFor="dest-country" className="text-sm font-bold">
           Country

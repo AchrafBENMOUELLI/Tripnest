@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/shared/select-field";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { closeDays, reopenDays } from "@/lib/actions/calendar";
 
 /** Switches the calendar to another of the host's listings (same month). */
@@ -48,6 +49,7 @@ export function CloseDaysForm({ listingId, today }: { listingId: number; today: 
         startTransition(async () => {
           const result = await closeDays(listingId, start, end || start, reason);
           if (!result.ok) return setError(result.error);
+          toast.success(m.toasts.daysClosed);
           setStart("");
           setEnd("");
           setReason("");
@@ -107,28 +109,21 @@ export function CloseDaysForm({ listingId, today }: { listingId: number; today: 
 
 export function ReopenButton({ listingId, blockId }: { listingId: number; blockId: number }) {
   const m = useMessages();
-  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   return (
-    <span className="flex items-center gap-2">
-      <Button
+    <Button
         variant="outline"
         size="sm"
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
             const result = await reopenDays(listingId, blockId);
-            setError(result.ok ? null : result.error);
+            if (result.ok) toast.success(m.toasts.daysReopened);
+            else toast.error(result.error);
           })
         }
       >
         {m.calendar.reopen}
       </Button>
-      {error && (
-        <span role="alert" className="text-sm font-semibold text-danger">
-          {error}
-        </span>
-      )}
-    </span>
   );
 }

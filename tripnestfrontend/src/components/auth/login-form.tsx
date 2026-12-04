@@ -11,7 +11,6 @@ import { Field, FormError } from "./form-parts";
 export function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next") ?? "";
-  const justReset = params.get("reset") === "done";
   const [state, action, pending] = useActionState(login, undefined);
   const m = useMessages();
   const t = m.auth;
@@ -28,11 +27,6 @@ export function LoginForm() {
 
       <form action={action} className="flex flex-col gap-5">
         <input type="hidden" name="next" value={next} />
-        {justReset && !state?.error && (
-          <p role="status" className="rounded-xl bg-mint px-4 py-3 text-sm font-semibold text-forest">
-            {t.passwordChanged}
-          </p>
-        )}
         <FormError message={state?.error} />
         <Field label={t.email} name="email" type="email" autoComplete="email" required defaultValue={state?.values?.email} />
         <div className="flex flex-col gap-2">

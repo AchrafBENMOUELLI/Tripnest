@@ -53,5 +53,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Every page; not Next's own files, nor files with an extension (favicon.ico, images...).
-  matcher: ["/((?!_next/|api/|.*\.[\w]+$).*)"],
+  // Double backslashes: in a plain string "\." and "\w" lose theirs, and the pattern then
+  // skipped every path ending in "w" (/trips/new answered 404).
+  matcher: ["/((?!_next/|api/|.*\\.\\w+$).*)"],
 };

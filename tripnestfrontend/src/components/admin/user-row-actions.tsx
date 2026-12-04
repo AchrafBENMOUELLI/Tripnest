@@ -5,6 +5,7 @@ import { Trash2Icon } from "lucide-react";
 import { deleteUser, setUserRole } from "@/lib/actions/admin";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/shared/select-field";
+import { toast } from "@/components/shared/toaster";
 import type { Role } from "@/types";
 
 const roles: { value: Role; label: string }[] = [
@@ -16,13 +17,12 @@ const roles: { value: Role; label: string }[] = [
 export function UserRowActions({ id, name, role, isSelf }: { id: number; name: string; role: Role; isSelf: boolean }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  function run(action: () => Promise<{ ok: boolean; error?: string }>) {
-    setError(null);
+  function run(action: () => Promise<{ ok: boolean; error?: string }>, done: string) {
     startTransition(async () => {
       const r = await action();
-      if (!r.ok) setError(r.error ?? "Something went wrong.");
+      if (r.ok) toast.success(done);
+      else toast.error(r.error ?? "Something went wrong.");
       setConfirming(false);
     });
   }
@@ -37,14 +37,14 @@ export function UserRowActions({ id, name, role, isSelf }: { id: number; name: s
           id={`role-${id}`}
           value={role}
           disabled={isSelf || pending}
-          onValueChange={(v) => run(() => setUserRole(id, v as Role))}
+          onValueChange={(v) => run(() => setUserRole(id, v as Role), `${name} is now ${roles.find((r) => r.value === v)?.label.toLowerCase() ?? v}.`)}
           options={roles}
           variant="compact"
         />
         {!isSelf &&
           (confirming ? (
             <>
-              <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(() => deleteUser(id))}>
+              <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(() => deleteUser(id), `${name} was deleted.`)}>
                 Delete {name}?
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
@@ -58,11 +58,6 @@ export function UserRowActions({ id, name, role, isSelf }: { id: number; name: s
           ))}
       </div>
       {isSelf && <p className="text-xs text-muted-foreground">That&apos;s you</p>}
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-danger">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

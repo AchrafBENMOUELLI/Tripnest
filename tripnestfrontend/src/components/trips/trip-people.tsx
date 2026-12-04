@@ -5,6 +5,7 @@ import { LogOutIcon, UserPlusIcon, XIcon } from "lucide-react";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { inviteToTrip, removeFromTrip } from "@/lib/actions/trips";
 import type { Person } from "@/types";
 
@@ -18,7 +19,7 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
   const isOwner = owner.id === meId;
   const uid = useId();
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -40,7 +41,8 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
           onClick={() =>
             startTransition(async () => {
               const r = await removeFromTrip(tripId, p.id, false);
-              setMessage(r.ok ? null : { ok: false, text: r.error });
+              if (r.ok) toast.success(m.toasts.personRemoved(p.firstName));
+              else toast.error(r.error);
             })
           }
           aria-label={t.removePerson(p.firstName)}
@@ -66,11 +68,13 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            setMessage(null);
+            setError(null);
             startTransition(async () => {
               const r = await inviteToTrip(tripId, email);
-              if (r.ok) setEmail("");
-              setMessage(r.ok ? { ok: true, text: t.invited(r.name) } : { ok: false, text: r.error });
+              if (r.ok) {
+                setEmail("");
+                toast.success(t.invited(r.name));
+              } else setError(r.error); // next to the email field
             });
           }}
           className="flex flex-col gap-2"
@@ -107,7 +111,7 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
               onClick={() =>
                 startTransition(async () => {
                   const r = await removeFromTrip(tripId, meId, true);
-                  if (!r.ok) setMessage({ ok: false, text: r.error });
+                  if (!r.ok) toast.error(r.error);
                 })
               }
             >
@@ -125,9 +129,9 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
         </Button>
       )}
 
-      {message && (
-        <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm font-semibold text-forest" : "text-sm font-semibold text-danger"}>
-          {message.text}
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-danger">
+          {error}
         </p>
       )}
     </section>

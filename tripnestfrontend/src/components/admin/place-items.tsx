@@ -15,6 +15,7 @@ import {
   type AdminResult,
 } from "@/lib/actions/admin";
 import type { Country, Destination } from "@/types";
+import { toast } from "@/components/shared/toaster";
 
 /** Edit / Delete buttons with a confirmation step; shows the API's refusal (e.g. "still has listings"). */
 function RowActions({ label, onEdit, onDelete }: { label: string; onEdit: () => void; onDelete: () => Promise<AdminResult> }) {
@@ -33,7 +34,8 @@ function RowActions({ label, onEdit, onDelete }: { label: string; onEdit: () => 
               onClick={() =>
                 startTransition(async () => {
                   const r = await onDelete();
-                  if (!r.ok) setError(r.error);
+                  if (r.ok) toast.success(`${label} was deleted.`);
+                  else setError(r.error); // stays next to the row: it explains why (e.g. still has listings)
                   setConfirming(false);
                 })
               }
@@ -76,7 +78,10 @@ function RowActions({ label, onEdit, onDelete }: { label: string; onEdit: () => 
 function useInlineSave(save: (prev: AdminFormState, data: FormData) => Promise<AdminFormState>, close: () => void) {
   return useActionState(async (prev: AdminFormState, data: FormData) => {
     const result = await save(prev, data);
-    if (result?.ok) close();
+    if (result?.ok) {
+      close();
+      toast.success("Changes saved.");
+    }
     return result;
   }, undefined);
 }

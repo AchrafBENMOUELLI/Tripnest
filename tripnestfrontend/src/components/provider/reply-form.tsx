@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 import { deleteReply, saveReply } from "@/lib/actions/reviews";
 
 /** The host's public answer to one review: write, update or delete it. */
@@ -11,14 +12,15 @@ export function ReplyForm({ reviewId, listingId, initial }: { reviewId: number; 
   const t = m.hostReviews;
   const uid = useId();
   const [text, setText] = useState(initial ?? "");
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function run(action: () => Promise<{ ok: true } | { ok: false; error: string }>, done: string) {
-    setMessage(null);
+    setError(null);
     startTransition(async () => {
       const result = await action();
-      setMessage(result.ok ? { ok: true, text: done } : { ok: false, text: result.error });
+      if (result.ok) toast.success(done);
+      else setError(result.error);
     });
   }
 
@@ -54,15 +56,15 @@ export function ReplyForm({ reviewId, listingId, initial }: { reviewId: number; 
             disabled={pending}
             onClick={() => {
               setText("");
-              run(() => deleteReply(reviewId, listingId), "");
+              run(() => deleteReply(reviewId, listingId), m.toasts.replyDeleted);
             }}
           >
             {t.deleteReply}
           </Button>
         )}
-        {message?.text && (
-          <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm font-semibold text-forest" : "text-sm font-semibold text-danger"}>
-            {message.text}
+        {error && (
+          <p role="alert" className="text-sm font-semibold text-danger">
+            {error}
           </p>
         )}
       </div>

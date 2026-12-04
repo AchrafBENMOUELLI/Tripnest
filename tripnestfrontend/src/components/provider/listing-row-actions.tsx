@@ -6,6 +6,7 @@ import { EyeIcon, EyeOffIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { deleteListing, setListingActive } from "@/lib/actions/listings";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useMessages } from "@/i18n/client";
+import { toast } from "@/components/shared/toaster";
 
 /** Edit / Hide-Show / Delete for a listing row. Admins (editable=false) moderate without the host's edit form. */
 export function ListingRowActions({
@@ -21,15 +22,14 @@ export function ListingRowActions({
 }) {
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const m = useMessages();
   const t = m.host;
 
-  function run(action: () => Promise<{ ok: boolean; error?: string }>) {
-    setError(null);
+  function run(action: () => Promise<{ ok: boolean; error?: string }>, done: string) {
     startTransition(async () => {
       const result = await action();
-      if (!result.ok) setError(result.error ?? m.common.tryAgain);
+      if (result.ok) toast.success(done);
+      else toast.error(result.error ?? m.common.tryAgain);
       setConfirmDelete(false);
     });
   }
@@ -43,7 +43,7 @@ export function ListingRowActions({
               size="sm"
               variant="destructive"
               disabled={pending}
-              onClick={() => run(() => deleteListing(id))}
+              onClick={() => run(() => deleteListing(id), m.toasts.listingDeleted)}
             >
               {t.confirmDelete}
             </Button>
@@ -72,7 +72,7 @@ export function ListingRowActions({
               size="sm"
               variant="outline"
               disabled={pending}
-              onClick={() => run(() => setListingActive(id, !isActive))}
+              onClick={() => run(() => setListingActive(id, !isActive), isActive ? m.toasts.listingHidden : m.toasts.listingShown)}
               aria-label={isActive ? t.hideLabel(title) : t.showLabel(title)}
             >
               {isActive ? (
@@ -94,11 +94,6 @@ export function ListingRowActions({
           </>
         )}
       </div>
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-danger">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

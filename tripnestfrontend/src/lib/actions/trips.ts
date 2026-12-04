@@ -1,5 +1,6 @@
 "use server";
 
+import { flash } from "@/lib/flash";
 import { revalidatePath } from "@/i18n/revalidate";
 import { redirect } from "next/navigation";
 import { actionMessages } from "@/i18n/action-messages";
@@ -60,6 +61,7 @@ export async function saveTrip(id: number | null, _prev: TripFormState, data: Fo
   }
   revalidatePath("/trips");
   revalidatePath("/trips/[id]", "page");
+  await flash(id ? "tripSaved" : "tripCreated");
   redirect(`/trips/${trip.id}`);
 }
 
@@ -67,6 +69,7 @@ export async function deleteTrip(id: number) {
   await authApi(`/trips/${id}`, { method: "DELETE" });
   revalidatePath("/trips");
   revalidatePath("/bookings");
+  await flash("tripDeleted");
   redirect("/trips");
 }
 
@@ -91,7 +94,7 @@ export type InviteResult = { ok: true; name: string } | { ok: false; error: stri
 export async function inviteToTrip(tripId: number, email: string): Promise<InviteResult> {
   const t = (await actionMessages()).trips.errors;
   const address = email.trim().toLowerCase();
-  if (!/^[^s@]+@[^s@]+.[^s@]+$/.test(address)) return { ok: false, error: t.email };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return { ok: false, error: t.email };
   let trip: Trip;
   try {
     trip = await authApi<Trip>(`/trips/${tripId}/members`, { method: "POST", body: JSON.stringify({ email: address }) });
@@ -117,6 +120,9 @@ export async function removeFromTrip(tripId: number, userId: number, leaving: bo
   revalidatePath("/trips");
   revalidatePath("/trips/[id]", "page");
   revalidatePath("/bookings");
-  if (leaving) redirect("/trips");
+  if (leaving) {
+    await flash("leftTrip");
+    redirect("/trips");
+  }
   return { ok: true };
 }
