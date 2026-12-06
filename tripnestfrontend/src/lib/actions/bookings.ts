@@ -5,7 +5,7 @@ import { actionMessages, type ActionMessages } from "@/i18n/action-messages";
 import { ApiError } from "@/lib/api";
 import { translateApiError } from "@/lib/api-errors";
 import { authApi, getToken } from "@/lib/session";
-import type { Booking } from "@/types";
+import type { Booking, RefundPreview } from "@/types";
 
 export type BookingResult =
   | { ok: true; booking: Booking }
@@ -59,5 +59,14 @@ export async function cancelBooking(id: number): Promise<BookingResult> {
     return { ok: true, booking };
   } catch (e) {
     return failure(e, m.bookings.errors.cancelFailed, m);
+  }
+}
+
+/** What cancelling now would give back (the listing's policy, or everything when the host cancels). null if it can't be read. */
+export async function getRefundPreview(id: number): Promise<RefundPreview | null> {
+  try {
+    return await authApi<RefundPreview>(`/bookings/${id}/refund`);
+  } catch {
+    return null;
   }
 }

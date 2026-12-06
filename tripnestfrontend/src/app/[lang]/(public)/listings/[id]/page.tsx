@@ -168,6 +168,18 @@ async function ListingContent({
             </>
           )}
 
+          <section aria-labelledby="cancellation" className="flex flex-col gap-2">
+            <h2 id="cancellation" className="text-2xl font-extrabold tracking-[-0.02em]">
+              {m.cancellation.title}
+            </h2>
+            <p className="text-[17px] font-semibold">{m.cancellation.names[listing.cancellationPolicy]}</p>
+            <p className="max-w-prose text-ink/85">
+              {m.cancellation.rules[listing.cancellationPolicy]} {m.cancellation.hostCancels}
+            </p>
+          </section>
+
+          <Separator />
+
           <ReviewsList
             hostName={provider.firstName}
             reviews={listing.reviews}
@@ -187,6 +199,7 @@ async function ListingContent({
             type={listing.type}
             price={listing.price}
             weekendPrice={listing.weekendPrice}
+            cancellationPolicy={listing.cancellationPolicy}
             currency={country.currency}
             maxGuests={listing.maxGuests}
             initial={initial}

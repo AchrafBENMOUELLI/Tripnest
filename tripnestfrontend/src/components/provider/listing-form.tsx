@@ -11,6 +11,7 @@ import { useMessages } from "@/i18n/client";
 import { saveListing, type ListingFormValues } from "@/lib/actions/listings";
 import { LocationField } from "./location-field";
 import { PhotoField } from "./photo-field";
+import { POLICY_NAMES } from "@/lib/cancellation";
 import { cn } from "@/lib/utils";
 import type { Destination, ListingType, ProviderListing } from "@/types";
 
@@ -24,6 +25,7 @@ function initialValues(listing: ProviderListing | null): ListingFormValues {
     description: listing?.description ?? "",
     destinationId: listing ? String(listing.destination.id) : "",
     price: listing ? String(Number(listing.price)) : "",
+    cancellationPolicy: listing?.cancellationPolicy ?? "FLEXIBLE",
     weekendPrice: listing?.weekendPrice != null ? String(Number(listing.weekendPrice)) : "",
     maxGuests: listing ? String(listing.maxGuests) : "2",
     durationHours: listing?.durationHours ? String(listing.durationHours) : "",
@@ -46,6 +48,7 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
   const errors = state?.fieldErrors ?? {};
   const [type, setType] = useState<ListingType>(values.type);
   const [destinationId, setDestinationId] = useState(values.destinationId);
+  const [policy, setPolicy] = useState(values.cancellationPolicy);
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -155,6 +158,29 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
               <input {...p} name="durationHours" type="number" min={1} max={72} inputMode="numeric" defaultValue={values.durationHours} className={cn(control, "h-12")} />
             ))}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-white p-5 sm:p-7">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-extrabold">{m.cancellation.title}</h2>
+          <p className="text-sm text-muted-foreground">{m.cancellation.pickHint}</p>
+        </div>
+        <fieldset className="grid gap-2 sm:grid-cols-3">
+          <legend className="sr-only">{m.cancellation.title}</legend>
+          {POLICY_NAMES.map((value) => (
+            <label
+              key={value}
+              className={cn(
+                "flex cursor-pointer flex-col gap-1.5 rounded-2xl border-2 p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+                policy === value ? "border-forest bg-mint/40" : "border-border hover:border-input",
+              )}
+            >
+              <input type="radio" name="cancellationPolicy" value={value} checked={policy === value} onChange={() => setPolicy(value)} className="sr-only" />
+              <span className="font-bold">{m.cancellation.names[value]}</span>
+              <span className="text-sm text-muted-foreground">{m.cancellation.rules[value]}</span>
+            </label>
+          ))}
+        </fieldset>
       </section>
 
       <section className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-5 sm:p-7">

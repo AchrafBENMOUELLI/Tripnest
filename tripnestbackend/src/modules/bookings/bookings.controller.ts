@@ -34,6 +34,13 @@ export class BookingsController {
     return this.bookingsService.findReceived(user);
   }
 
+  /** What cancelling now would give back (the cancel dialog shows it before confirming). */
+  @Get(':id/refund')
+  @Can.Anyone() // the service only shows bookings the user is involved in
+  refundPreview(@CurrentUser() user: User, @Param('id', { schema: idSchema }) id: number) {
+    return this.bookingsService.refundPreview(user, id);
+  }
+
   @Get(':id')
   @Can.Anyone() // the service only shows bookings the user is involved in
   findOne(@CurrentUser() user: User, @Param('id', { schema: idSchema }) id: number) {

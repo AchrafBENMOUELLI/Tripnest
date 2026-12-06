@@ -14,6 +14,8 @@ const listingFields = z.object({
   // Stays only: Friday and Saturday nights. null = the normal price (clears it, on update).
   weekendPrice: z.number().positive().max(100_000).nullable(),
   maxGuests: z.number().int().min(1).max(100),
+  // What a traveler gets back when they cancel (bookings/refunds.ts).
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'STRICT']),
   durationHours: z.number().int().min(1).max(72),
   address: z.string().trim().max(200),
   // Where it is on the map. null clears it (updates).
@@ -28,6 +30,7 @@ export const createListingSchema = listingFields
     maxGuests: listingFields.shape.maxGuests.default(2),
     durationHours: listingFields.shape.durationHours.optional(),
     weekendPrice: listingFields.shape.weekendPrice.optional(),
+    cancellationPolicy: listingFields.shape.cancellationPolicy.default('FLEXIBLE'),
     address: listingFields.shape.address.optional(),
     latitude: listingFields.shape.latitude.optional(),
     longitude: listingFields.shape.longitude.optional(),

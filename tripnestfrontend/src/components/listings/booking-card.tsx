@@ -14,7 +14,9 @@ import { toast } from "@/components/shared/toaster";
 import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ListingType, StayQuote } from "@/types";
+import { cancellationTerms } from "@/lib/cancellation";
+import { formatDayMonth } from "@/lib/dates";
+import type { CancellationPolicy, ListingType, StayQuote } from "@/types";
 
 type BookingCardProps = {
   listingId: number;
@@ -22,6 +24,7 @@ type BookingCardProps = {
   price: string;
   /** Stays: the price of Friday and Saturday nights, if the host set one. */
   weekendPrice?: string | null;
+  cancellationPolicy?: CancellationPolicy;
   currency: string;
   maxGuests: number;
   /** From the search (?checkIn=&checkOut=&guests=), so the card starts with the trip being planned. */
@@ -66,7 +69,7 @@ function useStayQuote(listingId: number, checkIn: string, checkOut: string) {
   return result?.key === key ? result.quote : "loading";
 }
 
-export function BookingCard({ listingId, type, price, weekendPrice, currency, maxGuests, initial, trips = [], className }: BookingCardProps) {
+export function BookingCard({ listingId, type, price, weekendPrice, cancellationPolicy = "FLEXIBLE", currency, maxGuests, initial, trips = [], className }: BookingCardProps) {
   const router = useRouter();
   const m = useMessages();
   const isStay = type === "STAY";
@@ -232,6 +235,7 @@ export function BookingCard({ listingId, type, price, weekendPrice, currency, ma
         {pending ? m.booking.reserving : m.booking.reserve}
       </Button>
       <p className="-mt-2 text-center text-sm text-muted-foreground">{m.booking.noPayYet}</p>
+      {start && start >= today && <CancellationLine policy={cancellationPolicy} checkIn={start} today={today} />}
 
       {total !== null && (
         <>
@@ -285,4 +289,14 @@ export function BookingCard({ listingId, type, price, weekendPrice, currency, ma
       )}
     </form>
   );
+}
+
+/** "Free cancellation until 12 May", from the listing's policy and the chosen check-in day. */
+function CancellationLine({ policy, checkIn, today }: { policy: CancellationPolicy; checkIn: string; today: string }) {
+  const m = useMessages();
+  const terms = cancellationTerms(policy, checkIn, today);
+  const text = terms.lastEarlyDay
+    ? m.cancellation.until(terms.early, terms.late, formatDayMonth(terms.lastEarlyDay, m.locale))
+    : m.cancellation.tooLate(terms.late);
+  return <p className="-mt-2 text-center text-sm font-semibold text-forest">{text}</p>;
 }

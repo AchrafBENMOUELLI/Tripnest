@@ -61,6 +61,11 @@ export function timeAgo(iso: string, locale = "en", now = Date.now()) {
 }
 
 /** Day number and short month apart, for a calendar tile: { day: "10", month: "Apr" }. */
+/** "12 May" (en-GB style per locale): a day of the year, no weekday or year. */
+export function formatDayMonth(iso: string, locale = "en") {
+  return formatter(locale, { day: "numeric", month: "long" }).format(new Date(iso));
+}
+
 export function dayAndMonth(iso: string, locale = "en") {
   const date = new Date(iso);
   return { day: formatter(locale, { day: "numeric" }).format(date), month: formatter(locale, { month: "short" }).format(date) };

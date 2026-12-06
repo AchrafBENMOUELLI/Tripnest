@@ -4,6 +4,8 @@ export type Role = "TRAVELER" | "PROVIDER" | "ADMIN";
 export type ListingType = "STAY" | "EXPERIENCE";
 export type BookingStatus = "PENDING" | "CONFIRMED" | "CANCELLED";
 export type PaymentStatus = "UNPAID" | "PAID" | "REFUNDED";
+/** What a traveler gets back when they cancel (src/lib/cancellation.ts). */
+export type CancellationPolicy = "FLEXIBLE" | "MODERATE" | "STRICT";
 
 export type Country = {
   id: number;
@@ -34,6 +36,7 @@ export type ListingSummary = {
   price: string; // decimal sent as a string, in destination.country.currency
   /** Stays only: the price of Friday and Saturday nights, or null (the normal price). */
   weekendPrice: string | null;
+  cancellationPolicy: CancellationPolicy;
   maxGuests: number;
   durationHours: number | null;
   imageUrls: string[];
@@ -95,17 +98,30 @@ export type Booking = {
   status: BookingStatus;
   paymentStatus: PaymentStatus;
   paidAt: string | null;
+  /** Set when a paid booking was cancelled: what the traveler got back (from "0" to totalPrice). */
+  refundAmount: string | null;
   createdAt: string;
   listing: {
     id: number;
     type: ListingType;
     title: string;
     imageUrls: string[];
+    cancellationPolicy: CancellationPolicy;
     destination: { name: string; slug: string; country: Country };
   };
   trip: { id: number; title: string } | null;
   /** The traveler: included in the provider's "received" list. */
   user?: { id: number; firstName: string; lastName: string; email: string };
+};
+
+/** GET /bookings/:id/refund: what cancelling now would give back. */
+export type RefundPreview = {
+  policy: CancellationPolicy;
+  paid: boolean;
+  percent: number;
+  amount: string;
+  totalPrice: string;
+  deadline: string;
 };
 
 /** A stay's price per night for a period, first and last night included (GET /listings/:id/seasons). */

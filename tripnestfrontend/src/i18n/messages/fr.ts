@@ -350,6 +350,34 @@ export const fr: Messages = {
     overlap: (name) => `Ces dates chevauchent la saison « ${name} ». Changez les dates ou supprimez-la d'abord.`,
     failed: "Impossible d'enregistrer. Veuillez réessayer.",
   },
+  cancellation: {
+    title: "Conditions d'annulation",
+    names: { FLEXIBLE: "Flexible", MODERATE: "Modérée", STRICT: "Stricte" },
+    rules: {
+      FLEXIBLE: "Remboursement total jusqu'à 1 jour avant l'arrivée. Aucun remboursement ensuite.",
+      MODERATE: "Remboursement total jusqu'à 5 jours avant l'arrivée, puis 50 %.",
+      STRICT: "50 % remboursés jusqu'à 7 jours avant l'arrivée. Aucun remboursement ensuite.",
+    },
+    hostCancels: "Si l'hôte annule, vous êtes toujours remboursé en totalité.",
+    until: (early, late, date) =>
+      early === 100
+        ? late === 0
+          ? `Annulation gratuite jusqu'au ${date}.`
+          : `Annulation gratuite jusqu'au ${date}, puis ${late} % remboursés.`
+        : `${early} % remboursés si vous annulez d'ici le ${date}, rien ensuite.`,
+    tooLate: (late) => (late === 0 ? "Non remboursable : l'arrivée est trop proche pour être remboursé." : `${late} % remboursés si vous annulez.`),
+    pickHint: "Ce que les voyageurs récupèrent s'ils annulent. Si vous annulez une réservation, ils sont toujours remboursés en totalité.",
+    checking: "Vérification du remboursement…",
+    nothingPaid: "Vous n'avez rien payé : il n'y a rien à rembourser.",
+    full: (amount) => `Vous récupérez ${amount}, la totalité de votre paiement.`,
+    part: (amount, total, percent, policy) =>
+      `Vous récupérez ${amount} sur ${total} : les conditions « ${policy} » remboursent ${percent} % si près de l'arrivée.`,
+    none: (policy) => `Vous ne récupérez rien : les conditions « ${policy} » ne remboursent rien si près de l'arrivée.`,
+    hostRefund: (amount) => `Le voyageur récupère la totalité de son paiement (${amount}).`,
+    checkFailed: "Impossible de vérifier le remboursement. Vous pouvez quand même annuler.",
+    refunded: (amount) => `${amount} remboursés`,
+    notRefunded: "Non remboursé (conditions d'annulation)",
+  },
   calendar: {
     title: "Calendrier",
     description: "Voyez qui arrive, et fermez les jours où vous ne pouvez pas recevoir (vacances, travaux).",
@@ -552,7 +580,7 @@ export const fr: Messages = {
   },
   bookings: {
     title: "Mes réservations",
-    intro: "Payez pour confirmer une réservation, ou annulez-la pour un remboursement complet.",
+    intro: "Payez pour confirmer une réservation. Si vous annulez, les conditions d'annulation du logement décident de ce que vous récupérez.",
     loading: "Chargement des réservations",
     emptyTitle: "Aucune réservation pour l'instant",
     emptyText: "Trouvez un hébergement ou une expérience et réservez vos dates.",

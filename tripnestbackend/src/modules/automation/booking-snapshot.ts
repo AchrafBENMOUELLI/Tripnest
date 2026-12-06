@@ -37,6 +37,8 @@ export function toBookingSnapshot(b: BookingWithDetails, now = new Date()) {
     endDate: isoDate(b.endDate),
     guests: b.guests,
     totalPrice: b.totalPrice.toFixed(2),
+    // What the traveler got back when a paid booking was cancelled (null otherwise).
+    refundAmount: b.refundAmount?.toFixed(2) ?? null,
     currency: b.listing.destination.country.currency,
     createdAt: b.createdAt.toISOString(),
     ageHours: Math.floor((now.getTime() - b.createdAt.getTime()) / 3_600_000),

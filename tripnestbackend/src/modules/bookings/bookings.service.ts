@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { CancellationPolicy, Prisma } from '../../generated/prisma/client.js';
 import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
@@ -16,6 +16,7 @@ import { tripOf } from '../trips/trip-access.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import { priceStay } from '../listings/pricing.js';
+import { refundFor } from './refunds.js';
 import type { CreateBookingDto } from './dto/booking.dto.js';
 
 const bookingInclude = {
@@ -26,6 +27,7 @@ const bookingInclude = {
       title: true,
       imageUrls: true,
       providerId: true,
+      cancellationPolicy: true,
       destination: { select: { name: true, slug: true, country: { select: countrySelect } } },
     },
   },
@@ -162,14 +164,32 @@ export class BookingsService {
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
   }
 
-  /** The traveler, the listing's provider or an admin can cancel. A paid booking is refunded. */
+  /**
+   * What cancelling now would give back: the listing's policy when the traveler cancels,
+   * everything when the host or an admin does. Shown before the traveler confirms.
+   */
+  async refundPreview(user: User, id: number) {
+    const booking = await this.findVisible(user, id);
+    if (booking.status === 'CANCELLED') throw new ConflictException('Booking is already cancelled');
+    const refund = this.refundOf(user, booking);
+    return { ...refund, paid: booking.paymentStatus === 'PAID', totalPrice: booking.totalPrice };
+  }
+
+  /**
+   * The traveler, the listing's provider or an admin can cancel. A paid booking is refunded following
+   * the listing's cancellation policy (in full when the host or an admin cancels); it stays PAID
+   * when nothing comes back.
+   */
   async cancel(user: User, id: number) {
     const booking = await this.findVisible(user, id);
+    const refund = this.refundOf(user, booking);
+    const paid = booking.paymentStatus === 'PAID';
     const { count } = await this.prisma.booking.updateMany({
-      where: { id, status: { not: 'CANCELLED' } },
+      // Unchanged since it was read: two cancellations at once refund only once.
+      where: { id, status: { not: 'CANCELLED' }, paymentStatus: booking.paymentStatus },
       data: {
         status: 'CANCELLED',
-        paymentStatus: booking.paymentStatus === 'PAID' ? 'REFUNDED' : booking.paymentStatus,
+        ...(paid ? { refundAmount: refund.amount, paymentStatus: refund.amount.gt(0) ? 'REFUNDED' : 'PAID' } : {}),
       },
     });
     if (count === 0) throw new ConflictException('Booking is already cancelled');
@@ -177,6 +197,16 @@ export class BookingsService {
     void this.events.booking('booking.cancelled', id, { reason: 'cancelled' });
     void this.notifications.booking('cancelled', id, user.id);
     return this.prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
+  }
+
+  private refundOf(user: User, booking: { userId: number; totalPrice: Prisma.Decimal; startDate: Date; paymentStatus: string; listing: { cancellationPolicy: CancellationPolicy } }) {
+    return refundFor({
+      policy: booking.listing.cancellationPolicy,
+      paid: booking.paymentStatus === 'PAID',
+      totalPrice: booking.totalPrice,
+      checkIn: booking.startDate,
+      byTraveler: booking.userId === user.id,
+    });
   }
 
   /** Puts one of the traveler's bookings into one of their trips, or one shared with them (or takes it out with null). */

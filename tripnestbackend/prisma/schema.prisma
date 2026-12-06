@@ -26,11 +26,19 @@ enum BookingStatus {
   CANCELLED
 }
 
+// How much a traveler gets back when they cancel (src/modules/bookings/refunds.ts).
+// A host or admin cancelling always refunds in full.
+enum CancellationPolicy {
+  FLEXIBLE // full refund up to 1 day before check-in, then none
+  MODERATE // full refund up to 5 days before, then 50%
+  STRICT // 50% up to 7 days before, then none
+}
+
 // Payments are simulated: no real gateway, just a status on the booking.
 enum PaymentStatus {
   UNPAID
   PAID
-  REFUNDED
+  REFUNDED // all or part of it: Booking.refundAmount says how much
 }
 
 model User {
@@ -87,25 +95,26 @@ model Destination {
 }
 
 model Listing {
-  id                      Int         @id @default(autoincrement())
+  id                      Int                @id @default(autoincrement())
   type                    ListingType
   title                   String
   description             String
-  price                   Decimal     @db.Decimal(10, 2) // in the destination country's currency
-  weekendPrice            Decimal?    @db.Decimal(10, 2) // stays only: Friday and Saturday nights; null = the normal price
-  maxGuests               Int         @default(2)
+  price                   Decimal            @db.Decimal(10, 2) // in the destination country's currency
+  weekendPrice            Decimal?           @db.Decimal(10, 2) // stays only: Friday and Saturday nights; null = the normal price
+  cancellationPolicy      CancellationPolicy @default(FLEXIBLE)
+  maxGuests               Int                @default(2)
   durationHours           Int? // experiences only
   address                 String?
   latitude                Float? // for the map (OpenStreetMap); both or neither
   longitude               Float?
   imageUrls               String[]
-  isActive                Boolean     @default(true)
+  isActive                Boolean            @default(true)
   // "What guests say": written from the reviews by the local AI (src/modules/ai/review-summary.service.ts)
   reviewSummary           String?
-  reviewSummaryHighlights String[]    @default([])
-  reviewSummaryCount      Int         @default(0) // reviews it was written from: another count means it is out of date
-  createdAt               DateTime    @default(now())
-  updatedAt               DateTime    @updatedAt
+  reviewSummaryHighlights String[]           @default([])
+  reviewSummaryCount      Int                @default(0) // reviews it was written from: another count means it is out of date
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
 
   providerId    Int
   provider      User        @relation(fields: [providerId], references: [id], onDelete: Cascade)
@@ -131,6 +140,7 @@ model Booking {
   status         BookingStatus @default(PENDING)
   paymentStatus  PaymentStatus @default(UNPAID)
   paidAt         DateTime?
+  refundAmount   Decimal?      @db.Decimal(10, 2) // set when a paid booking is cancelled: what the traveler got back (0 to totalPrice)
   reminderSentAt DateTime? // set by the n8n "unpaid booking" workflow, so a traveler is reminded once
   createdAt      DateTime      @default(now())
 
@@ -212,12 +222,12 @@ enum ReviewStatus {
 }
 
 model Review {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   rating    Int // 1 to 5
   comment   String
   reply     String? // the host's public answer
   repliedAt DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   // Review check: a review with a link, or one the local AI finds insulting or spam, is held
   // (FLAGGED: hidden everywhere but the admin page and its author) until an admin approves or deletes it.

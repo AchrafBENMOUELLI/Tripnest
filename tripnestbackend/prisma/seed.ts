@@ -90,6 +90,10 @@ async function main() {
     );
   }
 
+  // Cancellation policies (the rest stay flexible): strict for Dar Fatma (listing 1), moderate for the Medina riad (2).
+  await prisma.listing.update({ where: { id: listings[0].id }, data: { cancellationPolicy: 'STRICT' } });
+  await prisma.listing.update({ where: { id: listings[1].id }, data: { cancellationPolicy: 'MODERATE' } });
+
   // Seasonal and weekend prices on the Medina riad (listing 2, which the feature tests don't book):
   // TND 200 on Friday and Saturday nights, TND 240 a night all summer.
   await prisma.listing.update({ where: { id: listings[1].id }, data: { weekendPrice: 200 } });

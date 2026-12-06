@@ -8,6 +8,7 @@ import { formatDays, nightsBetween } from "@/lib/dates";
 import { formatPrice } from "@/lib/format";
 import type { Booking } from "@/types";
 import { BookingActions } from "./booking-actions";
+import { RefundNote } from "./refund-note";
 import { ReviewForm } from "./review-form";
 
 export async function BookingRow({
@@ -76,10 +77,12 @@ export async function BookingRow({
         </div>
         <div className="flex flex-col gap-3 sm:items-end">
           <p className="text-lg font-extrabold">{total}</p>
+          <RefundNote booking={booking} currency={country.currency} />
           {upcoming && (
             <BookingActions
               id={booking.id}
               total={total}
+              currency={country.currency}
               canPay={
                 booking.status === "PENDING" &&
                 booking.paymentStatus === "UNPAID"

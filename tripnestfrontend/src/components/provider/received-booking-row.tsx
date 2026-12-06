@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookingActions } from "@/components/bookings/booking-actions";
+import { RefundNote } from "@/components/bookings/refund-note";
 import { Badge } from "@/components/ui/badge";
 import { bookingStatus } from "@/lib/booking-status";
 import { getMessages } from "@/i18n/server";
@@ -42,10 +43,11 @@ export async function ReceivedBookingRow({ booking, actions = false }: { booking
       <div className="flex flex-col items-start gap-1.5 sm:items-end">
         <span className="text-[15px] font-extrabold">{total}</span>
         <Badge variant={s.variant}>{s.label}</Badge>
+        <RefundNote booking={booking} currency={listing.destination.country.currency} />
       </div>
       {actions && booking.status !== "CANCELLED" && (
         <div className="w-full border-t border-border pt-3 sm:w-auto sm:border-0 sm:pt-0">
-          <BookingActions id={booking.id} total={total} canPay={false} canCancel />
+          <BookingActions id={booking.id} total={total} currency={listing.destination.country.currency} canPay={false} canCancel asHost />
         </div>
       )}
     </li>

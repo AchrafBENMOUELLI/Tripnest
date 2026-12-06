@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { HeaderSkeleton, RowsSkeleton, StatsSkeleton } from "@/components/shared/skeletons";
 import { getMessages } from "@/i18n/server";
 import { isUpcoming } from "@/lib/booking-status";
+import { hostKeeps } from "@/lib/cancellation";
 import { formatPrice } from "@/lib/format";
 import { getCurrentUser, pageApi } from "@/lib/session";
 import type { Booking, ProviderListing } from "@/types";
@@ -36,11 +37,13 @@ async function Dashboard() {
   ]);
 
   // Revenue per currency: a host with listings in two countries earns in two currencies.
-  const paid = bookings.filter((b) => b.paymentStatus === "PAID");
+  // What was paid and not refunded: a late cancellation the policy doesn't refund still counts.
   const revenue = new Map<string, number>();
+  const paid = bookings.filter((b) => hostKeeps(b) > 0);
   for (const b of paid) {
+    const kept = hostKeeps(b);
     const cur = b.listing.destination.country.currency;
-    revenue.set(cur, (revenue.get(cur) ?? 0) + Number(b.totalPrice));
+    revenue.set(cur, (revenue.get(cur) ?? 0) + kept);
   }
 
   const upcoming = bookings.filter((b) => isUpcoming(b)).sort((a, b) => a.startDate.localeCompare(b.startDate));

@@ -7,7 +7,7 @@ import { actionMessages } from "@/i18n/action-messages";
 import type { Messages } from "@/i18n/messages";
 import { ApiError } from "@/lib/api";
 import { authApi } from "@/lib/session";
-import type { ListingType } from "@/types";
+import type { CancellationPolicy, ListingType } from "@/types";
 
 export type ListingFormValues = {
   type: ListingType;
@@ -17,6 +17,7 @@ export type ListingFormValues = {
   price: string;
   /** Stays only; "" = the normal price. */
   weekendPrice: string;
+  cancellationPolicy: CancellationPolicy;
   maxGuests: string;
   durationHours: string;
   address: string;
@@ -43,6 +44,7 @@ function read(data: FormData): ListingFormValues {
     destinationId: text("destinationId"),
     price: text("price"),
     weekendPrice: text("weekendPrice"),
+    cancellationPolicy: (["MODERATE", "STRICT"] as const).find((p) => p === text("cancellationPolicy")) ?? "FLEXIBLE",
     maxGuests: text("maxGuests"),
     durationHours: text("durationHours"),
     address: text("address"),
@@ -98,6 +100,7 @@ function body(v: ListingFormValues, isNew: boolean) {
         ? { weekendPrice: null }
         : {}),
     maxGuests: Number(v.maxGuests),
+    cancellationPolicy: v.cancellationPolicy,
     ...(v.type === "EXPERIENCE" && v.durationHours ? { durationHours: Number(v.durationHours) } : {}),
     ...(v.address || !isNew ? { address: v.address } : {}),
     imageUrls: v.imageUrls.split(/\s+/).filter(Boolean),

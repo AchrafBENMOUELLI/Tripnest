@@ -189,6 +189,7 @@ async function main() {
         totalPrice: l.price.mul(amount),
         status: state === 'pending' ? 'PENDING' : state === 'cancelled' || state === 'refunded' ? 'CANCELLED' : 'CONFIRMED',
         paymentStatus: state === 'refunded' ? 'REFUNDED' : paid ? 'PAID' : 'UNPAID',
+        refundAmount: state === 'refunded' ? l.price.mul(amount) : null, // a full refund
         paidAt: paid ? new Date(createdAt.getTime() + 3_600_000) : null,
         createdAt,
       },

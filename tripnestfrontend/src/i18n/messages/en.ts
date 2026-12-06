@@ -347,6 +347,34 @@ export const en = {
     overlap: (name: string) => `These dates overlap the season "${name}". Change the dates or delete it first.`,
     failed: "We couldn't save that. Please try again.",
   },
+  cancellation: {
+    title: "Cancellation policy",
+    names: { FLEXIBLE: "Flexible", MODERATE: "Moderate", STRICT: "Strict" },
+    rules: {
+      FLEXIBLE: "Full refund up to 1 day before check-in. No refund after that.",
+      MODERATE: "Full refund up to 5 days before check-in, then 50% back.",
+      STRICT: "50% back up to 7 days before check-in. No refund after that.",
+    },
+    hostCancels: "If the host cancels, you always get everything back.",
+    until: (early: number, late: number, date: string) =>
+      early === 100
+        ? late === 0
+          ? `Free cancellation until ${date}.`
+          : `Free cancellation until ${date}, then ${late}% back.`
+        : `${early}% back if you cancel by ${date}, nothing after.`,
+    tooLate: (late: number) => (late === 0 ? "Non-refundable: check-in is too close to cancel for a refund." : `${late}% back if you cancel.`),
+    pickHint: "What travelers get back if they cancel. If you cancel a booking, they always get everything back.",
+    checking: "Checking your refund…",
+    nothingPaid: "You haven't paid, so there's nothing to refund.",
+    full: (amount: string) => `You'll get back ${amount}, everything you paid.`,
+    part: (amount: string, total: string, percent: number, policy: string) =>
+      `You'll get back ${amount} of ${total}: the ${policy} policy gives ${percent}% back this close to check-in.`,
+    none: (policy: string) => `You won't get anything back: the ${policy} policy gives no refund this close to check-in.`,
+    hostRefund: (amount: string) => `The traveler gets back everything they paid (${amount}).`,
+    checkFailed: "We couldn't check the refund. You can still cancel.",
+    refunded: (amount: string) => `${amount} refunded`,
+    notRefunded: "Not refunded (cancellation policy)",
+  },
   calendar: {
     title: "Calendar",
     description: "See who is coming, and close days you can't host (holidays, works).",
@@ -549,7 +577,7 @@ export const en = {
   },
   bookings: {
     title: "My bookings",
-    intro: "Pay to confirm a booking, or cancel it for a full refund.",
+    intro: "Pay to confirm a booking. If you cancel, the listing's cancellation policy decides what you get back.",
     loading: "Loading bookings",
     emptyTitle: "No bookings yet",
     emptyText: "Find a stay or an experience and reserve your dates.",
