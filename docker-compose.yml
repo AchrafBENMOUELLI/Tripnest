@@ -108,7 +108,7 @@ services:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" # the workflows read the settings below with $env
       # Read by the workflows:
       TRIPNEST_API_URL: http://host.docker.internal:3000
-      TRIPNEST_APP_URL: http://localhost:3001
+      TRIPNEST_APP_URL: ${TRIPNEST_APP_URL:-http://localhost:3001}
       TRIPNEST_ADMIN_EMAIL: admin@tripnest.tn # who gets the daily report
       MAILPIT_URL: http://mailpit:8025
       AUTOMATION_API_KEY: ${AUTOMATION_API_KEY:-} # from the .env next to this file, same as tripnestbackend/.env

@@ -33,3 +33,7 @@ AGENTS.md
 # ---- Kept out on purpose ----
 # Photo credits are shown on the site at /credits instead.
 PHOTO-CREDITS.md
+
+# ---- Personal start/stop script (tripnest up | down | status), not shared ----
+tripnest.cmd
+scripts/tripnest.ps1
