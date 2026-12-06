@@ -15,6 +15,8 @@ export type ListingFormValues = {
   description: string;
   destinationId: string;
   price: string;
+  /** Stays only; "" = the normal price. */
+  weekendPrice: string;
   maxGuests: string;
   durationHours: string;
   address: string;
@@ -40,6 +42,7 @@ function read(data: FormData): ListingFormValues {
     description: text("description"),
     destinationId: text("destinationId"),
     price: text("price"),
+    weekendPrice: text("weekendPrice"),
     maxGuests: text("maxGuests"),
     durationHours: text("durationHours"),
     address: text("address"),
@@ -66,6 +69,8 @@ function validate(v: ListingFormValues, e: Messages["listingForm"]["errors"]) {
   if (!v.destinationId) f.destinationId = e.destination;
   const price = Number(v.price);
   if (!v.price || !(price > 0) || price > 100_000) f.price = e.price;
+  const weekend = Number(v.weekendPrice);
+  if (v.type === "STAY" && v.weekendPrice && !(weekend > 0 && weekend <= 100_000)) f.weekendPrice = e.weekendPrice;
   const guests = int(v.maxGuests);
   if (!(guests >= 1 && guests <= 100)) f.maxGuests = e.guests;
   if (v.type === "EXPERIENCE" && v.durationHours) {
@@ -86,6 +91,12 @@ function body(v: ListingFormValues, isNew: boolean) {
     description: v.description,
     destinationId: Number(v.destinationId),
     price: Number(v.price),
+    // Stays: a weekend price, or none (null clears it on an update).
+    ...(v.type === "STAY" && v.weekendPrice
+      ? { weekendPrice: Number(v.weekendPrice) }
+      : v.type === "STAY" && !isNew
+        ? { weekendPrice: null }
+        : {}),
     maxGuests: Number(v.maxGuests),
     ...(v.type === "EXPERIENCE" && v.durationHours ? { durationHours: Number(v.durationHours) } : {}),
     ...(v.address || !isNew ? { address: v.address } : {}),

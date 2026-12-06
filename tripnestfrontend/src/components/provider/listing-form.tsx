@@ -24,6 +24,7 @@ function initialValues(listing: ProviderListing | null): ListingFormValues {
     description: listing?.description ?? "",
     destinationId: listing ? String(listing.destination.id) : "",
     price: listing ? String(Number(listing.price)) : "",
+    weekendPrice: listing?.weekendPrice != null ? String(Number(listing.weekendPrice)) : "",
     maxGuests: listing ? String(listing.maxGuests) : "2",
     durationHours: listing?.durationHours ? String(listing.durationHours) : "",
     address: listing?.address ?? "",
@@ -142,6 +143,10 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
           {field("price", t.pricePer(type === "STAY", currency), (p) => (
             <input {...p} name="price" type="number" min={1} step="0.01" inputMode="decimal" defaultValue={values.price} className={cn(control, "h-12")} />
           ), currency ? undefined : t.inCurrency)}
+          {type === "STAY" &&
+            field("weekendPrice", t.weekendPrice(currency), (p) => (
+              <input {...p} name="weekendPrice" type="number" min={1} step="0.01" inputMode="decimal" defaultValue={values.weekendPrice} className={cn(control, "h-12")} />
+            ), t.weekendHint)}
           {field("maxGuests", type === "STAY" ? t.maxGuests : t.maxGroup, (p) => (
             <input {...p} name="maxGuests" type="number" min={1} max={100} inputMode="numeric" defaultValue={values.maxGuests} className={cn(control, "h-12")} />
           ))}

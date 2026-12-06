@@ -12,7 +12,14 @@ import { DAY_MS } from '../../common/validation.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
-import type { CreateListingDto, ListingQueryDto, UpdateListingDto } from './dto/listing.dto.js';
+import type {
+  CreateListingDto,
+  CreateSeasonDto,
+  ListingQueryDto,
+  QuoteQueryDto,
+  UpdateListingDto,
+} from './dto/listing.dto.js';
+import { priceStay } from './pricing.js';
 
 const listingInclude = {
   destination: { select: { id: true, name: true, slug: true, country: { select: countrySelect } } },
@@ -154,6 +161,9 @@ export class ListingsService {
     if (dto.durationHours !== undefined && listing.type !== 'EXPERIENCE') {
       throw new BadRequestException('durationHours is only for experiences');
     }
+    if (dto.weekendPrice != null && listing.type !== 'STAY') {
+      throw new BadRequestException('weekendPrice is only for stays');
+    }
     try {
       return await this.prisma.listing.update({ where: { id }, data: dto, include: listingInclude });
     } catch (e) {
@@ -169,6 +179,37 @@ export class ListingsService {
       throw new ConflictException('This listing has bookings: deactivate it instead (isActive: false)');
     }
     await this.prisma.listing.delete({ where: { id } });
+  }
+
+  /** Public: the price of a stay on these dates, night by night (what booking it would cost). Availability isn't checked. */
+  async quote(id: number, { checkIn, checkOut }: QuoteQueryDto) {
+    const listing = await this.prisma.listing.findFirst({ where: { id, isActive: true }, include: { seasons: true } });
+    if (!listing) throw new NotFoundException('Listing not found');
+    if (listing.type !== 'STAY') throw new BadRequestException('Only stays are priced per night');
+    return priceStay(listing, checkIn, checkOut);
+  }
+
+  /** The host's seasons for one of their listings, in date order. */
+  async seasons(user: User, id: number) {
+    await this.findOwned(user, id);
+    return this.prisma.seasonalPrice.findMany({ where: { listingId: id }, orderBy: { startDate: 'asc' } });
+  }
+
+  /** Adds a season. Refused on experiences and when it overlaps another season of the listing. */
+  async addSeason(user: User, id: number, dto: CreateSeasonDto) {
+    const listing = await this.findOwned(user, id);
+    if (listing.type !== 'STAY') throw new BadRequestException('Seasonal prices are only for stays');
+    const overlapping = await this.prisma.seasonalPrice.findFirst({
+      where: { listingId: id, startDate: { lte: dto.endDate }, endDate: { gte: dto.startDate } },
+    });
+    if (overlapping) throw new ConflictException(`These dates overlap the season "${overlapping.name}"`);
+    return this.prisma.seasonalPrice.create({ data: { ...dto, listingId: id } });
+  }
+
+  async removeSeason(user: User, id: number, seasonId: number) {
+    await this.findOwned(user, id);
+    const { count } = await this.prisma.seasonalPrice.deleteMany({ where: { id: seasonId, listingId: id } });
+    if (count === 0) throw new NotFoundException('Season not found');
   }
 
   /** The listing, if the user owns it (admins can manage any listing). */

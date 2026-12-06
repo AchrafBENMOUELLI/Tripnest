@@ -90,6 +90,13 @@ async function main() {
     );
   }
 
+  // Seasonal and weekend prices on the Medina riad (listing 2, which the feature tests don't book):
+  // TND 200 on Friday and Saturday nights, TND 240 a night all summer.
+  await prisma.listing.update({ where: { id: listings[1].id }, data: { weekendPrice: 200 } });
+  await prisma.seasonalPrice.create({
+    data: { listingId: listings[1].id, name: 'Summer', startDate: new Date('2027-07-01'), endDate: new Date('2027-08-31'), price: 240 },
+  });
+
   // A sample trip for the traveler, with one paid booking and one pending
   const trip = await prisma.trip.create({
     data: {

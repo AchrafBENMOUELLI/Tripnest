@@ -13,6 +13,12 @@ export const createBookingSchema = z
   .refine((b) => !b.endDate || b.endDate > b.startDate, {
     message: 'endDate must be after startDate',
     path: ['endDate'],
+  })
+  // Stays are priced night by night: keep them to a year, like the price quote. (`!(a > b)`: a badly
+  // formatted date is reported by its own field, not twice.)
+  .refine((b) => !b.endDate || !(+b.endDate - +b.startDate > 365 * 86_400_000), {
+    message: 'A stay can last at most 365 nights',
+    path: ['endDate'],
   });
 export type CreateBookingDto = z.infer<typeof createBookingSchema>;
 

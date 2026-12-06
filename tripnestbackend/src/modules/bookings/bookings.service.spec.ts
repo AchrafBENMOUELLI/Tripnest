@@ -14,7 +14,7 @@ import { BookingsService } from './bookings.service.js';
 const traveler = { id: 3, role: 'TRAVELER' } as User;
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
-const stay = { id: 1, type: 'STAY', price: new Prisma.Decimal(190), maxGuests: 4, providerId: 2 };
+const stay = { id: 1, type: 'STAY', price: new Prisma.Decimal(190), weekendPrice: null, seasons: [], maxGuests: 4, providerId: 2 };
 const experience = { id: 7, type: 'EXPERIENCE', price: new Prisma.Decimal(120), maxGuests: 6, providerId: 2 };
 
 function setup(listing: object | null, { overlapping = 0, placesTaken = 0, closedDays = 0 } = {}) {
@@ -48,6 +48,14 @@ describe('BookingsService.create', () => {
     const booking = await service.create(traveler, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-04'), guests: 2 });
     expect(Number(booking.totalPrice)).toBe(570);
     expect(booking.endDate).toEqual(day('2027-06-04'));
+  });
+
+  it('prices each night: Friday and Saturday at the weekend price, then a season', async () => {
+    const summer = { name: 'Summer', startDate: day('2027-07-01'), endDate: day('2027-08-31'), price: new Prisma.Decimal(250) };
+    const { service } = setup({ ...stay, weekendPrice: new Prisma.Decimal(220), seasons: [summer] });
+    // Nights: Wed 06-23, Thu 06-24 (190), Fri 06-25, Sat 06-26 (220), Sun 06-27 to Wed 06-30 (190), Thu 07-01 (250).
+    const booking = await service.create(traveler, { listingId: 1, startDate: day('2027-06-23'), endDate: day('2027-07-02'), guests: 2 });
+    expect(Number(booking.totalPrice)).toBe(6 * 190 + 2 * 220 + 250);
   });
 
   it('prices an experience per person (2 x 120)', async () => {

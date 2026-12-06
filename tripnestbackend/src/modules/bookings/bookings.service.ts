@@ -15,6 +15,7 @@ import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
 import { tripOf } from '../trips/trip-access.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
+import { priceStay } from '../listings/pricing.js';
 import type { CreateBookingDto } from './dto/booking.dto.js';
 
 const bookingInclude = {
@@ -47,7 +48,10 @@ export class BookingsService {
       // can't both pass the availability check.
       const booking = await this.prisma.$transaction(
         async (tx) => {
-          const listing = await tx.listing.findFirst({ where: { id: dto.listingId, isActive: true } });
+          const listing = await tx.listing.findFirst({
+            where: { id: dto.listingId, isActive: true },
+            include: { seasons: true },
+          });
           if (!listing) throw new NotFoundException('Listing not found');
           if (listing.providerId === user.id) throw new BadRequestException('You cannot book your own listing');
           if (dto.guests > listing.maxGuests) {
@@ -65,7 +69,6 @@ export class BookingsService {
           if (listing.type === 'STAY') {
             if (!dto.endDate) throw new BadRequestException('endDate is required for stays');
             endDate = dto.endDate;
-            const nights = Math.round((endDate.getTime() - dto.startDate.getTime()) / DAY_MS);
             const overlapping = await tx.booking.count({
               where: { ...notCancelled, startDate: { lt: endDate }, endDate: { gt: dto.startDate } },
             });
@@ -73,7 +76,8 @@ export class BookingsService {
               where: { listingId: listing.id, ...blocksOverStay(dto.startDate, endDate) },
             });
             if (overlapping > 0 || closed > 0) throw new ConflictException('These dates are not available');
-            totalPrice = listing.price.mul(nights);
+            // Night by night: seasons, weekend price, normal price (see listings/pricing.ts).
+            totalPrice = priceStay(listing, dto.startDate, endDate).total;
           } else {
             // Experience: one day, limited places per day.
             const closed = await tx.listingBlock.count({ where: { listingId: listing.id, ...blocksOnDay(dto.startDate) } });

@@ -12,7 +12,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ### Travelers
 - **Search** stays and experiences by place, dates, number of guests, country, destination and price (in the country's currency), with the results on a **map** (OpenStreetMap, no API key).
-- **Listing pages**: photos, host, details, a map of where it is, reviews with the host's replies, and a booking card that calculates the total.
+- **Listing pages**: photos, host, details, a map of where it is, reviews with the host's replies, and a booking card that shows the price night by night (normal, weekend and seasonal nights) and the total.
 - **Book** with an availability check: dates already taken can't be booked twice, and experiences can't go over their group size.
 - **Simulated payment**: pay to confirm a booking, or cancel it for a refund.
 - **Trips with friends**: group bookings into a trip, see every day at a glance, add notes, and invite friends by email. Friends see the trip and can add their own bookings to it; the owner can remove them, and they can leave.
@@ -22,6 +22,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 ### Hosts
 - **Dashboard** with revenue (per currency), upcoming bookings and average rating.
 - **Listings**: create, edit, hide/show and delete stays and experiences. Upload photos (JPG, PNG or WebP, up to 5 MB) and place the listing on a map.
+- **Weekend and seasonal prices** for stays: a higher price for Friday and Saturday nights, and seasons ("Summer, 1 July to 31 August") with their own price per night. A season's price beats the weekend price; bookings already made keep their total.
 - **Calendar**: see each month's bookings and close days (holidays, repairs). Closed days can't be booked and the listing leaves the search for those dates.
 - **Guest reviews**: read the reviews of your listings and answer them publicly.
 - **Bookings received**, with the option to cancel one.
@@ -185,7 +186,7 @@ All demo accounts use the password **`password123`**.
 | Host | `provider@tripnest.tn` | http://localhost:3001/provider/dashboard |
 | Admin | `admin@tripnest.tn` | http://localhost:3001/admin/users |
 
-The seed data includes Tunisia (TND) with 6 destinations and 9 listings, Morocco (MAD) with Marrakech, a sample trip with two bookings, a review and a favorite.
+The seed data includes Tunisia (TND) with 6 destinations and 9 listings, Morocco (MAD) with Marrakech, a sample trip with two bookings, a review and a favorite. The Medina riad has a weekend price (TND 200 on Friday and Saturday nights) and a summer season (TND 240 a night, 1 July to 31 August 2027).
 
 For a fuller site, add the **demo data** on top: `cd tripnestbackend && npm run db:seed:demo`. It adds two hosts (`leila@tripnest.tn`, `youssef@tripnest.ma`), eight travelers (`ines@example.com`, `mehdi@example.com`...), 18 more listings (Marrakech included), 37 reviews and bookings in every state. It only adds rows, so your own accounts and data are kept; running it twice does nothing.
 
@@ -243,6 +244,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 | Countries | `GET /countries`, `GET /countries/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
 | Destinations | `GET /destinations?country=`, `GET /destinations/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
 | Listings | `GET /listings?type=&q=&country=&destination=&checkIn=&checkOut=&guests=&minPrice=&maxPrice=`, `GET /listings/:id`, `GET /listings/mine`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / host |
+| Prices | `GET /listings/:id/quote?checkIn=&checkOut=` (a stay's price night by night), `GET /listings/:id/seasons`, `POST /listings/:id/seasons`, `DELETE /listings/:id/seasons/:seasonId` | Public / host (own listings) |
 | Calendar | `GET /listings/:id/calendar?month=2027-04`, `POST /listings/:id/blocks`, `DELETE /listings/:id/blocks/:blockId` | Host (own listings) |
 | Photos | `POST /uploads/photos` (multipart, field `file`), files served at `GET /uploads/<name>` | Signed in / public |
 | Bookings | `POST /bookings`, `GET /bookings/mine`, `GET /bookings/received`, `POST /bookings/:id/pay`, `POST /bookings/:id/cancel`, `PATCH /bookings/:id/trip` | Signed in / host |
@@ -257,9 +259,9 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (113) | Booking prices and rules (closed days included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, who gets each notification, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (87) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, trips and trip sharing, reviews, held reviews and host replies, notifications, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (68) | Price formatting per currency, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
+| **Backend unit tests** (121) | Booking prices and rules (closed days, weekend and seasonal prices included), sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, who gets each notification, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (95) | Every feature through the real API and a real PostgreSQL database: sign-up, search with dates, bookings and payment, weekend and seasonal prices, trips and trip sharing, reviews, held reviews and host replies, notifications, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Frontend unit tests** (71) | Price formatting per currency, adding a seasonal price, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 

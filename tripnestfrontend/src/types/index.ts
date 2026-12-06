@@ -32,6 +32,8 @@ export type ListingSummary = {
   title: string;
   description: string;
   price: string; // decimal sent as a string, in destination.country.currency
+  /** Stays only: the price of Friday and Saturday nights, or null (the normal price). */
+  weekendPrice: string | null;
   maxGuests: number;
   durationHours: number | null;
   imageUrls: string[];
@@ -104,6 +106,22 @@ export type Booking = {
   trip: { id: number; title: string } | null;
   /** The traveler: included in the provider's "received" list. */
   user?: { id: number; firstName: string; lastName: string; email: string };
+};
+
+/** A stay's price per night for a period, first and last night included (GET /listings/:id/seasons). */
+export type Season = {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+  price: string;
+};
+
+/** GET /listings/:id/quote: a stay's price night by night, grouped ("2 nights x 130, weekend"). */
+export type StayQuote = {
+  nights: number;
+  lines: { kind: "base" | "weekend" | "season"; season: string | null; nights: number; price: string; amount: string }[];
+  total: string;
 };
 
 /** GET /listings/mine: the provider's own listings, hidden ones included. */

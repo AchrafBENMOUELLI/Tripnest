@@ -22,4 +22,9 @@ describe('createBookingSchema', () => {
     expect(createBookingSchema.safeParse({ ...ok, startDate: '01/06/2027' }).success).toBe(false);
     expect(createBookingSchema.safeParse({ ...ok, guests: 0 }).success).toBe(false);
   });
+
+  it('refuses a stay longer than 365 nights', () => {
+    expect(createBookingSchema.safeParse({ ...ok, endDate: `${nextYear + 1}-06-02` }).success).toBe(false);
+    expect(createBookingSchema.safeParse({ ...ok, endDate: `${nextYear + 1}-05-31` }).success).toBe(true);
+  });
 });

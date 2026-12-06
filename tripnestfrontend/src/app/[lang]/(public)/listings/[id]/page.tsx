@@ -186,6 +186,7 @@ async function ListingContent({
             listingId={listing.id}
             type={listing.type}
             price={listing.price}
+            weekendPrice={listing.weekendPrice}
             currency={country.currency}
             maxGuests={listing.maxGuests}
             initial={initial}

@@ -92,6 +92,7 @@ model Listing {
   title                   String
   description             String
   price                   Decimal     @db.Decimal(10, 2) // in the destination country's currency
+  weekendPrice            Decimal?    @db.Decimal(10, 2) // stays only: Friday and Saturday nights; null = the normal price
   maxGuests               Int         @default(2)
   durationHours           Int? // experiences only
   address                 String?
@@ -115,6 +116,7 @@ model Listing {
   reviews   Review[]
   favorites Favorite[]
   blocks    ListingBlock[]
+  seasons   SeasonalPrice[]
 
   @@index([destinationId])
   @@index([providerId])
@@ -176,6 +178,21 @@ model TripMember {
 
 // Days a host closes a listing (holidays, works), first and last day included.
 // Nobody can book them, and search hides the listing for those dates.
+// A stay's price per night for a period ("Summer"): beats the weekend price. Seasons of a listing never overlap.
+model SeasonalPrice {
+  id        Int      @id @default(autoincrement())
+  name      String
+  startDate DateTime // first night
+  endDate   DateTime // last night (included)
+  price     Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now())
+
+  listingId Int
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId])
+}
+
 model ListingBlock {
   id        Int      @id @default(autoincrement())
   startDate DateTime

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dateSchema } from '../../../common/validation.js';
+import { dateSchema, today } from '../../../common/validation.js';
 
 /** A point on the map needs both numbers (or, when updating, neither: the other one is left as it is). */
 const bothOrNeither = (l: { latitude?: number | null; longitude?: number | null }) =>
@@ -11,6 +11,8 @@ const listingFields = z.object({
   title: z.string().trim().min(3).max(120),
   description: z.string().trim().min(10).max(5000),
   price: z.number().positive().max(100_000), // in the country's currency: per night (stay) or per person (experience)
+  // Stays only: Friday and Saturday nights. null = the normal price (clears it, on update).
+  weekendPrice: z.number().positive().max(100_000).nullable(),
   maxGuests: z.number().int().min(1).max(100),
   durationHours: z.number().int().min(1).max(72),
   address: z.string().trim().max(200),
@@ -25,6 +27,7 @@ export const createListingSchema = listingFields
   .extend({
     maxGuests: listingFields.shape.maxGuests.default(2),
     durationHours: listingFields.shape.durationHours.optional(),
+    weekendPrice: listingFields.shape.weekendPrice.optional(),
     address: listingFields.shape.address.optional(),
     latitude: listingFields.shape.latitude.optional(),
     longitude: listingFields.shape.longitude.optional(),
@@ -33,6 +36,10 @@ export const createListingSchema = listingFields
   .refine((l) => l.type === 'EXPERIENCE' || l.durationHours === undefined, {
     message: 'durationHours is only for experiences',
     path: ['durationHours'],
+  })
+  .refine((l) => l.type === 'STAY' || l.weekendPrice == null, {
+    message: 'weekendPrice is only for stays',
+    path: ['weekendPrice'],
   })
   .refine(bothOrNeither, coordinatesMessage);
 export type CreateListingDto = z.infer<typeof createListingSchema>;
@@ -66,3 +73,25 @@ export const listingQuerySchema = z
     path: ['checkOut'],
   });
 export type ListingQueryDto = z.infer<typeof listingQuerySchema>;
+
+/** A season: a price per night from its first to its last night (both included). Stays only. */
+export const createSeasonSchema = z
+  .object({
+    name: z.string().trim().min(1).max(60),
+    startDate: dateSchema, // first night
+    endDate: dateSchema, // last night
+    price: z.number().positive().max(100_000),
+  })
+  .refine((s) => s.endDate >= s.startDate, { message: 'endDate must be on or after startDate', path: ['endDate'] })
+  .refine((s) => s.endDate >= today(), { message: 'This season is already over', path: ['endDate'] });
+export type CreateSeasonDto = z.infer<typeof createSeasonSchema>;
+
+/** GET /listings/:id/quote?checkIn=2027-07-01&checkOut=2027-07-05: the price of a stay, night by night. */
+export const quoteQuerySchema = z
+  .object({ checkIn: dateSchema, checkOut: dateSchema })
+  .refine((q) => q.checkOut > q.checkIn, { message: 'checkOut must be after checkIn', path: ['checkOut'] })
+  .refine((q) => !(+q.checkOut - +q.checkIn > 365 * 86_400_000), {
+    message: 'A stay can last at most 365 nights',
+    path: ['checkOut'],
+  });
+export type QuoteQueryDto = z.infer<typeof quoteQuerySchema>;
