@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import { io, type Socket } from 'socket.io-client';
@@ -59,7 +60,7 @@ describe('Messages (feature)', () => {
     resetDatabase();
     app = await createTestApp();
     await app.listen(0); // a real port, for the sockets
-    url = `http://localhost:${(app.getHttpServer().address() as AddressInfo).port}`;
+    url = `http://localhost:${((app.getHttpServer() as Server).address() as AddressInfo).port}`;
     prisma = app.get(PrismaService);
     [traveler, host, admin] = await Promise.all([signIn(app, SEED.traveler), signIn(app, SEED.provider), signIn(app, SEED.admin)]);
   });
