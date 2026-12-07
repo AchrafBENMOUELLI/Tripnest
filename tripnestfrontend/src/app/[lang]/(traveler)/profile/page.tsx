@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { TwoFactorSection } from "@/components/profile/two-factor-section";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { getMessages } from "@/i18n/server";
 import { formatMonth } from "@/lib/dates";
-import { getCurrentUser } from "@/lib/session";
+import { authApi, getCurrentUser } from "@/lib/session";
 import { FormSkeleton } from "@/components/shared/skeletons";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +18,7 @@ async function Profile() {
   const [me, m] = await Promise.all([getCurrentUser(), getMessages()]);
   const t = m.profile;
   if (!me) redirect("/login?next=/profile");
+  const twoFactor = await authApi<{ enabled: boolean; recoveryCodesLeft: number }>("/auth/two-factor", { cache: "no-store" });
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
       <div className="flex flex-col items-start gap-3 rounded-3xl border border-border bg-white p-6">
@@ -34,6 +36,9 @@ async function Profile() {
         <h2 className="pb-5 text-xl font-extrabold">{t.details}</h2>
         <ProfileForm firstName={me.firstName} lastName={me.lastName} phone={me.phone ?? ""} avatarUrl={me.avatarUrl ?? ""} />
         <p className="pt-6 text-sm text-muted-foreground">{t.emailNote}</p>
+      </div>
+      <div className="lg:col-start-2">
+        <TwoFactorSection enabled={twoFactor.enabled} codesLeft={twoFactor.recoveryCodesLeft} email={me.email} />
       </div>
     </div>
   );

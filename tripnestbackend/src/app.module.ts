@@ -7,6 +7,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { mfaOptions } from './modules/auth/two-factor/mfa-config.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { CountriesModule } from './modules/countries/countries.module.js';
 import { DestinationsModule } from './modules/destinations/destinations.module.js';
@@ -31,6 +32,7 @@ import { MetricsModule } from './observability/metrics.module.js';
     AuthenticationModule.forRoot({
       accessToken: { key: process.env.JWT_SECRET!, ttl: '1d' },
       refreshToken: false,
+      mfa: mfaOptions(), // two-step sign-in (src/modules/auth/two-factor/), stored by PrismaMfaStore
     }),
     // Every route must declare @Can(...), @Can.Anyone() or @Public(), or it answers 403.
     AuthorizationModule.forRoot(),

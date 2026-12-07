@@ -87,6 +87,8 @@ export type User = {
   avatarUrl?: string | null;
   role: Role;
   createdAt?: string;
+  /** Admin users list only: two-step sign-in is on. */
+  twoFactor?: boolean;
 };
 
 export type Booking = {
@@ -220,6 +222,8 @@ export type NotificationData = {
   tripTitle?: string;
   rating?: number;
   side?: "host" | "traveler";
+  /** Two-step sign-in turned off by an admin. */
+  by?: "admin";
 };
 
 export type NotificationType =
@@ -231,7 +235,9 @@ export type NotificationType =
   | "TRIP_LEFT"
   | "REVIEW_RECEIVED"
   | "REVIEW_REPLIED"
-  | "REVIEW_HELD";
+  | "REVIEW_HELD"
+  | "TWO_FACTOR_ON"
+  | "TWO_FACTOR_OFF";
 
 /** GET /notifications */
 export type AppNotification = {

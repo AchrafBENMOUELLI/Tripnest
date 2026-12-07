@@ -11,6 +11,7 @@ export const TEST_DATABASE_URL =
 export const testEnv = {
   DATABASE_URL: TEST_DATABASE_URL,
   JWT_SECRET: 'e2e-only-secret-never-used-outside-tests-0123456789',
+  MFA_ENCRYPTION_KEY: 'e2e-only-mfa-key-never-used-outside-tests-0123456789',
   APP_URL: 'http://localhost:3001',
   AUTOMATION_API_KEY: 'e2e-automation-key',
   N8N_WEBHOOK_URL: '', // no events sent during tests

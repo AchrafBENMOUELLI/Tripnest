@@ -30,8 +30,14 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { id }, omit: noHash });
   }
 
-  findAll(): Promise<User[]> {
-    return this.prisma.user.findMany({ orderBy: { id: 'asc' }, omit: noHash });
+  /** For the admin page: every user, and whether two-step sign-in is on (an admin can turn it off). */
+  async findAll(): Promise<(User & { twoFactor: boolean })[]> {
+    const [users, withApp] = await Promise.all([
+      this.prisma.user.findMany({ orderBy: { id: 'asc' }, omit: noHash }),
+      this.prisma.mfaAuthenticator.findMany({ where: { confirmed: true }, select: { userId: true } }),
+    ]);
+    const on = new Set(withApp.map((a) => a.userId));
+    return users.map((u) => ({ ...u, twoFactor: on.has(String(u.id)) }));
   }
 
   /** For sign-in only. */
@@ -70,7 +76,14 @@ export class UsersService {
   async remove(admin: User, id: number) {
     if (id === admin.id) throw new BadRequestException('You cannot delete yourself');
     try {
-      await this.prisma.user.delete({ where: { id } });
+      // The two-step sign-in rows aren't linked to User (PrismaMfaStore), so they go by hand.
+      const userId = String(id);
+      await this.prisma.$transaction([
+        this.prisma.user.delete({ where: { id } }),
+        this.prisma.mfaAuthenticator.deleteMany({ where: { userId } }),
+        this.prisma.mfaRecoveryCode.deleteMany({ where: { userId } }),
+        this.prisma.mfaFailure.deleteMany({ where: { userId } }),
+      ]);
     } catch (e) {
       if (isPrismaError(e, 'P2025')) throw new NotFoundException('User not found');
       throw e;

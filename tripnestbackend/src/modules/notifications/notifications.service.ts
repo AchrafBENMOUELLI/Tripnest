@@ -11,6 +11,8 @@ export type NotificationData = {
   rating?: number;
   /** Bookings: who reads it, so a cancellation reads "Sami's booking..." or "Your booking...". */
   side?: 'host' | 'traveler';
+  /** Two-step sign-in turned off by an admin rather than by the user. */
+  by?: 'admin';
 };
 
 type NewNotification = { userId: number; type: NotificationType; data: NotificationData; link: string };
@@ -154,6 +156,16 @@ export class NotificationsService {
         link: '/admin/reviews',
       }));
     });
+  }
+
+  /**
+   * Two-step sign-in was turned on or off: the account's owner hears about it,
+   * so a change they didn't make doesn't go unnoticed.
+   */
+  twoFactorChanged(userId: number, on: boolean, { byAdmin = false } = {}): Promise<void> {
+    return this.safely(`two-step sign-in of user ${userId}`, async () => [
+      { userId, type: on ? 'TWO_FACTOR_ON' : 'TWO_FACTOR_OFF', data: byAdmin ? { by: 'admin' } : {}, link: '/profile' },
+    ]);
   }
 
   private trip(id: number) {

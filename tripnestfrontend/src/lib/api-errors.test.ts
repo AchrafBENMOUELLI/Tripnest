@@ -33,6 +33,14 @@ describe("translateApiError", () => {
     expect(translateApiError("Too many failed sign-ins. Try again in 1 seconds.", en.apiErrors)).toContain("in 1 second,");
   });
 
+  it("translates the two-step sign-in messages, keeping the minutes", () => {
+    expect(translateApiError("That code isn't right. Check the code in your app and try again.", fr.apiErrors)).toBe(fr.apiErrors.codeWrong);
+    expect(translateApiError("Too many wrong codes. Wait 15 minutes, then try again.", fr.apiErrors)).toContain("15 minutes");
+    expect(translateApiError("This sign-in has expired. Enter your email and password again.", en.apiErrors)).toBe(en.apiErrors.signInExpired);
+    expect(translateApiError("Two-step sign-in is already on.", fr.apiErrors)).toBe(fr.apiErrors.twoFactorAlreadyOn);
+    expect(translateApiError("Two-step sign-in is not on.", fr.apiErrors)).toBe(fr.apiErrors.twoFactorNotOn);
+  });
+
   it("returns null for a message it doesn't know", () => {
     expect(translateApiError("Something else", en.apiErrors)).toBeNull();
   });

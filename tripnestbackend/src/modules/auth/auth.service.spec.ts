@@ -6,6 +6,7 @@ import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 import { LoginAttempts } from './login-attempts.js';
+import type { TwoFactorService } from './two-factor/two-factor.service.js';
 
 const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');
 const sami = { id: 3, email: 'sami@test.tn', role: 'TRAVELER' };
@@ -18,6 +19,10 @@ function setup() {
   const hasher = { verify: vi.fn(), hash: vi.fn().mockResolvedValue('new-hash') };
   const tokens = { issue: vi.fn().mockResolvedValue({ accessToken: 'jwt', expiresIn: 86400 }) };
   const metrics = { logins: { inc: vi.fn() } };
+  const twoFactor = {
+    isOn: vi.fn().mockResolvedValue(false),
+    startSignIn: vi.fn((userId: number) => ({ twoFactorRequired: true, challenge: `challenge-for-${userId}` })),
+  };
   const tx = {
     passwordReset: { findUnique: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     user: { update: vi.fn() },
@@ -33,8 +38,9 @@ function setup() {
     tokens as unknown as TokenService,
     metrics as unknown as MetricsService,
     attempts,
+    twoFactor as unknown as TwoFactorService,
   );
-  return { service, users, hasher, tokens, prisma, tx, metrics, attempts };
+  return { service, users, hasher, tokens, prisma, tx, metrics, attempts, twoFactor };
 }
 
 describe('AuthService.login', () => {
@@ -67,6 +73,27 @@ describe('AuthService.login', () => {
     await service.login({ email: sami.email, password: 'ok' }, ip);
     await service.login({ email: sami.email, password: 'bad' }, ip).catch(() => undefined);
     expect(metrics.logins.inc.mock.calls).toEqual([[{ result: 'success' }], [{ result: 'failure' }]]);
+  });
+});
+
+describe('AuthService.login with two-step sign-in', () => {
+  it('gives a challenge instead of a session after the right password, and counts nothing yet', async () => {
+    const { service, users, hasher, tokens, metrics, twoFactor } = setup();
+    users.findCredentials.mockResolvedValue({ user: sami, passwordHash: 'hash' });
+    hasher.verify.mockResolvedValue(true);
+    twoFactor.isOn.mockResolvedValue(true);
+    await expect(service.login({ email: sami.email, password: 'ok' }, ip)).resolves.toEqual({ twoFactorRequired: true, challenge: 'challenge-for-3' });
+    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(metrics.logins.inc).not.toHaveBeenCalled(); // counted once the code is checked
+  });
+
+  it("doesn't say whether two-step sign-in is on before the password is right", async () => {
+    const { service, users, hasher, twoFactor } = setup();
+    users.findCredentials.mockResolvedValue({ user: sami, passwordHash: 'hash' });
+    hasher.verify.mockResolvedValue(false);
+    twoFactor.isOn.mockResolvedValue(true);
+    await expect(service.login({ email: sami.email, password: 'bad' }, ip)).rejects.toThrow('Invalid email or password');
+    expect(twoFactor.isOn).not.toHaveBeenCalled();
   });
 });
 

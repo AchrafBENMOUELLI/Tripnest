@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BellIcon, CalendarCheckIcon, CheckCheckIcon, ShieldAlertIcon, StarIcon, UsersIcon } from "lucide-react";
+import { BellIcon, CalendarCheckIcon, CheckCheckIcon, ShieldAlertIcon, ShieldCheckIcon, ShieldOffIcon, StarIcon, UsersIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +34,8 @@ const ICONS: Record<NotificationType, typeof BellIcon> = {
   REVIEW_RECEIVED: StarIcon,
   REVIEW_REPLIED: StarIcon,
   REVIEW_HELD: ShieldAlertIcon,
+  TWO_FACTOR_ON: ShieldCheckIcon,
+  TWO_FACTOR_OFF: ShieldOffIcon,
 };
 
 /**

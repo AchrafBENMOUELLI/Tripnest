@@ -18,5 +18,10 @@ export function translateApiError(message: string, t: Messages["apiErrors"]): st
   if (message.startsWith("You can only review listings")) return t.reviewNotBooked;
   if (message.startsWith("You already reviewed")) return t.reviewDuplicate;
   if (message.startsWith("Too many failed sign-ins")) return t.tooManySignIns(n(/in (\d+) second/));
+  if (message.startsWith("That code isn't right")) return t.codeWrong;
+  if (message.startsWith("Too many wrong codes")) return t.tooManyCodes(n(/Wait (\d+) minute/));
+  if (message.startsWith("This sign-in has expired")) return t.signInExpired;
+  if (message.startsWith("Two-step sign-in is already on")) return t.twoFactorAlreadyOn;
+  if (message.startsWith("Two-step sign-in is not on")) return t.twoFactorNotOn;
   return null;
 }

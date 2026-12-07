@@ -11,7 +11,7 @@ import {
 } from './social-snapshots.js';
 
 export type BookingEvent = 'booking.created' | 'booking.paid' | 'booking.cancelled';
-export type AutomationEvent = BookingEvent | 'trip.member_added' | 'review.replied';
+export type AutomationEvent = BookingEvent | 'trip.member_added' | 'review.replied' | 'account.two_factor';
 /** Why a booking was cancelled: by someone through the site, or by the "unpaid booking" workflow. */
 export type CancelReason = 'cancelled' | 'unpaid';
 
@@ -50,6 +50,14 @@ export class AutomationEventsService {
     return this.send('review.replied', `review ${reviewId}`, async () => {
       const review = await this.prisma.review.findUniqueOrThrow({ where: { id: reviewId }, include: reviewSnapshotInclude });
       return { review: toReviewSnapshot(review) };
+    });
+  }
+
+  /** Two-step sign-in was turned on or off (by the user, or by an admin): the user gets an email. */
+  twoFactorChanged(userId: number, enabled: boolean, { byAdmin = false } = {}): Promise<void> {
+    return this.send('account.two_factor', `user ${userId}`, async () => {
+      const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: personSelect });
+      return { user: toPerson(user), enabled, byAdmin, link: `${process.env.APP_URL ?? 'http://localhost:3001'}/profile` };
     });
   }
 

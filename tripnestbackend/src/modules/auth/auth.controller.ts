@@ -13,10 +13,22 @@ import {
   type ResetPasswordDto,
 } from './dto/password-reset.dto.js';
 import { registerSchema, type RegisterDto } from './dto/register.dto.js';
+import {
+  codeSchema,
+  secondFactorSchema,
+  signInCodeSchema,
+  type CodeDto,
+  type SecondFactorDto,
+  type SignInCodeDto,
+} from './dto/two-factor.dto.js';
+import { TwoFactorService } from './two-factor/two-factor.service.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly twoFactor: TwoFactorService,
+  ) {}
 
   @Public()
   @Post('register')
@@ -40,6 +52,14 @@ export class AuthController {
     }
   }
 
+  /** Second step of signing in, for accounts with two-step sign-in: the challenge plus a code. */
+  @Public()
+  @Post('login/code')
+  @HttpCode(200)
+  loginCode(@Body({ schema: signInCodeSchema }) body: SignInCodeDto) {
+    return this.twoFactor.finishSignIn(body);
+  }
+
   @Public()
   @Post('forgot-password')
   @HttpCode(200)
@@ -58,5 +78,42 @@ export class AuthController {
   @Can.Anyone() // any signed-in user
   me(@CurrentUser() user: User) {
     return user;
+  }
+
+  // ---- Two-step sign-in, for the signed-in user (see TwoFactorService) ----
+
+  @Get('two-factor')
+  @Can.Anyone()
+  twoFactorStatus(@CurrentUser() user: User) {
+    return this.twoFactor.status(user);
+  }
+
+  /** The secret and its otpauth:// link, for the QR code. Nothing changes until /confirm. */
+  @Post('two-factor/setup')
+  @HttpCode(200)
+  @Can.Anyone()
+  twoFactorSetup(@CurrentUser() user: User) {
+    return this.twoFactor.setup(user);
+  }
+
+  @Post('two-factor/confirm')
+  @HttpCode(200)
+  @Can.Anyone()
+  twoFactorConfirm(@CurrentUser() user: User, @Body({ schema: codeSchema }) body: CodeDto) {
+    return this.twoFactor.confirm(user, body.code);
+  }
+
+  @Post('two-factor/disable')
+  @HttpCode(200)
+  @Can.Anyone()
+  twoFactorDisable(@CurrentUser() user: User, @Body({ schema: secondFactorSchema }) body: SecondFactorDto) {
+    return this.twoFactor.disable(user, body);
+  }
+
+  @Post('two-factor/recovery-codes')
+  @HttpCode(200)
+  @Can.Anyone()
+  twoFactorRecoveryCodes(@CurrentUser() user: User, @Body({ schema: secondFactorSchema }) body: SecondFactorDto) {
+    return this.twoFactor.newRecoveryCodes(user, body);
   }
 }

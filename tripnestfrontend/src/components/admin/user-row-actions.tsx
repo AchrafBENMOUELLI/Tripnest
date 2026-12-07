@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Trash2Icon } from "lucide-react";
-import { deleteUser, setUserRole } from "@/lib/actions/admin";
+import { ShieldOffIcon, Trash2Icon } from "lucide-react";
+import { deleteUser, setUserRole, turnOffTwoFactor } from "@/lib/actions/admin";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/shared/select-field";
 import { toast } from "@/components/shared/toaster";
@@ -14,16 +14,28 @@ const roles: { value: Role; label: string }[] = [
   { value: "ADMIN", label: "Admin" },
 ];
 
-export function UserRowActions({ id, name, role, isSelf }: { id: number; name: string; role: Role; isSelf: boolean }) {
+export function UserRowActions({
+  id,
+  name,
+  role,
+  isSelf,
+  twoFactor,
+}: {
+  id: number;
+  name: string;
+  role: Role;
+  isSelf: boolean;
+  twoFactor: boolean;
+}) {
   const [pending, startTransition] = useTransition();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"delete" | "twoFactor" | null>(null);
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, done: string) {
     startTransition(async () => {
       const r = await action();
       if (r.ok) toast.success(done);
       else toast.error(r.error ?? "Something went wrong.");
-      setConfirming(false);
+      setConfirming(null);
     });
   }
 
@@ -41,18 +53,41 @@ export function UserRowActions({ id, name, role, isSelf }: { id: number; name: s
           options={roles}
           variant="compact"
         />
+        {confirming === "twoFactor" ? (
+          <>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={pending}
+              onClick={() => run(() => turnOffTwoFactor(id), `Two-step sign-in is off for ${name}. They were told by email.`)}
+            >
+              Turn off {name}&apos;s two-step sign-in?
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
+              Keep it
+            </Button>
+          </>
+        ) : (
+          twoFactor &&
+          !isSelf && (
+            <Button size="sm" variant="ghost" onClick={() => setConfirming("twoFactor")} aria-label={`Turn off two-step sign-in for ${name}`} title="Turn off two-step sign-in">
+              <ShieldOffIcon aria-hidden="true" />
+            </Button>
+          )
+        )}
         {!isSelf &&
-          (confirming ? (
+          confirming !== "twoFactor" &&
+          (confirming === "delete" ? (
             <>
               <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(() => deleteUser(id), `${name} was deleted.`)}>
                 Delete {name}?
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+              <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
                 Keep
               </Button>
             </>
           ) : (
-            <Button size="sm" variant="ghost" onClick={() => setConfirming(true)} aria-label={`Delete ${name}`}>
+            <Button size="sm" variant="ghost" onClick={() => setConfirming("delete")} aria-label={`Delete ${name}`}>
               <Trash2Icon aria-hidden="true" />
             </Button>
           ))}

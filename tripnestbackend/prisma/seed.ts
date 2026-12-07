@@ -25,7 +25,7 @@ const destinations = [
 async function main() {
   // Empty every table and restart ids at 1, so seed data always has the same ids.
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "PasswordReset", "Review", "Favorite", "Booking", "Trip", "Listing", "Destination", "Country", "User" RESTART IDENTITY CASCADE',
+    'TRUNCATE "MfaAuthenticator", "MfaRecoveryCode", "MfaFailure", "PasswordReset", "Review", "Favorite", "Booking", "Trip", "Listing", "Destination", "Country", "User" RESTART IDENTITY CASCADE',
   );
 
   // Same hasher the API uses for sign-in

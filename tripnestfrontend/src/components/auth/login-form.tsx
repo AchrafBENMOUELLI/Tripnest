@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { login } from "@/app/[lang]/(auth)/actions";
@@ -15,6 +15,22 @@ export function LoginForm() {
   const m = useMessages();
   const t = m.auth;
   const registerHref = next ? `/register?next=${encodeURIComponent(next)}` : "/register";
+
+  if (state?.challenge) {
+    // A new challenge (a new sign-in) starts on the app's code again.
+    return (
+      <CodeStep
+        key={state.challenge}
+        action={action}
+        pending={pending}
+        challenge={state.challenge}
+        startWithRecovery={state.recovery ?? false}
+        email={state.values?.email ?? ""}
+        next={next}
+        error={state.error}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -46,6 +62,83 @@ export function LoginForm() {
           {t.createAccount}
         </Link>
       </p>
+    </div>
+  );
+}
+
+/** Second step for accounts with two-step sign-in: the 6-digit code from the app, or a recovery code. */
+function CodeStep({
+  action,
+  pending,
+  challenge,
+  startWithRecovery,
+  email,
+  next,
+  error,
+}: {
+  action: (data: FormData) => void;
+  pending: boolean;
+  challenge: string;
+  startWithRecovery: boolean;
+  email: string;
+  next: string;
+  error?: string;
+}) {
+  const m = useMessages();
+  const t = m.auth.twoStep;
+  const [recovery, setRecovery] = useState(startWithRecovery);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h1 className="font-display text-4xl tracking-[-0.02em]">{t.title}</h1>
+        <p className="text-muted-foreground">{recovery ? t.recoveryText : t.text}</p>
+        {email && <p className="break-all text-sm font-semibold">{email}</p>}
+      </div>
+
+      <form action={action} className="flex flex-col gap-5">
+        <input type="hidden" name="challenge" value={challenge} />
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="next" value={next} />
+        <input type="hidden" name="method" value={recovery ? "recovery" : "app"} />
+        <FormError message={error} />
+        {recovery ? (
+          <Field
+            key="recovery"
+            label={t.recovery}
+            name="code"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            autoFocus
+            maxLength={32}
+          />
+        ) : (
+          <Field
+            key="app"
+            label={t.code}
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]{6,7}"
+            maxLength={7}
+            required
+            autoFocus
+          />
+        )}
+        <Button type="submit" size="lg" disabled={pending} className="mt-1">
+          {pending ? t.verifying : t.verify}
+        </Button>
+        <div className="flex flex-col items-start gap-3">
+          <button type="button" onClick={() => setRecovery(!recovery)} className="text-sm font-semibold text-forest hover:underline">
+            {recovery ? t.useApp : t.useRecovery}
+          </button>
+          <button type="submit" name="intent" value="restart" formNoValidate className="text-sm font-semibold text-muted-foreground hover:underline">
+            {t.startOver}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

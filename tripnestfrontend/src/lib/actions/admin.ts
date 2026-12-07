@@ -33,6 +33,17 @@ export async function deleteUser(id: number): Promise<AdminResult> {
   return { ok: true };
 }
 
+/** For someone who lost their phone and their recovery codes: they sign in with the password again. */
+export async function turnOffTwoFactor(id: number): Promise<AdminResult> {
+  try {
+    await authApi(`/users/${id}/two-factor`, { method: "DELETE" });
+  } catch (e) {
+    return { ok: false, error: apiMessage(e, "We couldn't turn off two-step sign-in.") };
+  }
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
 /** "Sidi Bou Said" -> "sidi-bou-said" (accents removed): the URL name of a place. */
 function slugify(text: string) {
   return text

@@ -282,6 +282,8 @@ enum NotificationType {
   REVIEW_RECEIVED // to the host, once the review is published
   REVIEW_REPLIED // to the review's author
   REVIEW_HELD // to every admin: a review waits for a check
+  TWO_FACTOR_ON // to the user: two-step sign-in was turned on
+  TWO_FACTOR_OFF // to the user: turned off, by them or by an admin (data.side = "admin")
 }
 
 model Notification {
@@ -296,4 +298,31 @@ model Notification {
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// Two-step sign-in (TOTP), the store behind @nestjs/authentication's MfaService (PrismaMfaStore).
+// userId is the package's user id, the User id as text. No relation on purpose: the package's
+// store contract tests use made-up ids. UsersService.remove() deletes these rows itself.
+model MfaAuthenticator {
+  userId        String   @id
+  secret        String // encrypted (AES-256-GCM, MFA_ENCRYPTION_KEY), never sent to anyone after setup
+  confirmed     Boolean  @default(false) // false until the user typed a first code from the app
+  pendingSecret String? // a replacement being set up
+  lastUsedStep  Int? // last accepted 30-second step: each code works once
+  updatedAt     DateTime @updatedAt
+}
+
+model MfaRecoveryCode {
+  userId String
+  hash   String // slow hash of the code, salted with the user id; the code itself is shown once
+
+  @@id([userId, hash])
+}
+
+model MfaFailure {
+  id     Int    @id @default(autoincrement())
+  userId String
+  at     BigInt // epoch milliseconds (MfaService's clock)
+
+  @@index([userId, at])
 }

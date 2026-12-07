@@ -55,3 +55,16 @@ describe('NotificationsService.booking', () => {
     expect(warn).toHaveBeenCalled();
   });
 });
+
+describe('NotificationsService.twoFactorChanged', () => {
+  it('tells the user, and says when an admin turned it off', async () => {
+    const { service, prisma } = setup();
+    await service.twoFactorChanged(3, true);
+    await service.twoFactorChanged(3, false, { byAdmin: true });
+    const rows = prisma.notification.createMany.mock.calls.map((c) => c[0].data[0]);
+    expect(rows).toEqual([
+      { userId: 3, type: 'TWO_FACTOR_ON', data: {}, link: '/profile' },
+      { userId: 3, type: 'TWO_FACTOR_OFF', data: { by: 'admin' }, link: '/profile' },
+    ]);
+  });
+});

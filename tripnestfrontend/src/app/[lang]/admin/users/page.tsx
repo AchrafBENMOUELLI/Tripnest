@@ -26,8 +26,9 @@ async function UsersList({ searchParams }: { searchParams: Promise<{ page?: stri
                 {u.firstName} {u.lastName}
               </span>
               <span className="truncate text-sm text-muted-foreground">{u.email}</span>
+              {u.twoFactor && <span className="text-xs font-semibold text-forest">Two-step sign-in on</span>}
             </div>
-            <UserRowActions id={u.id} name={u.firstName} role={u.role} isSelf={u.id === me?.id} />
+            <UserRowActions id={u.id} name={u.firstName} role={u.role} isSelf={u.id === me?.id} twoFactor={u.twoFactor ?? false} />
           </li>
         ))}
       </ul>
@@ -41,7 +42,7 @@ export default function AdminUsersPage({ searchParams }: { searchParams: Promise
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Users"
-        description="Change roles or remove accounts. Deleting a user also removes their bookings, trips and reviews."
+        description="Change roles, turn off two-step sign-in for someone who lost their phone, or remove accounts. Deleting a user also removes their bookings, trips and reviews."
       />
       <Suspense fallback={<RowsSkeleton rows={5} thumb="round" label="Loading users" />}>
         <UsersList searchParams={searchParams} />

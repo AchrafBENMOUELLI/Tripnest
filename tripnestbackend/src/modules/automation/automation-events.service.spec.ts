@@ -144,4 +144,19 @@ describe('AutomationEventsService', () => {
       },
     });
   });
+
+  it('tells n8n two-step sign-in was turned off by an admin, with who to email and the profile link', async () => {
+    vi.stubEnv('N8N_WEBHOOK_URL', 'http://n8n.test/webhook/tripnest-events');
+    vi.stubEnv('APP_URL', 'http://localhost:3001');
+    const { service, fetchMock } = setup();
+    await service.twoFactorChanged(9, false, { byAdmin: true });
+    const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
+    expect(body).toMatchObject({
+      event: 'account.two_factor',
+      user: { name: 'Nour Ben Ali', email: 'nour@example.com' },
+      enabled: false,
+      byAdmin: true,
+      link: 'http://localhost:3001/profile',
+    });
+  });
 });
