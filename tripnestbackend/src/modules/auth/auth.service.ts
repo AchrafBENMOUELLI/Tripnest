@@ -4,6 +4,7 @@ import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { MetricsService } from '../../observability/metrics.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersService } from '../users/users.service.js';
+import { LoginAttempts, TooManySignIns } from './login-attempts.js';
 import type { User } from './auth.types.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { ResetPasswordDto } from './dto/password-reset.dto.js';
@@ -22,6 +23,7 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
     private readonly tokens: TokenService,
     private readonly metrics: MetricsService,
+    private readonly attempts: LoginAttempts,
   ) {}
 
   async register({ password, ...data }: RegisterDto) {
@@ -30,13 +32,25 @@ export class AuthService {
     return this.session(user);
   }
 
-  async login({ email, password }: LoginDto) {
+  /** `address`: the caller's IP, for the per-address limit (login-attempts.ts). */
+  async login({ email, password }: LoginDto, address: string) {
+    // Locked (too many failures on this email or from this address): refused before the password is checked.
+    try {
+      this.attempts.check(email, address);
+    } catch (e) {
+      if (e instanceof TooManySignIns) this.metrics.logins.inc({ result: 'blocked' });
+      throw e;
+    }
     const found = await this.users.findCredentials(email);
     // verify() checks a dummy hash when there is no user, so an unknown email
     // takes as long as a wrong password and doesn't reveal which emails exist.
     const valid = await this.passwordHasher.verify(password, found?.passwordHash);
     this.metrics.logins.inc({ result: valid && found ? 'success' : 'failure' });
-    if (!valid || !found) throw new UnauthorizedException('Invalid email or password');
+    if (!valid || !found) {
+      this.attempts.failed(email, address); // unknown emails count too: the limit doesn't tell them apart
+      throw new UnauthorizedException('Invalid email or password');
+    }
+    this.attempts.succeeded(email);
     return this.session(found.user);
   }
 

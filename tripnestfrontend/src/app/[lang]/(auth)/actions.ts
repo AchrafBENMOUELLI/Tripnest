@@ -1,8 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { actionMessages } from "@/i18n/action-messages";
 import { api, ApiError } from "@/lib/api";
+import { translateApiError } from "@/lib/api-errors";
 import { flash } from "@/lib/flash";
 import { clearSession, safeNext, setSession } from "@/lib/session";
 import type { User } from "@/types";
@@ -27,13 +29,22 @@ export async function login(_prev: AuthFormState, data: FormData): Promise<AuthF
   const email = field(data, "email");
   const password = String(data.get("password") ?? "");
   const values = { email };
-  const t = (await actionMessages()).auth.errors;
+  const m = await actionMessages();
+  const t = m.auth.errors;
   if (!email || !password) return { error: t.loginMissing, values };
 
   let session: Session;
   try {
-    session = await api<Session>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+    session = await api<Session>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+      // The API limits failed sign-ins per visitor address: pass on the one this server received.
+      headers: await forwardedFor(),
+    });
   } catch (e) {
+    if (e instanceof ApiError && e.status === 429) {
+      return { error: translateApiError(e.message, m.apiErrors) ?? t.loginFailed, values };
+    }
     if (e instanceof ApiError && (e.status === 401 || e.status === 400)) {
       return { error: t.loginWrong, values };
     }
@@ -43,6 +54,12 @@ export async function login(_prev: AuthFormState, data: FormData): Promise<AuthF
   await setSession(session.accessToken, session.user.role, session.expiresIn);
   await flash("signedIn");
   redirect(homeFor(session.user, safeNext(data.get("next"))));
+}
+
+/** The visitor's address chain, as Next.js received it (it adds the visitor's own address last). */
+async function forwardedFor(): Promise<Record<string, string>> {
+  const chain = (await headers()).get("x-forwarded-for");
+  return chain ? { "X-Forwarded-For": chain } : {};
 }
 
 export async function register(_prev: AuthFormState, data: FormData): Promise<AuthFormState> {

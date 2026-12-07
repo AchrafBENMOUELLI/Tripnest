@@ -640,6 +640,8 @@ export const en = {
     alreadyCancelled: "This booking is already cancelled.",
     reviewNotBooked: "You can only review places you have booked.",
     reviewDuplicate: "You've already reviewed this listing.",
+    tooManySignIns: (seconds: number) =>
+      `Too many failed sign-ins. Try again in ${seconds === 1 ? "1 second" : `${seconds} seconds`}, or reset your password.`,
   },
   host: {
     dashboardTitle: "Host dashboard",

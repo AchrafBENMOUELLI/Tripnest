@@ -26,6 +26,13 @@ describe("translateApiError", () => {
     expect(translateApiError("You already reviewed this listing", ar.apiErrors)).toBe(ar.apiErrors.reviewDuplicate);
   });
 
+  it("tells how long to wait after too many failed sign-ins", () => {
+    const api = "Too many failed sign-ins. Try again in 42 seconds.";
+    expect(translateApiError(api, en.apiErrors)).toBe("Too many failed sign-ins. Try again in 42 seconds, or reset your password.");
+    expect(translateApiError(api, fr.apiErrors)).toContain("42 secondes");
+    expect(translateApiError("Too many failed sign-ins. Try again in 1 seconds.", en.apiErrors)).toContain("in 1 second,");
+  });
+
   it("returns null for a message it doesn't know", () => {
     expect(translateApiError("Something else", en.apiErrors)).toBeNull();
   });

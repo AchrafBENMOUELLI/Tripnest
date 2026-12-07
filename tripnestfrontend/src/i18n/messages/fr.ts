@@ -643,6 +643,8 @@ export const fr: Messages = {
     alreadyCancelled: "Cette réservation est déjà annulée.",
     reviewNotBooked: "Vous ne pouvez évaluer que les lieux que vous avez réservés.",
     reviewDuplicate: "Vous avez déjà laissé un avis sur cette annonce.",
+    tooManySignIns: (seconds) =>
+      `Trop de tentatives de connexion échouées. Réessayez dans ${seconds === 1 ? "1 seconde" : `${seconds} secondes`}, ou réinitialisez votre mot de passe.`,
   },
   host: {
     dashboardTitle: "Tableau de bord hôte",

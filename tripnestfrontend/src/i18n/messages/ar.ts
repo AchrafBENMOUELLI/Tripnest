@@ -641,6 +641,8 @@ export const ar: Messages = {
     alreadyCancelled: "هذا الحجز ملغى بالفعل.",
     reviewNotBooked: "يمكنك تقييم الأماكن التي حجزتها فقط.",
     reviewDuplicate: "لقد قيّمت هذا العرض من قبل.",
+    tooManySignIns: (seconds) =>
+      `محاولات تسجيل دخول فاشلة كثيرة. حاول مرة أخرى بعد ${seconds === 1 ? "ثانية واحدة" : seconds === 2 ? "ثانيتين" : seconds <= 10 ? `${seconds} ثوانٍ` : `${seconds} ثانية`}، أو أعد تعيين كلمة المرور.`,
   },
   host: {
     dashboardTitle: "لوحة المضيف",

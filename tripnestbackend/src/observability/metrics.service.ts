@@ -51,7 +51,7 @@ export class MetricsService implements OnModuleDestroy {
     // Start every labelled series at 0: a series that first appears at 1 makes Prometheus
     // miss that first event (increase() needs two samples), so dashboards would undercount.
     for (const type of ['STAY', 'EXPERIENCE']) this.bookingsCreated.inc({ type }, 0);
-    for (const result of ['success', 'failure']) this.logins.inc({ result }, 0);
+    for (const result of ['success', 'failure', 'blocked']) this.logins.inc({ result }, 0);
   }
 
   /**

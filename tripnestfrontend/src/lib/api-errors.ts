@@ -17,5 +17,6 @@ export function translateApiError(message: string, t: Messages["apiErrors"]): st
   if (message.startsWith("Booking is already cancelled")) return t.alreadyCancelled;
   if (message.startsWith("You can only review listings")) return t.reviewNotBooked;
   if (message.startsWith("You already reviewed")) return t.reviewDuplicate;
+  if (message.startsWith("Too many failed sign-ins")) return t.tooManySignIns(n(/in (\d+) second/));
   return null;
 }
