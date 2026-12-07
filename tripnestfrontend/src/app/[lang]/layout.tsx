@@ -4,7 +4,7 @@ import { LANGS, dirOf } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getMessages } from "@/i18n/server";
 import { Toaster } from "@/components/shared/toaster";
-import { themeScript } from "@/lib/theme";
+import { ThemeScript } from "@/components/layout/theme-script";
 import "../globals.css";
 
 // Interface and body text
@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     >
       <head>
         {/* Light or dark before the first paint: the saved choice, else the device (lib/theme.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col">
         <LangProvider lang={lang}>

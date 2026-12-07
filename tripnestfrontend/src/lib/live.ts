@@ -26,6 +26,7 @@ let socket: Socket | null = null;
 let users = 0;
 let wasConnected = false;
 let retry: ReturnType<typeof setTimeout> | undefined;
+let closing: ReturnType<typeof setTimeout> | undefined;
 const handlers = new Map<Event, Set<(data: never) => void>>();
 
 function emit<E extends Event>(event: E, data: LiveEvents[E]) {
@@ -45,6 +46,7 @@ function retryLater() {
  * Each (re)connection asks the website's server for a fresh one-use pass.
  */
 function open() {
+  clearTimeout(closing);
   if (socket) return;
   socket = io(`${API_URL}/live`, {
     transports: ["websocket"],
@@ -94,7 +96,9 @@ export function useLive<E extends Event>(event: E, handler: (data: LiveEvents[E]
     return () => {
       set.delete(listener as (data: never) => void);
       users -= 1;
-      if (users === 0) close();
+      // Not at once: a remount (React's development double run, a language switch) would cut the
+      // connection mid-handshake ("closed before the connection is established") only to open a new one.
+      if (users === 0) closing = setTimeout(() => users === 0 && close(), 1_000);
     };
   }, [event]);
 }
