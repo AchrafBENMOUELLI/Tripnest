@@ -3,7 +3,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { createTestApp, PASSWORD, resetDatabase, SEED, signIn, signUp } from './support/test-app.js';
-import { totp } from './support/totp.js';
+import { previousCode, totp } from './support/totp.js';
 
 /**
  * Two-step sign-in through the real API: turning it on with an authenticator app's code,
@@ -15,11 +15,11 @@ describe('Two-step sign-in (feature)', () => {
   const http = () => request(app.getHttpServer());
   const WRONG = '000000';
 
-  /** Signs up, turns two-step sign-in on (with the code of the previous 30 s), returns what a user keeps. */
+  /** Signs up, turns two-step sign-in on (with the code of the previous 30 s, see previousCode), returns what a user keeps. */
   async function userWithApp(email: string) {
     const auth = await signUp(app, email);
     const { body } = await http().post('/auth/two-factor/setup').set('Authorization', auth).expect(200);
-    const confirmed = await http().post('/auth/two-factor/confirm').set('Authorization', auth).send({ code: totp(body.secret, -1) }).expect(200);
+    const confirmed = await http().post('/auth/two-factor/confirm').set('Authorization', auth).send({ code: await previousCode(body.secret) }).expect(200);
     return { auth, secret: body.secret as string, recoveryCodes: confirmed.body.recoveryCodes as string[] };
   }
 
@@ -47,7 +47,7 @@ describe('Two-step sign-in (feature)', () => {
     expect(wrong.body.message).toBe("That code isn't right. Check the code in your app and try again.");
     await http().post('/auth/two-factor/confirm').set('Authorization', auth).send({ code: 'abc' }).expect(400);
 
-    const ok = await http().post('/auth/two-factor/confirm').set('Authorization', auth).send({ code: totp(setup.body.secret, -1) }).expect(200);
+    const ok = await http().post('/auth/two-factor/confirm').set('Authorization', auth).send({ code: await previousCode(setup.body.secret) }).expect(200);
     expect(ok.body.recoveryCodes).toHaveLength(10);
     expect(new Set(ok.body.recoveryCodes).size).toBe(10);
     await http().get('/auth/two-factor').set('Authorization', auth).expect(200, { enabled: true, recoveryCodesLeft: 10 });

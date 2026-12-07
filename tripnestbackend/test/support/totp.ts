@@ -23,3 +23,14 @@ export function totp(secret: string, steps = 0) {
   const value = (hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
   return String(value).padStart(6, '0');
 }
+
+/**
+ * The previous step's code, taken early enough in the current step that it is still accepted
+ * when the API checks it. Near the end of a step, the next one could start before the request
+ * arrives, making this code two steps old (refused); so this waits for the new step first.
+ */
+export async function previousCode(secret: string) {
+  const left = 30_000 - (Date.now() % 30_000);
+  if (left < 3_000) await new Promise((resolve) => setTimeout(resolve, left + 100));
+  return totp(secret, -1);
+}
