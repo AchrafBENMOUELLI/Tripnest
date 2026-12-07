@@ -42,25 +42,28 @@ enum PaymentStatus {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  passwordHash String // scrypt hash from PasswordHasher, never returned by the API
-  firstName    String
-  lastName     String
-  phone        String?
-  avatarUrl    String?
-  role         Role     @default(TRAVELER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  passwordHash    String // scrypt hash from PasswordHasher, never returned by the API
+  firstName       String
+  lastName        String
+  phone           String?
+  avatarUrl       String?
+  role            Role      @default(TRAVELER)
+  /// When the user clicked the link sent at sign-up; null = not confirmed yet (can't book or publish a listing).
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  listings       Listing[] // as a provider
-  bookings       Booking[]
-  trips          Trip[]
-  reviews        Review[]
-  favorites      Favorite[]
-  passwordResets PasswordReset[]
-  tripMembers    TripMember[] // trips friends invited them to
-  notifications  Notification[]
+  listings           Listing[] // as a provider
+  bookings           Booking[]
+  trips              Trip[]
+  reviews            Review[]
+  favorites          Favorite[]
+  passwordResets     PasswordReset[]
+  emailVerifications EmailVerification[]
+  tripMembers        TripMember[] // trips friends invited them to
+  notifications      Notification[]
 }
 
 // Countries are the top level: Country -> Destination -> Listing.
@@ -256,6 +259,20 @@ model Favorite {
 }
 
 // "Forgot password" links. Only a SHA-256 of the token is stored: a database leak can't be used to reset passwords.
+// A link sent to confirm the email: only the SHA-256 of its token is stored. Each works once, for 24 hours.
+model EmailVerification {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 model PasswordReset {
   id        Int       @id @default(autoincrement())
   tokenHash String    @unique

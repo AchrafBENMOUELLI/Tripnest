@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { AutomationEventsService } from '../automation/automation-events.service.js';
 import type { MetricsService } from '../../observability/metrics.service.js';
@@ -11,7 +11,7 @@ import { BookingsService } from './bookings.service.js';
  * Booking rules, with a fake database: prices, availability, capacity and ownership.
  * The real queries are covered by the feature tests in test/bookings.e2e-spec.ts.
  */
-const traveler = { id: 3, role: 'TRAVELER' } as User;
+const traveler = { id: 3, role: 'TRAVELER', emailVerifiedAt: new Date() } as User;
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
 const stay = { id: 1, type: 'STAY', price: new Prisma.Decimal(190), weekendPrice: null, seasons: [], maxGuests: 4, providerId: 2 };
@@ -140,9 +140,17 @@ describe('BookingsService.create', () => {
     ).rejects.toThrow(new BadRequestException('This listing allows at most 4 guests'));
   });
 
+  it('refuses an account whose email is not confirmed yet, before reading anything', async () => {
+    const { service, prisma } = setup(stay);
+    await expect(
+      service.create({ ...traveler, emailVerifiedAt: null }, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 1 }),
+    ).rejects.toThrow(new ForbiddenException('Confirm your email first: open the link we sent you, or ask for a new one.'));
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
   it('refuses booking your own listing', async () => {
     const { service } = setup(stay);
-    const host = { id: 2, role: 'PROVIDER' } as User;
+    const host = { id: 2, role: 'PROVIDER', emailVerifiedAt: new Date() } as User;
     await expect(
       service.create(host, { listingId: 1, startDate: day('2027-06-01'), endDate: day('2027-06-02'), guests: 1 }),
     ).rejects.toThrow(new BadRequestException('You cannot book your own listing'));

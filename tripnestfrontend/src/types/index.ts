@@ -87,6 +87,8 @@ export type User = {
   avatarUrl?: string | null;
   role: Role;
   createdAt?: string;
+  /** When the email was confirmed (the link sent at sign-up); null = not yet: can't book or publish a listing. */
+  emailVerifiedAt?: string | null;
   /** Admin users list only: two-step sign-in is on. */
   twoFactor?: boolean;
 };

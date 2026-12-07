@@ -4,6 +4,7 @@ import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { MetricsService } from '../../observability/metrics.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { UsersService } from '../users/users.service.js';
+import { EmailVerificationService } from './email-verification.service.js';
 import { LoginAttempts, TooManySignIns } from './login-attempts.js';
 import { TwoFactorService } from './two-factor/two-factor.service.js';
 import type { User } from './auth.types.js';
@@ -26,11 +27,14 @@ export class AuthService {
     private readonly metrics: MetricsService,
     private readonly attempts: LoginAttempts,
     private readonly twoFactor: TwoFactorService,
+    private readonly verification: EmailVerificationService,
   ) {}
 
-  async register({ password, ...data }: RegisterDto) {
+  /** Signs the new user in at once; a link to confirm the email is sent (until then: no booking, no listing). */
+  async register({ password, lang, ...data }: RegisterDto) {
     const passwordHash = await this.passwordHasher.hash(password);
     const user = await this.users.create({ ...data, passwordHash }); // 409 if the email exists
+    await this.verification.send(user, lang);
     return this.session(user);
   }
 

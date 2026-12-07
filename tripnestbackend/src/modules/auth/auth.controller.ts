@@ -12,7 +12,14 @@ import {
   type ForgotPasswordDto,
   type ResetPasswordDto,
 } from './dto/password-reset.dto.js';
+import {
+  resendVerificationSchema,
+  verifyEmailSchema,
+  type ResendVerificationDto,
+  type VerifyEmailDto,
+} from './dto/email-verification.dto.js';
 import { registerSchema, type RegisterDto } from './dto/register.dto.js';
+import { EmailVerificationService, TooSoonToResend } from './email-verification.service.js';
 import {
   codeSchema,
   secondFactorSchema,
@@ -28,6 +35,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly twoFactor: TwoFactorService,
+    private readonly verification: EmailVerificationService,
   ) {}
 
   @Public()
@@ -72,6 +80,31 @@ export class AuthController {
   @HttpCode(200)
   resetPassword(@Body({ schema: resetPasswordSchema }) body: ResetPasswordDto) {
     return this.authService.resetPassword(body);
+  }
+
+  /** The link from the confirmation email. Public: it may be opened on a device where nobody is signed in. */
+  @Public()
+  @Post('verify-email')
+  @HttpCode(200)
+  verifyEmail(@Body({ schema: verifyEmailSchema }) body: VerifyEmailDto) {
+    return this.verification.verify(body.token);
+  }
+
+  /** "Send again" from the website's banner: once a minute at most. */
+  @Post('verify-email/resend')
+  @HttpCode(200)
+  @Can.Anyone()
+  async resendVerification(
+    @CurrentUser() user: User,
+    @Body({ schema: resendVerificationSchema }) body: ResendVerificationDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    try {
+      return await this.verification.resend(user, body.lang);
+    } catch (e) {
+      if (e instanceof TooSoonToResend) res.setHeader('Retry-After', String(e.retryAfter));
+      throw e;
+    }
   }
 
   @Get('me')

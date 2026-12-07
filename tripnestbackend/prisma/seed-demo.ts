@@ -148,12 +148,12 @@ async function main() {
 
   for (const h of hosts) {
     const { key, ...data } = h;
-    users[key] = (await prisma.user.create({ data: { ...data, passwordHash, role: 'PROVIDER' } })).id;
+    users[key] = (await prisma.user.create({ data: { ...data, passwordHash, emailVerifiedAt: new Date(), role: 'PROVIDER' } })).id;
   }
   for (const t of travelers) {
     const { key, ...data } = t;
     const email = `${key}@example.com`;
-    users[key] = (await prisma.user.create({ data: { ...data, email, passwordHash, role: 'TRAVELER' } })).id;
+    users[key] = (await prisma.user.create({ data: { ...data, email, passwordHash, emailVerifiedAt: new Date(), role: 'TRAVELER' } })).id;
   }
 
   // New listings, then every listing (seed.ts's too) by title.

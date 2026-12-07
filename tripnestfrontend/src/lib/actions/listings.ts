@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { actionMessages } from "@/i18n/action-messages";
 import type { Messages } from "@/i18n/messages";
 import { ApiError } from "@/lib/api";
+import { translateApiError } from "@/lib/api-errors";
 import { authApi } from "@/lib/session";
 import type { CancellationPolicy, ListingType } from "@/types";
 
@@ -140,7 +141,9 @@ export async function saveListing(id: number | null, _prev: ListingFormState, da
       return { error: e.fix, fieldErrors: apiFieldErrors(err.message), values };
     }
     if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
-      return { error: e.notYours, values };
+      // An unconfirmed email has its own message ("Confirm your email first").
+      const m = await actionMessages();
+      return { error: (err.status === 403 && translateApiError(err.message, m.apiErrors)) || e.notYours, values };
     }
     return { error: e.saveFailed, values };
   }

@@ -9,6 +9,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { DAY_MS } from '../../common/validation.js';
+import { requireVerifiedEmail } from '../../common/verified-email.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
@@ -145,6 +146,7 @@ export class ListingsService {
   }
 
   async create(user: User, dto: CreateListingDto) {
+    requireVerifiedEmail(user);
     try {
       return await this.prisma.listing.create({
         data: { ...dto, providerId: user.id },

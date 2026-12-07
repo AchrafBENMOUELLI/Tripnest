@@ -117,13 +117,14 @@ export async function register(_prev: AuthFormState, data: FormData): Promise<Au
     role: field(data, "role") === "PROVIDER" ? "PROVIDER" : "TRAVELER",
   };
   const password = String(data.get("password") ?? "");
-  const t = (await actionMessages()).auth.errors;
+  const m = await actionMessages();
+  const t = m.auth.errors;
   if (!values.firstName || !values.lastName || !values.email) return { error: t.registerMissing, values };
   if (password.length < 8) return { error: t.passwordShort, values };
 
   let session: Session;
   try {
-    session = await api<Session>("/auth/register", { method: "POST", body: JSON.stringify({ ...values, password }) });
+    session = await api<Session>("/auth/register", { method: "POST", body: JSON.stringify({ ...values, password, lang: m.lang }) }); // lang: the confirmation email's language
   } catch (e) {
     if (e instanceof ApiError && e.status === 409) {
       return { error: t.emailTaken, values };

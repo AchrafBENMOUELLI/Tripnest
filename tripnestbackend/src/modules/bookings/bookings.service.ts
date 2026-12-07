@@ -13,6 +13,7 @@ import { AutomationEventsService } from '../automation/automation-events.service
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { blocksOnDay, blocksOverStay } from '../calendar/blocks.js';
 import { tripOf } from '../trips/trip-access.js';
+import { requireVerifiedEmail } from '../../common/verified-email.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { User } from '../auth/auth.types.js';
 import { priceStay } from '../listings/pricing.js';
@@ -45,6 +46,7 @@ export class BookingsService {
   ) {}
 
   async create(user: User, dto: CreateBookingDto) {
+    requireVerifiedEmail(user);
     try {
       // Serializable: two people booking the same dates at the same moment
       // can't both pass the availability check.

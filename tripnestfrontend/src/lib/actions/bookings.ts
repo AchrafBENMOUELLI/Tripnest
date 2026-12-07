@@ -16,7 +16,8 @@ export type NewBooking = { listingId: number; startDate: string; endDate?: strin
 function failure(e: unknown, fallback: string, m: ActionMessages): BookingResult {
   if (e instanceof ApiError) {
     if (e.status === 401) return { ok: false, needsLogin: true, error: m.bookings.errors.signIn };
-    if (e.status === 403) return { ok: false, error: m.bookings.errors.notAllowed };
+    // 403: an unconfirmed email has its own message ("Confirm your email first").
+    if (e.status === 403) return { ok: false, error: translateApiError(e.message, m.apiErrors) ?? m.bookings.errors.notAllowed };
     // 400 (dates), 409 (taken / no places left), 404: the API's message, in the page's language when we know it.
     if (e.status === 400 || e.status === 409 || e.status === 404) {
       return { ok: false, error: translateApiError(e.message, m.apiErrors) ?? (m.lang === "en" ? e.message : fallback) };

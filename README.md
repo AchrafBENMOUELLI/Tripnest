@@ -35,6 +35,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 
 ### Everyone
 - Sign up as a traveler or a host, sign in, and reset a forgotten password.
+- **Email confirmation**: after signing up you're signed in at once, and a link arrives by email in your language (English, French or Arabic). Until you open it you can browse, save favorites and edit your profile, but not book or publish a listing; a strip under the header reminds you, with "Send again" (once a minute). Each link works once, for 24 hours. Accounts created before this feature count as confirmed.
 - **Sign-in limits**: after 5 wrong passwords for one email, that email is locked for 1 minute (even the right password waits), and 20 failed sign-ins from one address lock that address for 1 minute. The sign-in page says how many seconds are left, in the three languages. A successful sign-in clears the count.
 - **Two-step sign-in** (optional, from the profile): after the password, a 6-digit code from a free authenticator app (Google Authenticator, Microsoft Authenticator, 2FAS…). Turn it on by scanning a QR code; 10 recovery codes are shown once, each signs you in once if the phone is lost. Turning it off or making new recovery codes asks for a code. 5 wrong codes lock the codes for 15 minutes. Someone who lost both phone and codes asks an admin, who can turn it off from the users page. Every change is announced in the bell and by email.
 - **Three languages**: English, French and Arabic (right to left), from the language menu in the header or the footer. The choice is remembered. Admin pages stay in English.
@@ -203,7 +204,7 @@ This project is for training, so a few things are simulated:
 | Feature | How it works here |
 |---|---|
 | **Payments** | Clicking **Pay** marks the booking as paid and confirmed. No card, no payment provider. |
-| **Emails** | Booking emails and reports are sent by n8n to Mailpit, a local inbox (see [Automation](#automation-n8n--mailpit)). "Forgot password" doesn't send an email. The reset link is printed in the terminal where the API runs, on a line starting with `[simulated email to …]`. Copy it into your browser. |
+| **Emails** | Booking emails and reports are sent by n8n to Mailpit, a local inbox (see [Automation](#automation-n8n--mailpit)). The email confirmation link is also printed there, on a line starting with `[email to …] Confirm your email`, so it works when n8n is off. "Forgot password" doesn't send an email. The reset link is printed in the terminal where the API runs, on a line starting with `[simulated email to …]`. Copy it into your browser. |
 | **Photos** | Listings and destinations use photo **links**. There's no file upload. |
 
 ---
@@ -244,7 +245,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 | Area | Main routes | Who |
 |---|---|---|
 | Health | `GET /health`, `GET /ready`, `GET /metrics` | Public |
-| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/login/code` (second step), `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password` | Public / signed in |
+| Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/login/code` (second step), `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `POST /auth/verify-email` (the link), `POST /auth/verify-email/resend` (signed in) | Public / signed in |
 | Two-step sign-in | `GET /auth/two-factor`, `POST /auth/two-factor/setup`, `/confirm`, `/disable`, `/recovery-codes`; `DELETE /users/:id/two-factor` | Signed in / admin |
 | Countries | `GET /countries`, `GET /countries/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
 | Destinations | `GET /destinations?country=`, `GET /destinations/:slug`, `POST`, `PATCH /:id`, `DELETE /:id` | Public / admin |
@@ -264,9 +265,9 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 
 | Suite | What it checks | Where |
 |---|---|---|
-| **Backend unit tests** (158) | Booking prices and rules (closed days, weekend and seasonal prices included), refunds per cancellation policy, sign-in and its limits, two-step sign-in, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, who gets each notification, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
-| **Backend feature tests** (124) | Every feature through the real API and a real PostgreSQL database: sign-up, sign-in limits, two-step sign-in (codes computed like an authenticator app, and the package's own checks on the database store), search with dates, bookings and payment, weekend and seasonal prices, cancellation policies and refunds, trips and trip sharing, reviews, held reviews and host replies, notifications, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (85) | Price formatting per currency, the theme choice and the script that applies it before the page shows, adding a seasonal price, cancellation deadlines and what a host keeps after a refund, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
+| **Backend unit tests** (169) | Booking prices and rules (closed days, weekend and seasonal prices included), refunds per cancellation policy, sign-in and its limits, two-step sign-in, email confirmation links, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, who gets each notification, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
+| **Backend feature tests** (130) | Every feature through the real API and a real PostgreSQL database: sign-up and email confirmation (no booking or listing before it), sign-in limits, two-step sign-in (codes computed like an authenticator app, and the package's own checks on the database store), search with dates, bookings and payment, weekend and seasonal prices, cancellation policies and refunds, trips and trip sharing, reviews, held reviews and host replies, notifications, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
+| **Frontend unit tests** (86) | Price formatting per currency, the theme choice and the script that applies it before the page shows, adding a seasonal price, cancellation deadlines and what a host keeps after a refund, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 
@@ -394,7 +395,7 @@ New reviews are checked before they stay public:
 
 | Workflow | When | What it does |
 |---|---|---|
-| **Emails** | A booking is created, paid or cancelled; a friend is added to a trip; a host answers a review; two-step sign-in is turned on or off | Bookings: emails the traveler and the host (request received, receipt, cancellation with refund if it was paid). Trips: emails the friend who was added, with a link to the trip. Reviews: emails the review's author the host's first answer (editing it later sends nothing). Account: emails the user when two-step sign-in is turned on or off (saying so when an admin did it) |
+| **Emails** | A booking is created, paid or cancelled; a friend is added to a trip; a host answers a review; two-step sign-in is turned on or off; someone signs up or asks for a new confirmation link | Bookings: emails the traveler and the host (request received, receipt, cancellation with refund if it was paid). Trips: emails the friend who was added, with a link to the trip. Reviews: emails the review's author the host's first answer (editing it later sends nothing). Account: emails the user when two-step sign-in is turned on or off (saying so when an admin did it), and the link to confirm a new account's email, in English, French or Arabic (the website's language at sign-up) |
 | **Daily report** | Every day at 8:00 | Emails the admin yesterday's numbers: bookings, payments, revenue per currency, new reviews (low ratings highlighted), new accounts |
 | **Unpaid bookings** | Every hour | A booking still unpaid after 24 h gets one reminder; after 72 h it's cancelled and its dates are freed |
 

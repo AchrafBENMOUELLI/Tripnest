@@ -27,6 +27,7 @@ async function UsersList({ searchParams }: { searchParams: Promise<{ page?: stri
               </span>
               <span className="truncate text-sm text-muted-foreground">{u.email}</span>
               {u.twoFactor && <span className="text-xs font-semibold text-forest">Two-step sign-in on</span>}
+              {u.emailVerifiedAt === null && <span className="text-xs font-semibold text-warning">Email not confirmed</span>}
             </div>
             <UserRowActions id={u.id} name={u.firstName} role={u.role} isSelf={u.id === me?.id} twoFactor={u.twoFactor ?? false} />
           </li>

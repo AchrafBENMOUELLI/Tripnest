@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { HeaderActions } from "@/components/layout/site-header";
+import { VerifyEmailBanner } from "@/components/layout/verify-email-banner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMessages } from "@/i18n/server";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,9 @@ export async function WorkspaceShell({ variant, children }: { variant: "provider
             <HeaderActions />
           </Suspense>
         </div>
+        <Suspense>
+          <VerifyEmailBanner />
+        </Suspense>
       </header>
       <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-start gap-6 px-4 pt-6 pb-20 sm:px-6 lg:grid-cols-[220px_1fr] lg:gap-10 lg:px-8 lg:pt-10">
         <aside className="min-w-0 lg:sticky lg:top-26">

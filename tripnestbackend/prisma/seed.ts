@@ -25,20 +25,20 @@ const destinations = [
 async function main() {
   // Empty every table and restart ids at 1, so seed data always has the same ids.
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "MfaAuthenticator", "MfaRecoveryCode", "MfaFailure", "PasswordReset", "Review", "Favorite", "Booking", "Trip", "Listing", "Destination", "Country", "User" RESTART IDENTITY CASCADE',
+    'TRUNCATE "MfaAuthenticator", "MfaRecoveryCode", "MfaFailure", "EmailVerification", "PasswordReset", "Review", "Favorite", "Booking", "Trip", "Listing", "Destination", "Country", "User" RESTART IDENTITY CASCADE',
   );
 
   // Same hasher the API uses for sign-in
   const passwordHash = await new PasswordHasher().hash(PASSWORD);
 
   const admin = await prisma.user.create({
-    data: { email: 'admin@tripnest.tn', passwordHash, firstName: 'Amira', lastName: 'Admin', role: 'ADMIN' },
+    data: { email: 'admin@tripnest.tn', passwordHash, emailVerifiedAt: new Date(), firstName: 'Amira', lastName: 'Admin', role: 'ADMIN' },
   });
   const provider = await prisma.user.create({
-    data: { email: 'provider@tripnest.tn', passwordHash, firstName: 'Karim', lastName: 'Provider', role: 'PROVIDER', phone: '+216 20 000 000' },
+    data: { email: 'provider@tripnest.tn', passwordHash, emailVerifiedAt: new Date(), firstName: 'Karim', lastName: 'Provider', role: 'PROVIDER', phone: '+216 20 000 000' },
   });
   const traveler = await prisma.user.create({
-    data: { email: 'traveler@tripnest.tn', passwordHash, firstName: 'Sami', lastName: 'Traveler', role: 'TRAVELER' },
+    data: { email: 'traveler@tripnest.tn', passwordHash, emailVerifiedAt: new Date(), firstName: 'Sami', lastName: 'Traveler', role: 'TRAVELER' },
   });
 
   // More countries can be added here (or by an admin through POST /countries).

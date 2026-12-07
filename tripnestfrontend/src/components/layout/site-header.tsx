@@ -11,6 +11,7 @@ import { mainNav } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
 import { ThemeSwitcher } from "./theme-switcher";
 import { UserMenu } from "./user-menu";
+import { VerifyEmailBanner } from "./verify-email-banner";
 
 /** Reads the session cookie, so it streams in after the static header (wrap it in Suspense). */
 export async function HeaderActions() {
@@ -23,7 +24,7 @@ export async function HeaderActions() {
       {user?.role !== "PROVIDER" && user?.role !== "ADMIN" && (
         <Link
           href="/register?role=PROVIDER"
-          className="hidden rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-muted lg:block"
+          className="hidden rounded-xl px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-muted xl:block"
         >
           {m.common.listYourPlace}
         </Link>
@@ -64,6 +65,9 @@ export async function SiteHeader() {
           <HeaderActions />
         </Suspense>
       </div>
+      <Suspense>
+        <VerifyEmailBanner />
+      </Suspense>
     </header>
   );
 }

@@ -33,6 +33,13 @@ describe("translateApiError", () => {
     expect(translateApiError("Too many failed sign-ins. Try again in 1 seconds.", en.apiErrors)).toContain("in 1 second,");
   });
 
+  it("translates the email confirmation messages, keeping the seconds", () => {
+    expect(translateApiError("Confirm your email first: open the link we sent you, or ask for a new one.", ar.apiErrors)).toBe(ar.apiErrors.emailUnconfirmed);
+    expect(translateApiError("This confirmation link is invalid or has expired. Ask for a new one.", fr.apiErrors)).toBe(fr.apiErrors.verifyLinkInvalid);
+    expect(translateApiError("A link was just sent. You can ask for a new one in 42 seconds.", fr.apiErrors)).toContain("42 secondes");
+    expect(translateApiError("Your email is already confirmed.", en.apiErrors)).toBe(en.apiErrors.emailAlreadyConfirmed);
+  });
+
   it("translates the two-step sign-in messages, keeping the minutes", () => {
     expect(translateApiError("That code isn't right. Check the code in your app and try again.", fr.apiErrors)).toBe(fr.apiErrors.codeWrong);
     expect(translateApiError("Too many wrong codes. Wait 15 minutes, then try again.", fr.apiErrors)).toContain("15 minutes");

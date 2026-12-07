@@ -23,5 +23,9 @@ export function translateApiError(message: string, t: Messages["apiErrors"]): st
   if (message.startsWith("This sign-in has expired")) return t.signInExpired;
   if (message.startsWith("Two-step sign-in is already on")) return t.twoFactorAlreadyOn;
   if (message.startsWith("Two-step sign-in is not on")) return t.twoFactorNotOn;
+  if (message.startsWith("Confirm your email first")) return t.emailUnconfirmed;
+  if (message.startsWith("This confirmation link is invalid")) return t.verifyLinkInvalid;
+  if (message.startsWith("A link was just sent")) return t.resendTooSoon(n(/in (\d+) second/));
+  if (message.startsWith("Your email is already confirmed")) return t.emailAlreadyConfirmed;
   return null;
 }

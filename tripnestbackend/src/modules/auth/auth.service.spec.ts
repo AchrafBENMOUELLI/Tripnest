@@ -6,6 +6,7 @@ import type { PrismaService } from '../../prisma/prisma.service.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
 import { LoginAttempts } from './login-attempts.js';
+import type { EmailVerificationService } from './email-verification.service.js';
 import type { TwoFactorService } from './two-factor/two-factor.service.js';
 
 const sha256 = (t: string) => createHash('sha256').update(t).digest('hex');
@@ -15,10 +16,11 @@ const ip = '203.0.113.7';
 
 function setup() {
   const attempts = new LoginAttempts();
-  const users = { findCredentials: vi.fn() };
+  const users = { findCredentials: vi.fn(), create: vi.fn() };
   const hasher = { verify: vi.fn(), hash: vi.fn().mockResolvedValue('new-hash') };
   const tokens = { issue: vi.fn().mockResolvedValue({ accessToken: 'jwt', expiresIn: 86400 }) };
   const metrics = { logins: { inc: vi.fn() } };
+  const verification = { send: vi.fn() };
   const twoFactor = {
     isOn: vi.fn().mockResolvedValue(false),
     startSignIn: vi.fn((userId: number) => ({ twoFactorRequired: true, challenge: `challenge-for-${userId}` })),
@@ -39,9 +41,21 @@ function setup() {
     metrics as unknown as MetricsService,
     attempts,
     twoFactor as unknown as TwoFactorService,
+    verification as unknown as EmailVerificationService,
   );
-  return { service, users, hasher, tokens, prisma, tx, metrics, attempts, twoFactor };
+  return { service, users, hasher, tokens, prisma, tx, metrics, attempts, twoFactor, verification };
 }
+
+describe('AuthService.register', () => {
+  it('signs the new user in and sends the confirmation link in their language, without storing the language', async () => {
+    const { service, users, verification } = setup();
+    users.create.mockResolvedValue(sami);
+    const result = await service.register({ email: 'sami@test.tn', password: 'password123', firstName: 'Sami', lastName: 'T', role: 'TRAVELER', lang: 'fr' });
+    expect(users.create).toHaveBeenCalledWith({ email: 'sami@test.tn', passwordHash: 'new-hash', firstName: 'Sami', lastName: 'T', role: 'TRAVELER' });
+    expect(verification.send).toHaveBeenCalledWith(sami, 'fr');
+    expect(result).toMatchObject({ accessToken: 'jwt', user: sami });
+  });
+});
 
 describe('AuthService.login', () => {
   it('returns a token and the user for the right password', async () => {

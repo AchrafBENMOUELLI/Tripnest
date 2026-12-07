@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { configureApp } from '../../src/app.setup.js';
+import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { testEnv } from './test-env.js';
 
 /** Back to the seed data: 3 users, Tunisia + Morocco, 9 listings, 1 trip, 2 bookings, 1 review, 1 favorite. */
@@ -38,12 +39,24 @@ export async function signIn(app: INestApplication<App>, email: string, password
   return `Bearer ${body.accessToken as string}`;
 }
 
-/** Registers a new account (traveler by default) and returns its Authorization header value. */
-export async function signUp(app: INestApplication<App>, email: string, role: 'TRAVELER' | 'PROVIDER' = 'TRAVELER') {
+/**
+ * Registers a new account (traveler by default) and returns its Authorization header value.
+ * The email is marked confirmed, as if the link had been clicked, unless `verified: false`
+ * (test/email-verification.e2e-spec.ts follows the real link).
+ */
+export async function signUp(
+  app: INestApplication<App>,
+  email: string,
+  role: 'TRAVELER' | 'PROVIDER' = 'TRAVELER',
+  { verified = true } = {},
+) {
   const { body } = await request(app.getHttpServer())
     .post('/auth/register')
     .send({ email, password: PASSWORD, firstName: 'Test', lastName: 'User', role })
     .expect(201);
+  if (verified) {
+    await app.get(PrismaService).user.update({ where: { id: body.user.id as number }, data: { emailVerifiedAt: new Date() } });
+  }
   return `Bearer ${body.accessToken as string}`;
 }
 

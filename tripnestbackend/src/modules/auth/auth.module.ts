@@ -5,6 +5,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { EmailVerificationService } from './email-verification.service.js';
 import { JwtAuth } from './jwt-auth.provider.js';
 import { LoginAttempts } from './login-attempts.js';
 import { AdminTwoFactorController } from './two-factor/admin-two-factor.controller.js';
@@ -15,6 +16,6 @@ import { TwoFactorService } from './two-factor/two-factor.service.js';
 @Module({
   imports: [UsersModule, MetricsModule, NotificationsModule, AutomationModule],
   controllers: [AuthController, AdminTwoFactorController],
-  providers: [AuthService, JwtAuth, LoginAttempts, PrismaMfaStore, SignInChallenges, TwoFactorService],
+  providers: [AuthService, EmailVerificationService, JwtAuth, LoginAttempts, PrismaMfaStore, SignInChallenges, TwoFactorService],
 })
 export class AuthModule {}
