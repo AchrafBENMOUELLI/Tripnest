@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClockIcon } from "lucide-react";
+import { ClockIcon, MessageCircleIcon } from "lucide-react";
 import { Photo } from "@/components/shared/photo";
 import { getMessages } from "@/i18n/server";
 import { Badge } from "@/components/ui/badge";
@@ -78,6 +78,9 @@ export async function BookingRow({
         <div className="flex flex-col gap-3 sm:items-end">
           <p className="text-lg font-extrabold">{total}</p>
           <RefundNote booking={booking} currency={country.currency} />
+          <Link href={`/messages/${booking.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline">
+            <MessageCircleIcon className="size-4" aria-hidden="true" /> {m.inbox.messageHost}
+          </Link>
           {upcoming && (
             <BookingActions
               id={booking.id}

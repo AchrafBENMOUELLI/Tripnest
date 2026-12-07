@@ -8,6 +8,7 @@ import type { Role } from '../../generated/prisma/client.js';
 import { countrySelect } from '../../common/country-select.js';
 import { isPrismaError } from '../../common/prisma-errors.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { LiveConnections } from '../messages/live-connections.js';
 import type { User } from '../auth/auth.types.js';
 import type { UpdateProfileDto } from './dto/user.dto.js';
 
@@ -24,7 +25,10 @@ const noHash = { passwordHash: true } as const;
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly live: LiveConnections,
+  ) {}
 
   findById(id: number): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { id }, omit: noHash });
@@ -84,6 +88,7 @@ export class UsersService {
         this.prisma.mfaRecoveryCode.deleteMany({ where: { userId } }),
         this.prisma.mfaFailure.deleteMany({ where: { userId } }),
       ]);
+      this.live.close(id); // an open messages connection would otherwise outlive the account
     } catch (e) {
       if (isPrismaError(e, 'P2025')) throw new NotFoundException('User not found');
       throw e;

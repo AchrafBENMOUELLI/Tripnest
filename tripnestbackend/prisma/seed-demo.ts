@@ -191,6 +191,7 @@ async function main() {
         paymentStatus: state === 'refunded' ? 'REFUNDED' : paid ? 'PAID' : 'UNPAID',
         refundAmount: state === 'refunded' ? l.price.mul(amount) : null, // a full refund
         paidAt: paid ? new Date(createdAt.getTime() + 3_600_000) : null,
+        cancelledAt: state === 'cancelled' || state === 'refunded' ? new Date(createdAt.getTime() + 2 * 3_600_000) : null,
         createdAt,
       },
     });

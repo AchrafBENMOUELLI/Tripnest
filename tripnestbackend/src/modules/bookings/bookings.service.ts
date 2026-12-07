@@ -191,6 +191,7 @@ export class BookingsService {
       where: { id, status: { not: 'CANCELLED' }, paymentStatus: booking.paymentStatus },
       data: {
         status: 'CANCELLED',
+        cancelledAt: new Date(),
         ...(paid ? { refundAmount: refund.amount, paymentStatus: refund.amount.gt(0) ? 'REFUNDED' : 'PAID' } : {}),
       },
     });

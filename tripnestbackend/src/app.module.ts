@@ -20,6 +20,7 @@ import { AiModule } from './modules/ai/ai.module.js';
 import { CalendarModule } from './modules/calendar/calendar.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { AutomationModule } from './modules/automation/automation.module.js';
+import { MessagesModule } from './modules/messages/messages.module.js';
 import { HealthModule } from './observability/health.module.js';
 import { MetricsModule } from './observability/metrics.module.js';
 
@@ -50,6 +51,7 @@ import { MetricsModule } from './observability/metrics.module.js';
     TripsModule,
     ReviewsModule,
     NotificationsModule,
+    MessagesModule, // traveler-host conversations, live through socket.io (/live)
     UploadsModule, // photos saved on the API's disk, served at /uploads
   ],
   controllers: [AppController],

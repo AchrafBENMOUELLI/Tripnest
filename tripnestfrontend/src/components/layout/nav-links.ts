@@ -19,6 +19,7 @@ export function accountNav(role: Role): NavLink[] {
       { href: "/provider/dashboard", label: "hostDashboard" },
       { href: "/provider/listings", label: "myListings" },
       { href: "/provider/bookings", label: "bookingsReceived" },
+      { href: "/messages", label: "messages" },
       { href: "/provider/calendar", label: "calendar" },
       { href: "/provider/reviews", label: "guestReviews" },
       { href: "/trips", label: "myTrips" },
@@ -37,6 +38,7 @@ export function accountNav(role: Role): NavLink[] {
   return [
     { href: "/trips", label: "myTrips" },
     { href: "/bookings", label: "bookings" },
+    { href: "/messages", label: "messages" },
     { href: "/favorites", label: "favorites" },
     { href: "/profile", label: "profile" },
   ];

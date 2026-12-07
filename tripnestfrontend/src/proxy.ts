@@ -12,7 +12,7 @@ import { isLang, LANG_COOKIE, langFromHeader } from "@/i18n/config";
 const TOKEN_COOKIE = "tn_token";
 const ROLE_COOKIE = "tn_role";
 
-const needsAccount = ["/bookings", "/trips", "/favorites", "/profile", "/provider", "/admin"];
+const needsAccount = ["/bookings", "/trips", "/favorites", "/messages", "/profile", "/provider", "/admin"];
 const roleOnly: { prefix: string; roles: string[] }[] = [
   { prefix: "/provider", roles: ["PROVIDER", "ADMIN"] },
   { prefix: "/admin", roles: ["ADMIN"] },

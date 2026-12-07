@@ -250,3 +250,34 @@ export type AppNotification = {
   readAt: string | null;
   createdAt: string;
 };
+
+/** Messages between a booking's traveler and its host. */
+export type ChatPerson = { id: number; firstName: string; lastName: string; avatarUrl?: string | null };
+export type ChatMessage = { id: number; body: string; createdAt: string; readAt: string | null; senderId: number };
+export type Conversation = {
+  bookingId: number;
+  side: "traveler" | "host";
+  listing: { id: number; title: string; imageUrl: string | null };
+  other: ChatPerson;
+  startDate: string;
+  endDate: string | null;
+  status: BookingStatus;
+  lastMessage: ChatMessage;
+  unread: number;
+};
+export type Thread = {
+  booking: {
+    id: number;
+    status: BookingStatus;
+    startDate: string;
+    endDate: string | null;
+    listing: { id: number; title: string; type: ListingType; imageUrl: string | null };
+    traveler: ChatPerson;
+    host: ChatPerson;
+  };
+  side: "traveler" | "host";
+  canWrite: boolean;
+  closesAt: string;
+  messages: ChatMessage[];
+  hasMore: boolean;
+};

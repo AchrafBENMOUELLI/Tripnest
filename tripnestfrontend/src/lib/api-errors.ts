@@ -27,5 +27,7 @@ export function translateApiError(message: string, t: Messages["apiErrors"]): st
   if (message.startsWith("This confirmation link is invalid")) return t.verifyLinkInvalid;
   if (message.startsWith("A link was just sent")) return t.resendTooSoon(n(/in (\d+) second/));
   if (message.startsWith("Your email is already confirmed")) return t.emailAlreadyConfirmed;
+  if (message.startsWith("You are sending messages too fast")) return t.tooManyMessages;
+  if (message.startsWith("This conversation is closed")) return t.conversationClosed;
   return null;
 }

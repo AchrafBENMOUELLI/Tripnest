@@ -4,8 +4,10 @@ import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMessages } from "@/i18n/server";
+import { getUnreadMessages } from "@/lib/actions/messages";
 import { getCurrentUser } from "@/lib/session";
 import { LanguageSwitcher } from "./language-switcher";
+import { MessagesLink } from "./messages-link";
 import { MobileNav } from "./mobile-nav";
 import { mainNav } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
@@ -16,6 +18,7 @@ import { VerifyEmailBanner } from "./verify-email-banner";
 /** Reads the session cookie, so it streams in after the static header (wrap it in Suspense). */
 export async function HeaderActions() {
   const [me, m] = await Promise.all([getCurrentUser().catch(() => null), getMessages()]); // API down: signed-out header
+  const unreadMessages = me ? ((await getUnreadMessages()) ?? 0) : 0;
   const user = me && { firstName: me.firstName, lastName: me.lastName, email: me.email, role: me.role, avatarUrl: me.avatarUrl };
   return (
     <div className="flex items-center gap-2">
@@ -31,6 +34,7 @@ export async function HeaderActions() {
       )}
       {user ? (
         <>
+          <MessagesLink unread={unreadMessages} meId={me.id} />
           <NotificationBell />
           <UserMenu user={user} />
         </>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MessageCircleIcon } from "lucide-react";
 import { BookingActions } from "@/components/bookings/booking-actions";
 import { RefundNote } from "@/components/bookings/refund-note";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +45,9 @@ export async function ReceivedBookingRow({ booking, actions = false }: { booking
         <span className="text-[15px] font-extrabold">{total}</span>
         <Badge variant={s.variant}>{s.label}</Badge>
         <RefundNote booking={booking} currency={listing.destination.country.currency} />
+        <Link href={`/messages/${booking.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline">
+          <MessageCircleIcon className="size-4" aria-hidden="true" /> {m.inbox.messageGuest}
+        </Link>
       </div>
       {actions && booking.status !== "CANCELLED" && (
         <div className="w-full border-t border-border pt-3 sm:w-auto sm:border-0 sm:pt-0">

@@ -37,7 +37,7 @@ export class AutomationService {
 
   /** Cancels a booking that was never paid, which frees its dates. Paid or cancelled ones are left alone (409). */
   async expire(id: number) {
-    const { count } = await this.prisma.booking.updateMany({ where: { id, ...unpaid }, data: { status: 'CANCELLED' } });
+    const { count } = await this.prisma.booking.updateMany({ where: { id, ...unpaid }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
     if (count === 0) {
       const booking = await this.snapshot(id); // 404 if it doesn't exist
       throw new ConflictException(`Booking ${id} is ${booking.status} and ${booking.paymentStatus}: only unpaid pending bookings expire`);

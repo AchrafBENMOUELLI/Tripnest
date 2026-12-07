@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarCheckIcon,
+  MailIcon,
   CalendarDaysIcon,
   ExternalLinkIcon,
   HouseIcon,
@@ -25,6 +26,7 @@ const navs = {
       { href: "/provider/dashboard", label: "dashboard", icon: LayoutDashboardIcon },
       { href: "/provider/listings", label: "listings", icon: HouseIcon },
       { href: "/provider/bookings", label: "bookings", icon: CalendarCheckIcon },
+      { href: "/messages", label: "messages", icon: MailIcon },
       { href: "/provider/calendar", label: "calendar", icon: CalendarDaysIcon },
       { href: "/provider/reviews", label: "guestReviews", icon: MessageSquareQuoteIcon },
     ],
