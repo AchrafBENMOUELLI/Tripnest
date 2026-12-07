@@ -1,7 +1,7 @@
 import { BedDoubleIcon, CompassIcon, MapPinIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const tones = ["bg-mint", "bg-sand", "bg-[#dbe7ea]", "bg-[#efe3d3]"] as const;
+const tones = ["bg-mint", "bg-sand", "bg-(--tone-sky)", "bg-(--tone-clay)"] as const;
 const icons = { stay: BedDoubleIcon, experience: CompassIcon, place: MapPinIcon } as const;
 
 type PhotoProps = {

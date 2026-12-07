@@ -29,7 +29,7 @@ export function CalendarListingPicker({ listings, value, month }: { listings: { 
 }
 
 const input =
-  "h-11 w-full rounded-xl border border-input bg-white px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-11 w-full rounded-xl border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function CloseDaysForm({ listingId, today }: { listingId: number; today: string }) {
   const m = useMessages();

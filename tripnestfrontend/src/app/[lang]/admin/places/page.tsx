@@ -20,7 +20,7 @@ async function Places() {
         {countries.map((c) => {
           const list = destinations.filter((d) => d.country.id === c.id);
           return (
-            <div key={c.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-white p-5">
+            <div key={c.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
               <CountryHeader country={c} destinationCount={list.length} />
               {list.length ? (
                 <ul className="flex flex-col divide-y divide-border border-t border-border">
@@ -36,13 +36,13 @@ async function Places() {
         })}
       </section>
       <div className="flex flex-col gap-6">
-        <section aria-labelledby="add-country" className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-5">
+        <section aria-labelledby="add-country" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
           <h2 id="add-country" className="text-xl font-extrabold">
             Add a country
           </h2>
           <CountryForm />
         </section>
-        <section aria-labelledby="add-destination" className="flex flex-col gap-4 rounded-2xl border border-border bg-white p-5">
+        <section aria-labelledby="add-destination" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
           <h2 id="add-destination" className="text-xl font-extrabold">
             Add a destination
           </h2>

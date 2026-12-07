@@ -51,7 +51,7 @@ export async function Pagination({ page, pageCount, total, pageSize, hrefFor, cl
                 href={hrefFor(p)}
                 aria-label={m.search.page(p)}
                 aria-current={p === page ? "page" : undefined}
-                className={cn(cell, p === page ? "bg-forest text-white" : "hover:bg-muted")}
+                className={cn(cell, p === page ? "bg-brand text-on-brand" : "hover:bg-muted")}
               >
                 {p}
               </Link>

@@ -41,10 +41,10 @@ type SelectFieldProps = {
 
 const triggerStyles = {
   field:
-    "h-12 w-full rounded-xl border border-input bg-white px-4 text-base hover:border-forest/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+    "h-12 w-full rounded-xl border border-input bg-card px-4 text-base hover:border-forest/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
   bare: "h-7 w-full rounded-md bg-transparent text-base font-medium focus-visible:ring-3 focus-visible:ring-ring/50",
   compact:
-    "h-9 min-w-32 rounded-xl border border-input bg-white px-3 text-sm font-semibold hover:border-forest/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+    "h-9 min-w-32 rounded-xl border border-input bg-card px-3 text-sm font-semibold hover:border-forest/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
 };
 
 // Base UI reads an empty string as "nothing selected", which would hide choices like "Any":
@@ -110,7 +110,7 @@ export function SelectField({
           <SelectPrimitive.Positioner sideOffset={6} alignItemWithTrigger={false} className="isolate z-50">
             <SelectPrimitive.Popup
               className={cn(
-                "max-h-[min(var(--available-height),22rem)] min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-2xl bg-white p-1.5 text-ink shadow-[0_18px_50px_rgba(22,32,27,0.16)] ring-1 ring-border outline-none",
+                "max-h-[min(var(--available-height),22rem)] min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-2xl bg-card p-1.5 text-ink shadow-[0_18px_50px_rgba(22,32,27,0.16)] ring-1 ring-border outline-none",
                 "duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none",
               )}
             >

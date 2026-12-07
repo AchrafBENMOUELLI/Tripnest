@@ -24,7 +24,7 @@ export function UserMenu({ user }: { user: HeaderUser }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={m.common.accountMenuFor(user.firstName)}
-        className="hidden h-11 items-center gap-2 rounded-full border border-border bg-white py-1 pe-4 ps-1 text-[15px] font-semibold transition-colors hover:border-forest data-popup-open:border-forest md:flex"
+        className="hidden h-11 items-center gap-2 rounded-full border border-border bg-card py-1 pe-4 ps-1 text-[15px] font-semibold transition-colors hover:border-forest data-popup-open:border-forest md:flex"
       >
         <UserAvatar user={user} className="size-9 text-sm" />
         {user.firstName}

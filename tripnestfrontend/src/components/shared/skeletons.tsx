@@ -49,7 +49,7 @@ export function RowsSkeleton({ rows = 4, thumb = "square", label }: { rows?: num
   return (
     <Loading label={label} className="flex flex-col gap-2">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 rounded-2xl border border-border bg-white p-4">
+        <div key={i} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
           {thumb !== "none" && <Skeleton className={cn("size-14 shrink-0", thumb === "round" ? "size-11 rounded-full" : "rounded-xl")} />}
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-1/3 min-w-32" />
@@ -67,7 +67,7 @@ export function StatsSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-5">
+        <div key={i} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
           <Skeleton className="h-3.5 w-24" />
           <Skeleton className="h-8 w-20 rounded-lg" />
           <Skeleton className="h-3.5 w-28" />
@@ -82,7 +82,7 @@ export function FormSkeleton({ sections = 2, fields = 3 }: { sections?: number; 
   return (
     <Loading className="flex flex-col gap-8">
       {Array.from({ length: sections }, (_, s) => (
-        <div key={s} className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
+        <div key={s} className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 sm:p-7">
           <Skeleton className="h-5 w-48" />
           {Array.from({ length: fields }, (_, f) => (
             <div key={f} className="flex flex-col gap-2">

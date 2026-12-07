@@ -120,7 +120,7 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-10 items-center rounded-xl px-4 text-sm font-bold transition-colors",
-                    active ? "bg-white text-forest shadow-sm" : "text-muted-foreground hover:text-ink",
+                    active ? "bg-card text-forest shadow-sm" : "text-muted-foreground hover:text-ink",
                   )}
                 >
                   {tab.label}
@@ -137,7 +137,7 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
               <li key={chip.label}>
                 <Link
                   href={chip.href}
-                  className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-white ps-3.5 pe-2.5 text-sm font-semibold hover:border-forest"
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-card ps-3.5 pe-2.5 text-sm font-semibold hover:border-forest"
                 >
                   {chip.label}
                   <XIcon className="size-3.5" aria-hidden="true" />

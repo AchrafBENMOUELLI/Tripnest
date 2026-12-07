@@ -10,7 +10,7 @@ import { formatPrice } from "@/lib/format";
 import type { Season } from "@/types";
 
 const input =
-  "h-11 w-full rounded-xl border border-input bg-white px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-11 w-full rounded-xl border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** The host's seasonal prices for one stay: the list, a delete button each, and a form to add one. */
 export function SeasonsEditor({
@@ -35,7 +35,7 @@ export function SeasonsEditor({
   const set = (key: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
 
   return (
-    <section className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7" aria-labelledby={`${uid}-title`}>
+    <section className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 sm:p-7" aria-labelledby={`${uid}-title`}>
       <div className="flex flex-col gap-1">
         <h2 id={`${uid}-title`} className="text-lg font-extrabold">
           {t.title}

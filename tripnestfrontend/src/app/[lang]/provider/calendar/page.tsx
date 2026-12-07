@@ -32,11 +32,11 @@ function Cell({ day, today, maxGuests, closedLabel }: { day: CalendarDay; today:
             ? "border-forest bg-mint"
             : day.stay || day.taken > 0
               ? "border-sand-deep border-dashed bg-sand/40"
-              : "border-border bg-white",
+              : "border-border bg-card",
         past && "opacity-45",
       )}
     >
-      <span className={cn("text-sm font-bold", day.date === today && "flex size-6 items-center justify-center rounded-full bg-forest text-white")}>
+      <span className={cn("text-sm font-bold", day.date === today && "flex size-6 items-center justify-center rounded-full bg-brand text-on-brand")}>
         {Number(day.date.slice(8))}
       </span>
       {day.closed && (
@@ -129,7 +129,7 @@ async function CalendarView({ searchParams }: { searchParams: Search }) {
       </section>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section aria-labelledby="close-days" className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-5 sm:p-6">
+        <section aria-labelledby="close-days" className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 sm:p-6">
           <h2 id="close-days" className="text-lg font-extrabold">
             {t.closeDays}
           </h2>
@@ -147,7 +147,7 @@ async function CalendarView({ searchParams }: { searchParams: Search }) {
             ) : (
               <ul className="flex flex-col gap-2">
                 {calendar.blocks.map((b) => (
-                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-white p-3 ps-4">
+                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3 ps-4">
                     <span>
                       <span className="font-bold">{days$(b.startDate, b.endDate.slice(0, 10) === b.startDate.slice(0, 10) ? null : b.endDate)}</span>
                       {b.reason && <span className="text-muted-foreground"> · {b.reason}</span>}
@@ -168,7 +168,7 @@ async function CalendarView({ searchParams }: { searchParams: Search }) {
             ) : (
               <ul className="flex flex-col gap-2">
                 {calendar.bookings.map((b) => (
-                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-white p-3 ps-4">
+                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3 ps-4">
                     <span className="font-bold">
                       {b.user.firstName} {b.user.lastName}
                     </span>

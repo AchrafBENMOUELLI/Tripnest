@@ -4,6 +4,7 @@ import { LANGS, dirOf } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getMessages } from "@/i18n/server";
 import { Toaster } from "@/components/shared/toaster";
+import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
 // Interface and body text
@@ -39,7 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const lang = await getLang();
   return (
-    <html lang={lang} dir={dirOf(lang)} className={`${jakarta.variable} ${fraunces.variable} ${arabic.variable} h-full`}>
+    // suppressHydrationWarning: themeScript adds the "dark" class and color-scheme before React starts.
+    <html
+      lang={lang}
+      dir={dirOf(lang)}
+      className={`${jakarta.variable} ${fraunces.variable} ${arabic.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Light or dark before the first paint: the saved choice, else the device (lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <LangProvider lang={lang}>
           {children}

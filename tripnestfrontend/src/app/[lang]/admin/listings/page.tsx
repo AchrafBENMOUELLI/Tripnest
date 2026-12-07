@@ -21,7 +21,7 @@ async function AllListings({ searchParams }: { searchParams: Promise<{ page?: st
     <div className="flex flex-col gap-8">
       <ul className="flex flex-col gap-2">
         {listings.map((l) => (
-          <li key={l.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-white p-3 sm:p-4">
+          <li key={l.id} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-card p-3 sm:p-4">
             <Photo
               src={l.imageUrls[0]}
               alt=""

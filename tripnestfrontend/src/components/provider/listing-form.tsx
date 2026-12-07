@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import type { Destination, ListingType, ProviderListing } from "@/types";
 
 const control =
-  "w-full scroll-mt-28 rounded-xl border border-input bg-white px-4 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
+  "w-full scroll-mt-28 rounded-xl border border-input bg-card px-4 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
 
 function initialValues(listing: ProviderListing | null): ListingFormValues {
   return {
@@ -89,7 +89,7 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
     <form ref={formRef} action={action} noValidate className="flex flex-col gap-8">
       <FormError message={state?.error} />
 
-      <section className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
+      <section className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 sm:p-7">
         <h2 className="text-lg font-extrabold">{t.whatOffering}</h2>
         {listing ? (
           <>
@@ -124,7 +124,7 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
         ), t.descriptionHint)}
       </section>
 
-      <section className="flex flex-col gap-5 rounded-3xl border border-border bg-white p-5 sm:p-7">
+      <section className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-5 sm:p-7">
         <h2 className="text-lg font-extrabold">{t.whereAndHowMuch}</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           {field("destinationId", t.destination, (p) => (
@@ -160,7 +160,7 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
         </div>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-white p-5 sm:p-7">
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 sm:p-7">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-extrabold">{m.cancellation.title}</h2>
           <p className="text-sm text-muted-foreground">{m.cancellation.pickHint}</p>
@@ -183,7 +183,7 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
         </fieldset>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-5 sm:p-7">
+      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 sm:p-7">
         <h2 className="text-lg font-extrabold">{t.onTheMap}</h2>
         <p className="text-sm text-muted-foreground">{t.mapHint}</p>
         <LocationField
@@ -192,7 +192,7 @@ export function ListingForm({ listing, destinations }: { listing: ProviderListin
         />
       </section>
 
-      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-white p-5 sm:p-7">
+      <section className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-5 sm:p-7">
         <h2 className="text-lg font-extrabold">{t.photos}</h2>
         <p id={`${uid}-photos-hint`} className="text-sm text-muted-foreground">
           {t.photosHint}

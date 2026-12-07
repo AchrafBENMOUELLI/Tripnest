@@ -28,7 +28,7 @@ async function ReceivedReviews() {
       <p className="font-semibold text-muted-foreground">{waiting > 0 ? t.waiting(waiting) : t.allAnswered}</p>
       <ul className="flex flex-col gap-4">
         {reviews.map((r) => (
-          <li key={r.id} className={cn("flex flex-col gap-4 rounded-3xl border bg-white p-5 sm:p-6", r.reply ? "border-border" : "border-forest/40")}>
+          <li key={r.id} className={cn("flex flex-col gap-4 rounded-3xl border bg-card p-5 sm:p-6", r.reply ? "border-border" : "border-forest/40")}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <UserAvatar user={r.user} className="size-11 bg-sand text-ink" />

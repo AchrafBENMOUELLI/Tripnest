@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { MobileNav } from "./mobile-nav";
 import { mainNav } from "./nav-links";
 import { NotificationBell } from "./notification-bell";
+import { ThemeSwitcher } from "./theme-switcher";
 import { UserMenu } from "./user-menu";
 
 /** Reads the session cookie, so it streams in after the static header (wrap it in Suspense). */
@@ -18,6 +19,7 @@ export async function HeaderActions() {
   return (
     <div className="flex items-center gap-2">
       <LanguageSwitcher className="hidden md:flex" />
+      <ThemeSwitcher className="hidden md:flex" />
       {user?.role !== "PROVIDER" && user?.role !== "ADMIN" && (
         <Link
           href="/register?role=PROVIDER"
@@ -44,7 +46,7 @@ export async function HeaderActions() {
 export async function SiteHeader() {
   const m = await getMessages();
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-card/90 backdrop-blur">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
         <nav aria-label={m.nav.main} className="hidden items-center gap-1 md:flex">

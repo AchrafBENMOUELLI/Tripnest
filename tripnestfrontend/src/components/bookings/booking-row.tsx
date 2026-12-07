@@ -35,7 +35,7 @@ export async function BookingRow({
       : m.bookings.experience;
 
   return (
-    <li className="flex flex-col gap-4 rounded-3xl border border-border bg-white p-4">
+    <li className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
         <Link
           href={`/listings/${listing.id}`}

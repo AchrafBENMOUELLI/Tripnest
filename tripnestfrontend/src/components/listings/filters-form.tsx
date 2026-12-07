@@ -22,7 +22,7 @@ export type FiltersFormProps = {
   className?: string;
 };
 
-const fieldBox = "flex flex-col gap-1 rounded-2xl border border-border bg-white px-4 py-2.5 focus-within:border-forest";
+const fieldBox = "flex flex-col gap-1 rounded-2xl border border-border bg-card px-4 py-2.5 focus-within:border-forest";
 const fieldLabel = "text-xs font-bold text-muted-foreground";
 const bareControl = "h-7 w-full bg-transparent text-base font-medium outline-none";
 

@@ -44,7 +44,7 @@ async function DestinationsByCountry({ searchParams }: { searchParams: Promise<{
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-10 items-center rounded-full border px-4 text-sm font-semibold transition-colors",
-                    active ? "border-forest bg-mint text-forest" : "border-border bg-white hover:border-forest",
+                    active ? "border-forest bg-mint text-forest" : "border-border bg-card hover:border-forest",
                   )}
                 >
                   {c.name}

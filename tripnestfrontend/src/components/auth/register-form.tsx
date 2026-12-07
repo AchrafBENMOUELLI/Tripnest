@@ -42,7 +42,7 @@ export function RegisterForm() {
               <label
                 key={value}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-2 rounded-2xl border-2 bg-white p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+                  "flex cursor-pointer flex-col gap-2 rounded-2xl border-2 bg-card p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
                   role === value ? "border-forest" : "border-border hover:border-input",
                 )}
               >

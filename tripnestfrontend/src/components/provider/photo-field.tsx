@@ -62,14 +62,14 @@ export function PhotoField({ initial, invalid, describedBy }: { initial: string[
               {/* eslint-disable-next-line @next/next/no-img-element -- photos from any host or the API */}
               <img src={url} alt="" className="size-full object-cover" />
               {i === 0 ? (
-                <span className="absolute start-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-forest">{t.cover}</span>
+                <span className="absolute start-2 top-2 rounded-full bg-card/95 px-2.5 py-1 text-xs font-bold text-forest">{t.cover}</span>
               ) : (
                 <button
                   type="button"
                   onClick={() => setPhotos((p) => [url, ...p.filter((_, j) => j !== i)])}
                   aria-label={t.makeCover}
                   title={t.makeCover}
-                  className="absolute start-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/95 text-ink shadow-sm hover:text-forest"
+                  className="absolute start-2 top-2 flex size-8 items-center justify-center rounded-full bg-card/95 text-ink shadow-sm hover:text-forest"
                 >
                   <StarIcon className="size-4" aria-hidden="true" />
                 </button>
@@ -78,7 +78,7 @@ export function PhotoField({ initial, invalid, describedBy }: { initial: string[
                 type="button"
                 onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}
                 aria-label={t.removePhoto(i + 1)}
-                className="absolute end-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/95 text-ink shadow-sm hover:text-danger"
+                className="absolute end-2 top-2 flex size-8 items-center justify-center rounded-full bg-card/95 text-ink shadow-sm hover:text-danger"
               >
                 <XIcon className="size-4" aria-hidden="true" />
               </button>
@@ -119,7 +119,7 @@ export function PhotoField({ initial, invalid, describedBy }: { initial: string[
                 }
               }}
               placeholder={t.addLink}
-              className="h-11 w-full rounded-xl border border-input bg-white ps-9 pe-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-11 w-full rounded-xl border border-input bg-card ps-9 pe-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
           <Button type="button" variant="ghost" onClick={addLink} disabled={!link.trim()}>

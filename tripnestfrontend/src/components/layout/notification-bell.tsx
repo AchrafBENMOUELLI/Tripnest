@@ -120,7 +120,7 @@ export function NotificationBell() {
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="absolute end-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white"
+            className="absolute end-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold leading-none text-danger-bg ring-2 ring-card"
           >
             {unread > 9 ? "9+" : unread}
           </span>
@@ -155,7 +155,7 @@ export function NotificationBell() {
                   onClick={() => open(n)}
                   className={cn("items-start gap-3 rounded-xl px-3 py-2.5", !n.readAt && "bg-mint/50")}
                 >
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-white text-forest ring-1 ring-border">
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-forest ring-1 ring-border">
                     <Icon className="size-4" aria-hidden="true" />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">

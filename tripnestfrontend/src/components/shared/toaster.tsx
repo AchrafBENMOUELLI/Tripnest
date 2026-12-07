@@ -60,7 +60,7 @@ function ToastList() {
       // Swipe towards the screen edge it sits on to dismiss.
       swipeDirection={[rtl ? "left" : "right", "down"]}
       className={cn(
-        "pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-border bg-white p-4 pe-3 shadow-[0_18px_50px_rgba(22,32,27,0.16)]",
+        "pointer-events-auto flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-4 pe-3 shadow-[0_18px_50px_rgba(22,32,27,0.16)]",
         "translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y) transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none",
         "data-starting-style:translate-y-3 data-starting-style:opacity-0 data-ending-style:opacity-0 data-limited:hidden",
         t.type === "error" && "border-danger/30",
@@ -70,7 +70,7 @@ function ToastList() {
       <Toast.Content className="flex min-w-0 flex-1 flex-col gap-2">
         <Toast.Title className="text-[15px] font-semibold leading-snug text-ink" />
         {t.actionProps && (
-          <Toast.Action className="w-fit rounded-full bg-mint px-3 py-1 text-sm font-bold text-forest hover:bg-forest hover:text-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
+          <Toast.Action className="w-fit rounded-full bg-mint px-3 py-1 text-sm font-bold text-forest hover:bg-brand hover:text-on-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
         )}
       </Toast.Content>
       <Toast.Close

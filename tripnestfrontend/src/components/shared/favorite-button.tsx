@@ -55,7 +55,7 @@ export function FavoriteButton({
       className={cn(
         "flex items-center justify-center gap-2 transition-colors disabled:opacity-70",
         variant === "overlay"
-          ? "size-11 rounded-full bg-white/90 text-ink shadow-sm backdrop-blur hover:bg-white"
+          ? "size-11 rounded-full bg-card/90 text-ink shadow-sm backdrop-blur hover:bg-card"
           : "h-11 rounded-xl px-3 text-[15px] font-semibold hover:bg-muted",
         className,
       )}

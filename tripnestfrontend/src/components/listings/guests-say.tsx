@@ -16,7 +16,7 @@ export async function GuestsSay({ summary, highlights, count }: { summary: strin
       {highlights.length > 0 && (
         <ul lang="en" dir="ltr" className="flex flex-wrap gap-2" aria-label={m.reviews.guestsLiked}>
           {highlights.map((h) => (
-            <li key={h} className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-forest">
+            <li key={h} className="flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-forest">
               <CheckIcon className="size-4" aria-hidden="true" />
               {h}
             </li>

@@ -84,7 +84,7 @@ export function ReviewForm({ listingId, title }: { listingId: number; title: str
         rows={3}
         maxLength={2000}
         placeholder={t.placeholder}
-        className="rounded-xl border border-input bg-white px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="rounded-xl border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       {error && (
         <p role="alert" className="text-sm font-semibold text-danger">

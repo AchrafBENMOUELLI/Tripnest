@@ -10,7 +10,7 @@ export async function CountryCard({ country }: { country: CountryWithCount }) {
   return (
     <Link
       href={`/destinations?country=${country.slug}`}
-      className="group flex items-center gap-4 rounded-2xl border border-border bg-white p-4 transition-colors hover:border-forest/40 hover:bg-mint/40"
+      className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-forest/40 hover:bg-mint/40"
     >
       <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-mint text-sm font-extrabold tracking-wide text-forest">
         {country.code}

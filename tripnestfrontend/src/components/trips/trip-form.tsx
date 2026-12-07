@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import type { Destination, Trip } from "@/types";
 
 const control =
-  "w-full rounded-xl border border-input bg-white px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "w-full rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** Create a trip, or edit one when `trip` is given. */
 export function TripForm({ destinations, trip }: { destinations: Destination[]; trip?: Trip }) {
@@ -30,7 +30,7 @@ export function TripForm({ destinations, trip }: { destinations: Destination[]; 
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <form action={action} className="flex flex-col gap-6 rounded-3xl border border-border bg-white p-5 sm:p-7">
+    <form action={action} className="flex flex-col gap-6 rounded-3xl border border-border bg-card p-5 sm:p-7">
       <FormError message={state?.error} />
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${uid}-title`} className="text-sm font-bold">

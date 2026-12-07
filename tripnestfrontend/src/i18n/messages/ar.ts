@@ -17,6 +17,8 @@ export const ar: Messages = {
     admin: "الإدارة",
     accountMenuFor: (name) => `قائمة حساب ${name}`,
     language: "اللغة",
+    theme: "المظهر",
+    themes: { light: "فاتح", dark: "داكن", system: "مثل جهازي" },
     backToHome: "العودة إلى الرئيسية",
     cancel: "إلغاء",
     save: "حفظ",

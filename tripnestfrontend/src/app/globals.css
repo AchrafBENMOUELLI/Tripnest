@@ -9,6 +9,11 @@
  * shadcn components read the semantic variables (--primary, --muted, ...);
  * brand colors (forest, mint, sand, paper, ink) are also available directly
  * as Tailwind classes: bg-forest, text-ink, bg-mint, bg-sand, bg-paper...
+ *
+ * Every color is a variable with a light value (:root) and a dark one (.dark), so classes
+ * like text-forest work in both. In dark, forest is a light green for text and borders:
+ * a filled green surface with white text is bg-brand text-on-brand (stays deep green).
+ * The "dark" class on <html> comes from lib/theme.ts (the saved choice, else the device).
  */
 @theme inline {
   /* Fonts (loaded with next/font in app/layout.tsx) */
@@ -16,22 +21,26 @@
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
-  /* Brand palette */
-  --color-forest: #1d4d3a;
-  --color-forest-deep: #123426;
-  --color-mint: #e3eee7;
-  --color-sand: #eadfcb;
-  --color-sand-deep: #c69a4c;
-  --color-paper: #faf8f4;
-  --color-ink: #16201b;
+  /* Brand palette (values in :root and .dark below) */
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-mint: var(--mint);
+  --color-sand: var(--sand);
+  --color-sand-deep: var(--sand-deep);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  /* A filled brand surface and its text: the logo, the sign-in panel, the current page number */
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-primary-hover: var(--primary-hover);
 
-  /* Booking / payment status colors (text passes 4.5:1 on its background) */
-  --color-success: #1d4d3a;
-  --color-success-bg: #e3eee7;
-  --color-warning: #6b4a0f;
-  --color-warning-bg: #f6ebd3;
-  --color-danger: #8a2e20;
-  --color-danger-bg: #f4e1dd;
+  /* Booking / payment status colors (text passes 4.5:1 on its background, in both themes) */
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
 
   /* shadcn semantic colors */
   --color-background: var(--background);
@@ -79,6 +88,26 @@
 :root {
   --radius: 0.875rem;
 
+  --forest: #1d4d3a;
+  --forest-deep: #123426;
+  --mint: #e3eee7;
+  --sand: #eadfcb;
+  --sand-deep: #c69a4c;
+  --paper: #faf8f4;
+  --ink: #16201b;
+  --brand: #1d4d3a;
+  --on-brand: #ffffff;
+  --primary-hover: #123426;
+  --success: #1d4d3a;
+  --success-bg: #e3eee7;
+  --warning: #6b4a0f;
+  --warning-bg: #f6ebd3;
+  --danger: #8a2e20;
+  --danger-bg: #f4e1dd;
+  /* Placeholder tones behind photos that haven't loaded (components/shared/photo.tsx) */
+  --tone-sky: #dbe7ea;
+  --tone-clay: #efe3d3;
+
   --background: #faf8f4; /* paper */
   --foreground: #16201b; /* ink */
   --card: #ffffff;
@@ -116,41 +145,65 @@
   --sidebar-ring: #1d4d3a;
 }
 
-/* Dark theme (not used yet; kept in the brand's night-forest tones) */
+/*
+ * Dark theme: the brand at night. Deep green-black surfaces, cream text, a light green for links
+ * and highlights, sand buttons. Every text pair passes 4.5:1 (most pass 7:1).
+ */
 .dark {
-  --background: #0e2a20;
-  --foreground: #f5f0e6;
-  --card: #15372a;
-  --card-foreground: #f5f0e6;
-  --popover: #15372a;
-  --popover-foreground: #f5f0e6;
-  --primary: #e6d5b8;
-  --primary-foreground: #0e2a20;
-  --secondary: #1f4d3a;
-  --secondary-foreground: #f5f0e6;
-  --muted: #1f4d3a;
-  --skeleton: #24543f;
-  --skeleton-shine: rgb(255 255 255 / 0.1);
-  --muted-foreground: #c8cdbf;
-  --accent: #2e6b50;
-  --accent-foreground: #f5f0e6;
+  color-scheme: dark;
+
+  --forest: #9fd3b4; /* text, borders, icons: a light green */
+  --forest-deep: #0b1712;
+  --mint: #1d3b2f;
+  --sand: #3a3225;
+  --sand-deep: #e2bb6c;
+  --paper: #0f1f19;
+  --ink: #eee8dc;
+  --brand: #24563f;
+  --on-brand: #ffffff;
+  --primary-hover: #f3e8d4;
+  --success: #9fd3b4;
+  --success-bg: #1d3b2f;
+  --warning: #f1d08f;
+  --warning-bg: #3a2f16;
+  --danger: #f5a898;
+  --danger-bg: #46211b;
+  --tone-sky: #1c3236;
+  --tone-clay: #3a3024;
+
+  --background: #0f1f19;
+  --foreground: #eee8dc;
+  --card: #152a22;
+  --card-foreground: #eee8dc;
+  --popover: #1a3229;
+  --popover-foreground: #eee8dc;
+  --primary: #e6d5b8; /* sand */
+  --primary-foreground: #10201a;
+  --secondary: #1d3b2f;
+  --secondary-foreground: #eee8dc;
+  --muted: #1b3229;
+  --skeleton: #233d32;
+  --skeleton-shine: rgb(255 255 255 / 0.08);
+  --muted-foreground: #b3bcb2;
+  --accent: #2a4a3c;
+  --accent-foreground: #eee8dc;
   --destructive: #f0907e;
-  --border: rgb(245 240 230 / 14%);
-  --input: rgb(245 240 230 / 20%);
-  --ring: #e6d5b8;
-  --chart-1: #e6d5b8;
-  --chart-2: #c9a46a;
-  --chart-3: #5aafb2;
-  --chart-4: #a8c5b5;
+  --border: rgb(238 232 220 / 13%);
+  --input: rgb(238 232 220 / 22%);
+  --ring: #9fd3b4;
+  --chart-1: #9fd3b4;
+  --chart-2: #e2bb6c;
+  --chart-3: #6cc0c3;
+  --chart-4: #c9a983;
   --chart-5: #f0907e;
-  --sidebar: #0e2a20;
-  --sidebar-foreground: #f5f0e6;
+  --sidebar: #0f1f19;
+  --sidebar-foreground: #eee8dc;
   --sidebar-primary: #e6d5b8;
-  --sidebar-primary-foreground: #0e2a20;
-  --sidebar-accent: #1f4d3a;
-  --sidebar-accent-foreground: #f5f0e6;
-  --sidebar-border: rgb(245 240 230 / 14%);
-  --sidebar-ring: #e6d5b8;
+  --sidebar-primary-foreground: #10201a;
+  --sidebar-accent: #1d3b2f;
+  --sidebar-accent-foreground: #eee8dc;
+  --sidebar-border: rgb(238 232 220 / 13%);
+  --sidebar-ring: #9fd3b4;
 }
 
 @layer base {
@@ -225,8 +278,8 @@ html:lang(ar) {
   transform: translate(-50%, -50%);
   white-space: nowrap;
   border-radius: 999px;
-  background: #fff;
-  color: var(--color-ink);
+  background: var(--card);
+  color: var(--foreground);
   padding: 4px 10px;
   font: 800 13px/1.2 var(--font-sans);
   box-shadow: 0 2px 10px rgba(22, 32, 27, 0.25);
@@ -236,13 +289,51 @@ html:lang(ar) {
 .tn-pin:hover span,
 .tn-pin:focus-visible span {
   transform: translate(-50%, -50%) scale(1.08);
-  background: var(--color-forest);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .tn-pin-active span {
-  background: var(--color-forest);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .leaflet-container {
   font-family: var(--font-sans);
+}
+
+/*
+ * The map at night. OpenStreetMap's free tiles only come light, so they are turned around:
+ * inverted, the hues put back (hue-rotate), and softened. Pins and controls use the theme's colors.
+ */
+.dark .leaflet-container {
+  background: var(--muted);
+}
+/* Cream pins stand out on the dark map; hover and the selected one stay green (rules above). */
+.dark .tn-pin span {
+  background: var(--foreground);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.dark .tn-pin:hover span,
+.dark .tn-pin:focus-visible span,
+.dark .tn-pin-active span {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+}
+.dark .leaflet-bar a {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.dark .leaflet-bar a:hover {
+  background: var(--muted);
+}
+.dark .leaflet-control-attribution {
+  background: rgb(15 31 25 / 0.8);
+  color: var(--muted-foreground);
+}
+.dark .leaflet-control-attribution a {
+  color: var(--forest);
 }

@@ -11,6 +11,7 @@ import { accountNav, mainNav, type HeaderUser } from "./nav-links";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useMessages } from "@/i18n/client";
 import { LanguageSwitcher } from "./language-switcher";
+import { ThemeSwitcher } from "./theme-switcher";
 
 const linkClass = "rounded-xl px-3 py-3 text-base font-semibold hover:bg-muted";
 
@@ -24,7 +25,10 @@ export function MobileNav({ user }: { user: HeaderUser | null }) {
       <SheetContent side={m.lang === "ar" ? "left" : "right"} className="w-[85vw] max-w-sm overflow-y-auto p-6">
         <div className="flex items-center justify-between gap-2 pe-8">
           <SheetTitle className="text-lg font-bold">{m.common.menu}</SheetTitle>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-1">
+            <ThemeSwitcher />
+            <LanguageSwitcher />
+          </div>
         </div>
 
         {user && (

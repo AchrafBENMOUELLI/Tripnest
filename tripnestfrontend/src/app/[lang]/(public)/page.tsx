@@ -89,14 +89,14 @@ export default async function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[28px] bg-forest p-8 text-white sm:p-12">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-[28px] bg-brand p-8 text-on-brand sm:p-12">
           <div className="flex max-w-2xl flex-col gap-3">
             <h2 className="font-display text-3xl tracking-[-0.01em] sm:text-4xl">{t.hostTitle}</h2>
             <p className="text-lg leading-relaxed text-[#d6e4db]">
               {t.hostText}
             </p>
           </div>
-          <Link href="/register?role=PROVIDER" className={buttonVariants({ variant: "ghost", size: "lg", className: "bg-sand text-ink hover:bg-white hover:text-ink" })}>
+          <Link href="/register?role=PROVIDER" className={buttonVariants({ variant: "ghost", size: "lg", className: "bg-[#eadfcb] text-[#16201b] hover:bg-white hover:text-[#16201b]" /* on the deep green band: the same in both themes */ })}>
             {t.startHosting}
           </Link>
         </div>

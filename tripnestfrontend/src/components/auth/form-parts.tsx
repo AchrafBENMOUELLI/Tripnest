@@ -18,7 +18,7 @@ export function Field({
       <Label htmlFor={id} className="text-sm font-bold">
         {label}
       </Label>
-      <Input id={id} {...props} className="h-12 rounded-xl bg-white px-4 text-base md:text-base" aria-describedby={hint ? `${id}-hint` : undefined} />
+      <Input id={id} {...props} className="h-12 rounded-xl bg-card px-4 text-base md:text-base" aria-describedby={hint ? `${id}-hint` : undefined} />
       {hint && (
         <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {hint}

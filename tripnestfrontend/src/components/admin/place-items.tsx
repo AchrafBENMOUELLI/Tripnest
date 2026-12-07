@@ -151,7 +151,7 @@ export function DestinationRow({ destination }: { destination: Destination }) {
               name="description"
               rows={3}
               defaultValue={v?.description ?? destination.description}
-              className="rounded-xl border border-input bg-white px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="rounded-xl border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
           <Field label="Photo link" name="imageUrl" type="url" defaultValue={v?.imageUrl ?? destination.imageUrl ?? ""} />

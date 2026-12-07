@@ -19,7 +19,7 @@ async function UsersList({ searchParams }: { searchParams: Promise<{ page?: stri
     <div className="flex flex-col gap-8">
       <ul className="flex flex-col gap-2">
         {users.map((u) => (
-          <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-white p-4">
+          <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border bg-card p-4">
             <UserAvatar user={u} className="size-11 bg-mint text-forest" />
             <div className="flex min-w-0 flex-1 basis-48 flex-col">
               <span className="font-bold">

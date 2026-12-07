@@ -22,7 +22,7 @@ export default async function CreditsPage() {
           {t.introEnd}
         </p>
       </div>
-      <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-white">
+      <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
         {credits.map((c) => (
           <li key={c.page} className="flex flex-col gap-0.5 p-4">
             <a href={c.page} className="font-semibold break-words hover:text-forest hover:underline">

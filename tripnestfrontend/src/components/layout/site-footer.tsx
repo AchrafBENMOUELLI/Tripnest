@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getMessages } from "@/i18n/server";
 import { LanguageSwitcher } from "./language-switcher";
+import { ThemeSwitcher } from "./theme-switcher";
 
 export async function SiteFooter() {
   const m = await getMessages();
@@ -32,12 +33,15 @@ export async function SiteFooter() {
     },
   ];
   return (
-    <footer className="mt-auto border-t border-border bg-white">
+    <footer className="mt-auto border-t border-border bg-card">
       <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-10 px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex max-w-xs flex-col items-start gap-3">
           <Logo />
           <p className="text-sm leading-relaxed text-muted-foreground">{m.footer.tagline}</p>
-          <LanguageSwitcher className="-ms-3" />
+          <div className="-ms-3 flex items-center gap-1">
+            <LanguageSwitcher />
+            <ThemeSwitcher />
+          </div>
         </div>
         <nav aria-label={m.nav.footer} className="flex flex-wrap gap-12">
           {columns.map((col) => (

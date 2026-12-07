@@ -41,7 +41,7 @@ export function SearchForm({ className }: { className?: string }) {
   }
 
   return (
-    <div role="search" className={cn("flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-[0_24px_60px_rgba(22,32,27,0.14)]", className)}>
+    <div role="search" className={cn("flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-[0_24px_60px_rgba(22,32,27,0.14)]", className)}>
       <div className="flex flex-wrap gap-1.5" aria-label={t.searchFor}>
         {tabs.map((tab) => (
           <button

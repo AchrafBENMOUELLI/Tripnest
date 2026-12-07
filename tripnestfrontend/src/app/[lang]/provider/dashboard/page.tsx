@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function Stat({ label, value, detail }: { label: string; value: React.ReactNode; detail: string }) {
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-border bg-white p-5">
+    <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
       <p className="text-sm font-semibold text-muted-foreground">{label}</p>
       <div className="text-3xl font-extrabold tracking-[-0.02em]">{value}</div>
       <p className="text-sm text-muted-foreground">{detail}</p>
@@ -126,7 +126,7 @@ async function Dashboard() {
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {listings.slice(0, 6).map((l) => (
               <li key={l.id}>
-                <Link href={`/provider/listings/${l.id}/edit`} className="flex items-center gap-3 rounded-2xl border border-border bg-white p-3 hover:border-forest">
+                <Link href={`/provider/listings/${l.id}/edit`} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 hover:border-forest">
                   <Photo src={l.imageUrls[0]} alt="" seed={l.id} kind={l.type === "STAY" ? "stay" : "experience"} className="size-14 shrink-0 rounded-xl" compact />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate font-bold">{l.title}</span>

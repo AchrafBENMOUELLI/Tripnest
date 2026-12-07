@@ -19,7 +19,7 @@ export async function ReceivedBookingRow({ booking, actions = false }: { booking
     listing.type === "STAY" && booking.endDate ? m.booking.nights(nightsBetween(booking.startDate, booking.endDate)) : m.host.experience;
 
   return (
-    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-white p-4">
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-border bg-card p-4">
       <div aria-hidden="true" className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-mint text-forest">
         <span className="text-lg leading-none font-extrabold">{start.day}</span>
         <span className="text-xs font-bold uppercase">{start.month}</span>

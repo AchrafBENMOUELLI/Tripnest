@@ -17,7 +17,7 @@ export function MobileFilters({ activeCount, ...props }: Omit<FiltersFormProps, 
         <SlidersHorizontalIcon data-icon="inline-start" aria-hidden="true" />
         {m.search.filters}
         {activeCount > 0 && (
-          <span className="flex size-5 items-center justify-center rounded-full bg-forest text-xs text-white">
+          <span className="flex size-5 items-center justify-center rounded-full bg-brand text-xs text-on-brand">
             {activeCount}
             <span className="sr-only"> {m.search.activeSuffix}</span>
           </span>

@@ -21,7 +21,7 @@ async function Profile() {
   const twoFactor = await authApi<{ enabled: boolean; recoveryCodesLeft: number }>("/auth/two-factor", { cache: "no-store" });
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
-      <div className="flex flex-col items-start gap-3 rounded-3xl border border-border bg-white p-6">
+      <div className="flex flex-col items-start gap-3 rounded-3xl border border-border bg-card p-6">
         <UserAvatar user={me} className="size-16 text-xl" />
         <div>
           <p className="text-lg font-bold">
@@ -32,7 +32,7 @@ async function Profile() {
         <Badge variant="secondary">{t.roles[me.role]}</Badge>
         {me.createdAt && <p className="text-sm text-muted-foreground">{t.memberSince(formatMonth(me.createdAt, m.locale))}</p>}
       </div>
-      <div className="rounded-3xl border border-border bg-white p-6 sm:p-8">
+      <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
         <h2 className="pb-5 text-xl font-extrabold">{t.details}</h2>
         <ProfileForm firstName={me.firstName} lastName={me.lastName} phone={me.phone ?? ""} avatarUrl={me.avatarUrl ?? ""} />
         <p className="pt-6 text-sm text-muted-foreground">{t.emailNote}</p>

@@ -38,7 +38,7 @@ export function TwoFactorSection({ enabled, codesLeft, email }: { enabled: boole
   const code = (data: FormData) => String(data.get("code") ?? "");
 
   return (
-    <section aria-labelledby="two-factor-title" className="rounded-3xl border border-border bg-white p-6 sm:p-8">
+    <section aria-labelledby="two-factor-title" className="rounded-3xl border border-border bg-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center gap-3 pb-3">
         <h2 id="two-factor-title" className="text-xl font-extrabold">
           {t.title}
@@ -56,7 +56,7 @@ export function TwoFactorSection({ enabled, codesLeft, email }: { enabled: boole
             <div className="flex flex-col gap-3">
               <p className="font-semibold">{t.scan}</p>
               {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made by the server action */}
-              <img src={view.setup.qrCode} alt={t.qrAlt} width={184} height={184} className="rounded-xl border border-border bg-white p-2" />
+              <img src={view.setup.qrCode} alt={t.qrAlt} width={184} height={184} className="rounded-xl border border-border bg-card p-2" />
               <p className="text-sm text-muted-foreground">{t.typeKey}</p>
               <code dir="ltr" className="w-fit break-all rounded-lg bg-muted px-3 py-2 font-mono text-sm tracking-wider">
                 {groups(view.setup.secret)}

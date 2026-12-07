@@ -139,7 +139,7 @@ async function TripView({ params }: { params: Promise<{ id: string }> }) {
                         <Link
                           key={`${booking.id}-${kind}`}
                           href={`/listings/${booking.listing.id}`}
-                          className="flex items-center gap-3 rounded-2xl border border-border bg-white p-3 hover:border-forest"
+                          className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 hover:border-forest"
                         >
                           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-mint text-forest">
                             <Icon className="size-[18px]" aria-hidden="true" />
@@ -176,7 +176,7 @@ async function TripView({ params }: { params: Promise<{ id: string }> }) {
             {trip.bookings.map((b) => {
               const s = bookingStatus(b, m.status);
               return (
-                <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-white p-4">
+                <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
                   <div className="flex min-w-0 flex-col gap-1">
                     <Link href={`/listings/${b.listing.id}`} className="font-bold hover:underline">
                       {b.listing.title}

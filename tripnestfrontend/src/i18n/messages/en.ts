@@ -16,6 +16,8 @@ export const en = {
     admin: "Admin",
     accountMenuFor: (name: string) => `Account menu for ${name}`,
     language: "Language",
+    theme: "Theme",
+    themes: { light: "Light", dark: "Dark", system: "Same as my device" },
     backToHome: "Back to home",
     cancel: "Cancel",
     save: "Save",

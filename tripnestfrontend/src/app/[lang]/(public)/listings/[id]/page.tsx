@@ -209,7 +209,7 @@ async function ListingContent({
       </div>
 
       {/* Phones: the price and a shortcut to the booking form stay at the bottom of the screen. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <p>
             <span className="text-lg font-extrabold">{formatPrice(listing.price, country.currency, m.locale)}</span>{" "}

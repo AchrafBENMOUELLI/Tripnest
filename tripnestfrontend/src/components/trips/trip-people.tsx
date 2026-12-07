@@ -25,7 +25,7 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
 
   const name = (p: Person) => `${p.firstName} ${p.lastName}`;
   const row = (p: Person, role?: string) => (
-    <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white p-2 pe-3">
+    <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-card p-2 pe-3">
       <UserAvatar user={p} className="size-10 text-sm" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-bold">
@@ -92,7 +92,7 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
               placeholder={t.emailPlaceholder}
               autoComplete="email"
               aria-label={t.friendEmail}
-              className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-white px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
             <Button type="submit" disabled={pending || !email.trim()}>
               <UserPlusIcon data-icon="inline-start" aria-hidden="true" />

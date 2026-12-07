@@ -64,7 +64,7 @@ async function AllReviews({ searchParams }: { searchParams: Promise<{ page?: str
     <div className="flex flex-col gap-8">
       <ul className="flex flex-col gap-2">
         {reviews.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-white p-4">
+          <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border bg-card p-4">
             <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
               <p className="flex items-center gap-2 font-bold">
                 <span className="flex items-center gap-1">

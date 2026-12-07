@@ -127,7 +127,7 @@ export function BookingCard({ listingId, type, price, weekendPrice, cancellation
     return (
       <div
         id={`book-${listingId}`}
-        className={cn("flex scroll-mt-24 flex-col gap-4 rounded-3xl border border-border bg-white p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
+        className={cn("flex scroll-mt-24 flex-col gap-4 rounded-3xl border border-border bg-card p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
       >
         <span className="flex size-12 items-center justify-center rounded-2xl bg-mint text-forest">
           <CircleCheckIcon className="size-6" aria-hidden="true" />
@@ -153,7 +153,7 @@ export function BookingCard({ listingId, type, price, weekendPrice, cancellation
       onSubmit={onSubmit}
       noValidate
       aria-label={m.booking.reserve}
-      className={cn("flex scroll-mt-24 flex-col gap-5 rounded-3xl border border-border bg-white p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
+      className={cn("flex scroll-mt-24 flex-col gap-5 rounded-3xl border border-border bg-card p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
     >
       <p className="text-lg">
         <span className="text-2xl font-extrabold">{price$(price)}</span>{" "}

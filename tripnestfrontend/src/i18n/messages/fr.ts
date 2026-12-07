@@ -17,6 +17,8 @@ export const fr: Messages = {
     admin: "Admin",
     accountMenuFor: (name) => `Menu du compte de ${name}`,
     language: "Langue",
+    theme: "Thème",
+    themes: { light: "Clair", dark: "Sombre", system: "Comme mon appareil" },
     backToHome: "Retour à l'accueil",
     cancel: "Annuler",
     save: "Enregistrer",
