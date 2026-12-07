@@ -129,7 +129,7 @@
   --input: #d9d3c7;
   --ring: #1d4d3a;
 
-  --chart-1: #1d4d3a;
+  --chart-1: #1f8a5c; /* checked with the dataviz validator on #ffffff (contrast, lightness, chroma) */
   --chart-2: #c69a4c;
   --chart-3: #5aafb2;
   --chart-4: #8a6f4e;
@@ -191,7 +191,7 @@
   --border: rgb(238 232 220 / 13%);
   --input: rgb(238 232 220 / 22%);
   --ring: #9fd3b4;
-  --chart-1: #9fd3b4;
+  --chart-1: #4caf7d; /* checked on the dark card #152a22 */
   --chart-2: #e2bb6c;
   --chart-3: #6cc0c3;
   --chart-4: #c9a983;

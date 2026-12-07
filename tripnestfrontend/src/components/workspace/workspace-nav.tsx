@@ -13,6 +13,7 @@ import {
   MessageSquareQuoteIcon,
   StarIcon,
   UsersIcon,
+  WalletIcon,
 } from "lucide-react";
 import { useMessages } from "@/i18n/client";
 import type { Messages } from "@/i18n/messages";
@@ -26,6 +27,7 @@ const navs = {
       { href: "/provider/dashboard", label: "dashboard", icon: LayoutDashboardIcon },
       { href: "/provider/listings", label: "listings", icon: HouseIcon },
       { href: "/provider/bookings", label: "bookings", icon: CalendarCheckIcon },
+      { href: "/provider/earnings", label: "earnings", icon: WalletIcon },
       { href: "/messages", label: "messages", icon: MailIcon },
       { href: "/provider/calendar", label: "calendar", icon: CalendarDaysIcon },
       { href: "/provider/reviews", label: "guestReviews", icon: MessageSquareQuoteIcon },

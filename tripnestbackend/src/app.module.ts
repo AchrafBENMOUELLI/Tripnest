@@ -18,6 +18,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
 import { AiModule } from './modules/ai/ai.module.js';
 import { CalendarModule } from './modules/calendar/calendar.module.js';
+import { EarningsModule } from './modules/earnings/earnings.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { AutomationModule } from './modules/automation/automation.module.js';
 import { MessagesModule } from './modules/messages/messages.module.js';
@@ -46,6 +47,7 @@ import { MetricsModule } from './observability/metrics.module.js';
     ListingsModule,
     CalendarModule, // hosts' calendar: bookings and closed days
     BookingsModule,
+    EarningsModule, // hosts' money per month and per listing, CSV export
     AutomationModule, // n8n: booking events out, /automation/* in
     AiModule, // free local AI (Ollama): search in plain words
     TripsModule,

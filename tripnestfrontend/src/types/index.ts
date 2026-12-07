@@ -281,3 +281,26 @@ export type Thread = {
   messages: ChatMessage[];
   hasMore: boolean;
 };
+
+/** GET /earnings?year=: a host's money, per currency (never added across currencies). */
+export interface EarningTotals {
+  paid: number;
+  refunded: number;
+  kept: number;
+  /** Bookings paid in the period. */
+  bookings: number;
+}
+export interface CurrencyEarnings {
+  currency: string;
+  total: EarningTotals;
+  /** 12 entries, month 1 to 12. */
+  months: (EarningTotals & { month: number })[];
+  /** Most kept first. */
+  listings: (EarningTotals & { id: number; title: string })[];
+}
+export interface Earnings {
+  year: number;
+  /** Years with money moving, newest first. */
+  years: number[];
+  currencies: CurrencyEarnings[];
+}

@@ -19,6 +19,7 @@ export function accountNav(role: Role): NavLink[] {
       { href: "/provider/dashboard", label: "hostDashboard" },
       { href: "/provider/listings", label: "myListings" },
       { href: "/provider/bookings", label: "bookingsReceived" },
+      { href: "/provider/earnings", label: "earnings" },
       { href: "/messages", label: "messages" },
       { href: "/provider/calendar", label: "calendar" },
       { href: "/provider/reviews", label: "guestReviews" },

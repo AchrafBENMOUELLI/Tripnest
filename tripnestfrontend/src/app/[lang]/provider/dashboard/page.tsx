@@ -18,12 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getMessages()).host.dashboardTitle };
 }
 
-function Stat({ label, value, detail }: { label: string; value: React.ReactNode; detail: string }) {
+function Stat({ label, value, detail }: { label: string; value: React.ReactNode; detail: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
       <p className="text-sm font-semibold text-muted-foreground">{label}</p>
       <div className="text-3xl font-extrabold tracking-[-0.02em]">{value}</div>
-      <p className="text-sm text-muted-foreground">{detail}</p>
+      <div className="text-sm text-muted-foreground">{detail}</div>
     </div>
   );
 }
@@ -82,7 +82,11 @@ async function Dashboard() {
               </span>
             )
           }
-          detail={t.fromPaid(paid.length)}
+          detail={
+            <Link href="/provider/earnings" className="font-semibold text-forest hover:underline">
+              {t.fromPaid(paid.length)} · {t.seeEarnings}
+            </Link>
+          }
         />
         <Stat label={t.upcomingBookings} value={upcoming.length} detail={t.awaiting(awaiting)} />
         <Stat label={t.activeListings} value={active} detail={t.hiddenCount(listings.length - active)} />
