@@ -11,6 +11,7 @@ import { accountNav, mainNav, type HeaderUser } from "./nav-links";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { useMessages } from "@/i18n/client";
 import { LanguageSwitcher } from "./language-switcher";
+import { ReadingMenu } from "./reading-menu";
 import { ThemeSwitcher } from "./theme-switcher";
 
 const linkClass = "rounded-xl px-3 py-3 text-base font-semibold hover:bg-muted";
@@ -19,13 +20,14 @@ export function MobileNav({ user }: { user: HeaderUser | null }) {
   const m = useMessages();
   return (
     <Sheet>
-      <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label={m.common.openMenu} />}>
+      <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden reading:max-xl:inline-flex! reading-xl:max-2xl:inline-flex!" aria-label={m.common.openMenu} />}>
         <MenuIcon />
       </SheetTrigger>
       <SheetContent side={m.lang === "ar" ? "left" : "right"} className="w-[85vw] max-w-sm overflow-y-auto p-6">
-        <div className="flex items-center justify-between gap-2 pe-8">
-          <SheetTitle className="text-lg font-bold">{m.common.menu}</SheetTitle>
-          <div className="flex items-center gap-1">
+        <div className="flex flex-col items-start gap-2">
+          <SheetTitle className="pe-10 text-lg font-bold">{m.common.menu}</SheetTitle>
+          <div className="-ms-2 flex flex-wrap items-center gap-1 self-stretch">
+            <ReadingMenu />
             <ThemeSwitcher />
             <LanguageSwitcher />
           </div>

@@ -60,8 +60,8 @@ export async function ListingCard({
             {destination.name}, {destination.country.name}
             {detail}
           </p>
-          <p className="text-[15px]">
-            <span className="font-bold">{formatPrice(listing.price, destination.country.currency, m.locale)}</span>{" "}
+          <p className="text-[0.9375rem]">
+            <span className="font-bold whitespace-nowrap">{formatPrice(listing.price, destination.country.currency, m.locale)}</span>{" "}
             <span className="text-muted-foreground">/ {isStay ? m.common.perNight : m.common.perPerson}</span>
           </p>
         </div>

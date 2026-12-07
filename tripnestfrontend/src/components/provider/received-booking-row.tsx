@@ -42,7 +42,7 @@ export async function ReceivedBookingRow({ booking, actions = false }: { booking
         {user && <p className="truncate text-sm text-muted-foreground">{user.email}</p>}
       </div>
       <div className="flex flex-col items-start gap-1.5 sm:items-end">
-        <span className="text-[15px] font-extrabold">{total}</span>
+        <span className="text-[0.9375rem] font-extrabold">{total}</span>
         <Badge variant={s.variant}>{s.label}</Badge>
         <RefundNote booking={booking} currency={listing.destination.country.currency} />
         <Link href={`/messages/${booking.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline">

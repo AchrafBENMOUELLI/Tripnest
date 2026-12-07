@@ -45,7 +45,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
         {THEMES.map((option) => {
           const OptionIcon = icons[option];
           return (
-            <DropdownMenuItem key={option} onClick={() => choose(option)} className="gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold">
+            <DropdownMenuItem key={option} onClick={() => choose(option)} className="gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] font-semibold">
               <OptionIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               <span className="flex-1">{m.common.themes[option]}</span>
               {option === theme && <CheckIcon className="text-forest" aria-hidden="true" />}

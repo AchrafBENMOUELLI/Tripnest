@@ -61,7 +61,7 @@ export function TripForm({ destinations, trip }: { destinations: Destination[]; 
               {list.map((d) => (
                 <label
                   key={d.id}
-                  className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-[15px] font-semibold has-checked:border-forest has-checked:bg-mint has-checked:text-forest has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+                  className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-[0.9375rem] font-semibold has-checked:border-forest has-checked:bg-mint has-checked:text-forest has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
                 >
                   <input type="checkbox" name="destinationIds" value={d.id} defaultChecked={v?.destinationIds.includes(String(d.id))} className="sr-only" />
                   {d.name}

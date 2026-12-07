@@ -24,7 +24,7 @@ function Tile({ label, value, strong = false }: { label: string; value: React.Re
   return (
     <div className="flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-5">
       <p className="text-sm font-semibold text-muted-foreground">{label}</p>
-      <p className={cn("font-extrabold tracking-[-0.02em] tabular-nums", strong ? "text-3xl" : "text-2xl")}>{value}</p>
+      <p className={cn("font-extrabold tracking-[-0.02em] tabular-nums [overflow-wrap:anywhere]", strong ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl")}>{value}</p>
     </div>
   );
 }
@@ -73,7 +73,7 @@ function CurrencyBlock({ data, year, m, single }: { data: CurrencyEarnings; year
 
       <div className="grid gap-5 2xl:grid-cols-2">
         <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-          <table className="w-full text-[13px] sm:text-sm">
+          <table className="w-full text-[0.8125rem] sm:text-sm">
             <caption className="px-4 pt-4 text-start text-base font-bold">{t.byMonth}</caption>
             <thead>
               <tr className="border-b border-border">

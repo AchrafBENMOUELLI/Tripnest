@@ -61,14 +61,14 @@ async function DestinationsByCountry({ searchParams }: { searchParams: Promise<{
           <section key={c.id} aria-labelledby={`country-${c.slug}`} className="flex flex-col gap-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 id={`country-${c.slug}`} className="text-2xl font-extrabold tracking-[-0.02em] sm:text-[32px]">
+                <h2 id={`country-${c.slug}`} className="text-2xl font-extrabold tracking-[-0.02em] sm:text-[2rem]">
                   {c.name}
                 </h2>
                 <p className="text-muted-foreground">
                   {m.home.destinationCount(list.length)} · {m.home.pricesIn(c.currency)}
                 </p>
               </div>
-              <Link href={`/listings?country=${c.slug}`} className="text-[15px] font-semibold text-forest hover:underline">
+              <Link href={`/listings?country=${c.slug}`} className="text-[0.9375rem] font-semibold text-forest hover:underline">
                 {t.everythingIn(c.name)} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
               </Link>
             </div>

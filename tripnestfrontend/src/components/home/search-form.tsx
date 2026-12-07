@@ -63,7 +63,7 @@ export function SearchForm({ className }: { className?: string }) {
         <AiSearchForm />
       ) : (
         <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
-          <div className="flex min-w-56 flex-[1.6] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
+          <div className="flex min-w-[min(14rem,100%)] flex-[1.6] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
             <Label htmlFor="search-q" className="text-xs font-bold text-muted-foreground">
               {t.where}
             </Label>
@@ -74,7 +74,7 @@ export function SearchForm({ className }: { className?: string }) {
               className="h-7 border-0 p-0 text-base font-medium shadow-none focus-visible:ring-0"
             />
           </div>
-          <div className="flex min-w-72 flex-[1.8] divide-x divide-border rtl:divide-x-reverse rounded-2xl border border-border focus-within:border-forest">
+          <div className="flex min-w-[min(18rem,100%)] flex-[1.8] divide-x divide-border rtl:divide-x-reverse rounded-2xl border border-border focus-within:border-forest">
             <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
               <Label htmlFor="search-checkin" className="text-xs font-bold text-muted-foreground">
                 {type === "STAY" ? m.booking.checkIn : m.booking.date}

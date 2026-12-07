@@ -60,7 +60,7 @@ export function WorkspaceNav({ variant }: { variant: keyof typeof navs }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-11 items-center gap-3 rounded-xl px-4 text-[15px] font-semibold transition-colors",
+                  "flex h-11 items-center gap-3 rounded-xl px-4 text-[0.9375rem] font-semibold transition-colors",
                   active ? "bg-mint text-forest" : "text-muted-foreground hover:bg-muted hover:text-ink",
                 )}
               >
@@ -73,7 +73,7 @@ export function WorkspaceNav({ variant }: { variant: keyof typeof navs }) {
         <li className="shrink-0 lg:mt-4 lg:border-t lg:border-border lg:pt-4">
           <Link
             href="/"
-            className="flex h-11 items-center gap-3 rounded-xl px-4 text-[15px] font-semibold text-muted-foreground hover:bg-muted hover:text-ink"
+            className="flex h-11 items-center gap-3 rounded-xl px-4 text-[0.9375rem] font-semibold text-muted-foreground hover:bg-muted hover:text-ink"
           >
             <ExternalLinkIcon className="size-[18px]" aria-hidden="true" />
             {m.common.viewSite}

@@ -55,7 +55,8 @@ async function ListingsTable({ searchParams }: { searchParams: Promise<{ page?: 
               <Link href={`/listings/${l.id}`} className="truncate font-bold hover:underline">
                 {l.title}
               </Link>
-              <p className="truncate text-sm text-muted-foreground">
+              {/* relative: keeps the hidden "out of 5" inside the cut-off line, or it widens the page */}
+              <p className="relative truncate text-sm text-muted-foreground">
                 {l.destination.name}, {l.destination.country.name} · {formatPrice(l.price, l.destination.country.currency, m.locale)} /{" "}
                 {l.type === "STAY" ? m.common.perNight : m.common.perPerson}
                 {l.averageRating !== null && (

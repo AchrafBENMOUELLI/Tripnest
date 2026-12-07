@@ -15,9 +15,10 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2 text-[22px] font-extrabold tracking-[-0.03em] text-forest", className)}>
+    <Link href="/" className={cn("flex items-center gap-2 text-[1.375rem] font-extrabold tracking-[-0.03em] text-forest", className)}>
       <LogoMark />
-      tripnest
+      {/* Very small phones, or bigger text on a phone: the mark alone; the name stays for screen readers */}
+      <span className="max-[24rem]:sr-only reading:max-sm:sr-only">tripnest</span>
     </Link>
   );
 }

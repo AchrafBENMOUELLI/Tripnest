@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import { Atkinson_Hyperlegible, Fraunces, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
 import { LANGS, dirOf } from "@/i18n/config";
 import { LangProvider } from "@/i18n/client";
 import { getLang, getMessages } from "@/i18n/server";
@@ -27,6 +27,15 @@ const arabic = IBM_Plex_Sans_Arabic({
   weight: ["400", "500", "600", "700"],
 });
 
+// The accessibility menu's "easy-to-read font" (lib/reading.ts): not preloaded, the browser
+// only downloads it for people who turn it on.
+const readable = Atkinson_Hyperlegible({
+  variable: "--font-readable",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"], // its only weights: extra-bold text shows in bold
+  preload: false,
+});
+
 /** One static shell per language; proxy.ts picks it from the tn_lang cookie. */
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -40,11 +49,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const lang = await getLang();
   return (
-    // suppressHydrationWarning: themeScript adds the "dark" class and color-scheme before React starts.
+    // suppressHydrationWarning: the head script adds the "dark" class, color-scheme and the reading
+    // settings (data-text, data-spacing, data-font) before React starts.
     <html
       lang={lang}
       dir={dirOf(lang)}
-      className={`${jakarta.variable} ${fraunces.variable} ${arabic.variable} h-full`}
+      className={`${jakarta.variable} ${fraunces.variable} ${arabic.variable} ${readable.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

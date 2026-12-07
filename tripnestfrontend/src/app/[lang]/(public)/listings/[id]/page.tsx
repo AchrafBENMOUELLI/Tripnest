@@ -85,7 +85,7 @@ async function ListingContent({
 
         <div className="flex flex-col gap-3">
           <h1 className="font-display text-4xl leading-tight tracking-[-0.02em] sm:text-5xl">{listing.title}</h1>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.9375rem]">
             <Badge variant="secondary">{isStay ? m.listing.stay : m.listing.experience}</Badge>
             {listing.averageRating !== null ? (
               <a href="#reviews" className="flex items-center gap-1 font-semibold hover:underline">
@@ -143,7 +143,7 @@ async function ListingContent({
             <h2 id="about" className="text-2xl font-extrabold tracking-[-0.02em]">
               {isStay ? m.listing.aboutStay : m.listing.aboutExperience}
             </h2>
-            <p className="max-w-prose text-[17px] leading-relaxed whitespace-pre-line text-ink/85">{listing.description}</p>
+            <p className="max-w-prose text-[1.0625rem] leading-relaxed whitespace-pre-line text-ink/85">{listing.description}</p>
           </section>
 
           <Separator />
@@ -172,7 +172,7 @@ async function ListingContent({
             <h2 id="cancellation" className="text-2xl font-extrabold tracking-[-0.02em]">
               {m.cancellation.title}
             </h2>
-            <p className="text-[17px] font-semibold">{m.cancellation.names[listing.cancellationPolicy]}</p>
+            <p className="text-[1.0625rem] font-semibold">{m.cancellation.names[listing.cancellationPolicy]}</p>
             <p className="max-w-prose text-ink/85">
               {m.cancellation.rules[listing.cancellationPolicy]} {m.cancellation.hostCancels}
             </p>
@@ -212,7 +212,7 @@ async function ListingContent({
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <p>
-            <span className="text-lg font-extrabold">{formatPrice(listing.price, country.currency, m.locale)}</span>{" "}
+            <span className="text-lg font-extrabold whitespace-nowrap">{formatPrice(listing.price, country.currency, m.locale)}</span>{" "}
             <span className="text-muted-foreground">/ {isStay ? m.common.perNight : m.common.perPerson}</span>
           </p>
           <a href={`#book-${listing.id}`} className={buttonVariants()}>

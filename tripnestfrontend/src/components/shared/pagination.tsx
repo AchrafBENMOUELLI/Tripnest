@@ -14,7 +14,7 @@ type PaginationProps = {
   className?: string;
 };
 
-const cell = "flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-[15px] font-semibold transition-colors";
+const cell = "flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-[0.9375rem] font-semibold transition-colors";
 
 /** Numbered pages with previous / next. Renders nothing when everything fits on one page. */
 export async function Pagination({ page, pageCount, total, pageSize, hrefFor, className }: PaginationProps) {

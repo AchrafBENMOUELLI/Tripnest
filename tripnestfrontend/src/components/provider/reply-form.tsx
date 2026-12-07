@@ -42,7 +42,7 @@ export function ReplyForm({ reviewId, listingId, initial }: { reviewId: number; 
         rows={3}
         maxLength={1000}
         placeholder={t.replyPlaceholder}
-        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-[15px] leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="w-full rounded-xl border border-input bg-card px-4 py-3 text-[0.9375rem] leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={pending || text.trim() === (initial ?? "")}>

@@ -121,7 +121,7 @@ export function SelectField({
                       key={option.value}
                       value={toInner(option.value)}
                       disabled={option.disabled}
-                      className="relative flex min-h-10 cursor-default items-center rounded-xl py-2 pe-9 ps-3 text-[15px] outline-none select-none data-disabled:opacity-50 data-highlighted:bg-mint data-highlighted:text-forest data-selected:font-semibold"
+                      className="relative flex min-h-10 cursor-default items-center rounded-xl py-2 pe-9 ps-3 text-[0.9375rem] outline-none select-none data-disabled:opacity-50 data-highlighted:bg-mint data-highlighted:text-forest data-selected:font-semibold"
                     >
                       <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                       <SelectPrimitive.ItemIndicator className="absolute end-3 flex text-forest">

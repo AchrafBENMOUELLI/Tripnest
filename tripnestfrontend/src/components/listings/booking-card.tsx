@@ -156,7 +156,7 @@ export function BookingCard({ listingId, type, price, weekendPrice, cancellation
       className={cn("flex scroll-mt-24 flex-col gap-5 rounded-3xl border border-border bg-card p-6 shadow-[0_18px_50px_rgba(22,32,27,0.10)]", className)}
     >
       <p className="text-lg">
-        <span className="text-2xl font-extrabold">{price$(price)}</span>{" "}
+        <span className="text-2xl font-extrabold whitespace-nowrap">{price$(price)}</span>{" "}
         <span className="text-muted-foreground">/ {isStay ? m.common.perNight : m.common.perPerson}</span>
       </p>
       {isStay && weekendPrice && (
@@ -240,7 +240,7 @@ export function BookingCard({ listingId, type, price, weekendPrice, cancellation
       {total !== null && (
         <>
           <Separator />
-          <dl className="flex flex-col gap-2 text-[15px]">
+          <dl className="flex flex-col gap-2 text-[0.9375rem]">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">
                 {price$(price)} × {m.booking.people(guests)}
@@ -265,7 +265,7 @@ export function BookingCard({ listingId, type, price, weekendPrice, cancellation
           ) : quote === "failed" ? (
             <p className="text-sm text-muted-foreground">{m.booking.quoteFailed}</p>
           ) : (
-            <dl className="flex flex-col gap-2 text-[15px]" aria-live="polite">
+            <dl className="flex flex-col gap-2 text-[0.9375rem]" aria-live="polite">
               {quote.lines.map((line) => (
                 <div key={`${line.kind}-${line.season}-${line.price}`} className="flex justify-between gap-4">
                   <dt className="flex flex-col text-muted-foreground">

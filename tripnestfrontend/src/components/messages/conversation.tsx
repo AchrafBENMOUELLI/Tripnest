@@ -164,7 +164,7 @@ export function Conversation({ thread, meId, otherName }: { thread: Thread; meId
                     <p
                       dir="auto" // the writer's language decides, not the page's
                       className={cn(
-                        "rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-wrap",
+                        "rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap",
                         mine ? "rounded-ee-md bg-brand text-on-brand" : "rounded-es-md bg-muted text-foreground",
                       )}
                     >
@@ -218,7 +218,7 @@ export function Conversation({ thread, meId, otherName }: { thread: Thread; meId
               maxLength={MAX_LENGTH}
               placeholder={t.placeholder}
               dir="auto"
-              className="min-h-12 flex-1 resize-none rounded-2xl border border-input bg-background px-4 py-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+              className="min-h-12 flex-1 resize-none rounded-2xl border border-input bg-background px-4 py-3 text-[0.9375rem] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
             />
             <Button type="submit" size="lg" disabled={sending || !text.trim()} aria-label={t.send}>
               <SendHorizontalIcon className="size-5 rtl:rotate-180" aria-hidden="true" />

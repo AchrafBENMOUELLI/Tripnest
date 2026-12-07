@@ -18,7 +18,7 @@ export async function WorkspaceShell({ variant, children }: { variant: "provider
             <Logo />
             <span
               className={cn(
-                "rounded-full px-2.5 py-1 text-xs font-bold",
+                "rounded-full px-2.5 py-1 text-xs font-bold max-[26rem]:hidden reading:max-sm:hidden",
                 variant === "admin" ? "bg-brand text-on-brand" : "bg-sand text-ink",
               )}
             >

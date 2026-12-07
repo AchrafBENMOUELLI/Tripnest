@@ -3,6 +3,11 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Bigger text or wider spacing is on (src/lib/reading.ts): screen-width breakpoints ignore the text size,
+   so crowded rows switch to their compact form sooner: "reading:max-xl:hidden! reading-xl:max-2xl:hidden!"
+   (the header needs about 1250px with Large + wider spacing, 1410px with Extra large + wider spacing). */
+@custom-variant reading (&:where(html[data-text] *, html[data-spacing] *));
+@custom-variant reading-xl (&:where(html[data-text="xlarge"] *));
 
 /*
  * TripNest design tokens: "Horizon" direction + Fraunces display headlines.
@@ -265,6 +270,44 @@
 html:lang(ar) {
   --font-jakarta: var(--font-arabic);
   --font-fraunces: var(--font-arabic);
+}
+
+/*
+ * Reading settings (the accessibility menu, src/lib/reading.ts), set on <html> before the first paint.
+ * Outside @layer on purpose: these rules beat Tailwind's utilities (leading-*, tracking-*) without !important.
+ */
+/* Bigger text: sizes and spacing are in rem, so the whole layout grows with the root size. */
+html[data-text="large"] {
+  font-size: 115%;
+}
+html[data-text="xlarge"] {
+  font-size: 130%;
+}
+/* Wider spacing, at WCAG 1.4.12's values. No letter spacing in Arabic: it would pull joined letters apart. */
+html[data-spacing="wide"] body * {
+  line-height: 1.6;
+  word-spacing: 0.16em;
+}
+html[data-spacing="wide"]:not(:lang(ar)) body * {
+  letter-spacing: 0.12em;
+}
+html[data-spacing="wide"] p + p {
+  margin-top: 1em;
+}
+/* Big text on a small screen: a long word or an email may break anywhere rather than push the page sideways. */
+html[data-text] body,
+html[data-spacing] body {
+  overflow-wrap: anywhere;
+}
+/* Grid items may shrink below their content's width (forms are single-column grids on phones). */
+html[data-text] .grid > *,
+html[data-spacing] .grid > * {
+  min-width: 0;
+}
+/* Easy-to-read font for body and headings (Latin pages: the font has no Arabic letters). */
+html[data-font="readable"]:not(:lang(ar)) {
+  --font-jakarta: var(--font-readable);
+  --font-fraunces: var(--font-readable);
 }
 
 /* Map pins (components/map/leaflet-map.tsx): a price label centered on the point. */

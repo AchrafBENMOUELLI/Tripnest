@@ -110,7 +110,7 @@ export async function ListingsView({ filters }: { filters: ListingFilters }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label={m.search.listingType} className="flex gap-1 rounded-2xl bg-muted p-1">
+          <nav aria-label={m.search.listingType} className="flex flex-wrap gap-1 rounded-2xl bg-muted p-1">
             {typeTabs.map((tab) => {
               const active = filters.type === tab.value;
               return (

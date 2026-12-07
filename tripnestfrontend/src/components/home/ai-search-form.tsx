@@ -17,7 +17,7 @@ export function AiSearchForm() {
   return (
     <form action={action} className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        <div className="flex min-w-64 flex-[4] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
+        <div className="flex min-w-[min(16rem,100%)] flex-[4] flex-col gap-1 rounded-2xl border border-border px-4 py-2.5 focus-within:border-forest">
           <Label htmlFor={`${id}-query`} className="text-xs font-bold text-muted-foreground">
             {t.aiLabel}
           </Label>

@@ -10,7 +10,7 @@ import { formatPrice } from "@/lib/format";
 import type { Season } from "@/types";
 
 const input =
-  "h-11 w-full rounded-xl border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-11 w-full rounded-xl border border-input bg-card px-3 text-[0.9375rem] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** The host's seasonal prices for one stay: the list, a delete button each, and a form to add one. */
 export function SeasonsEditor({

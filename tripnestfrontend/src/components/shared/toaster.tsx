@@ -68,7 +68,7 @@ function ToastList() {
     >
       <span className="mt-0.5 shrink-0">{ICONS[(t.type as ToastKind | undefined) ?? "info"]}</span>
       <Toast.Content className="flex min-w-0 flex-1 flex-col gap-2">
-        <Toast.Title className="text-[15px] font-semibold leading-snug text-ink" />
+        <Toast.Title className="text-[0.9375rem] font-semibold leading-snug text-ink" />
         {t.actionProps && (
           <Toast.Action className="w-fit rounded-full bg-mint px-3 py-1 text-sm font-bold text-forest hover:bg-brand hover:text-on-brand focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
         )}

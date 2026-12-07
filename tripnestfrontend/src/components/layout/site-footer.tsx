@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { getMessages } from "@/i18n/server";
 import { LanguageSwitcher } from "./language-switcher";
+import { ReadingMenu } from "./reading-menu";
 import { ThemeSwitcher } from "./theme-switcher";
 
 export async function SiteFooter() {
@@ -41,6 +42,7 @@ export async function SiteFooter() {
           <div className="-ms-3 flex items-center gap-1">
             <LanguageSwitcher />
             <ThemeSwitcher />
+            <ReadingMenu />
           </div>
         </div>
         <nav aria-label={m.nav.footer} className="flex flex-wrap gap-12">

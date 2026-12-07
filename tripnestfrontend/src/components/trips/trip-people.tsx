@@ -92,7 +92,7 @@ export function TripPeople({ tripId, owner, members, meId }: { tripId: number; o
               placeholder={t.emailPlaceholder}
               autoComplete="email"
               aria-label={t.friendEmail}
-              className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-3 text-[0.9375rem] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
             <Button type="submit" disabled={pending || !email.trim()}>
               <UserPlusIcon data-icon="inline-start" aria-hidden="true" />

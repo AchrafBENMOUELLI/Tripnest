@@ -40,14 +40,14 @@ function Cell({ day, today, maxGuests, closedLabel }: { day: CalendarDay; today:
         {Number(day.date.slice(8))}
       </span>
       {day.closed && (
-        <span className="flex items-center gap-1 truncate text-[11px] font-semibold text-ink/80 sm:text-xs" title={day.closed.reason ?? undefined}>
+        <span className="flex items-center gap-1 truncate text-[0.6875rem] font-semibold text-ink/80 sm:text-xs" title={day.closed.reason ?? undefined}>
           <LockIcon className="size-3 shrink-0" aria-hidden="true" />
           <span className="truncate">{day.closed.reason ?? closedLabel}</span>
         </span>
       )}
-      {day.stay?.arrives && <span className="truncate text-[11px] font-bold text-forest sm:text-xs">{day.stay.name}</span>}
+      {day.stay?.arrives && <span className="truncate text-[0.6875rem] font-bold text-forest sm:text-xs">{day.stay.name}</span>}
       {day.taken > 0 && (
-        <span className={cn("text-[11px] font-bold sm:text-xs", full ? "text-danger" : "text-forest")}>
+        <span className={cn("text-[0.6875rem] font-bold sm:text-xs", full ? "text-danger" : "text-forest")}>
           {day.taken}/{maxGuests}
         </span>
       )}
@@ -84,11 +84,11 @@ async function CalendarView({ searchParams }: { searchParams: Search }) {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <CalendarListingPicker listings={listings.map((l) => ({ id: l.id, title: l.title }))} value={listing.id} month={month} />
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full items-center gap-2">
           <Link href={href(shiftMonth(month, -1))} aria-label={t.previousMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>
             <ChevronLeftIcon className="rtl:rotate-180" aria-hidden="true" />
           </Link>
-          <h2 className="min-w-40 text-center text-xl font-extrabold capitalize" aria-live="polite">
+          <h2 className="min-w-0 flex-1 text-center text-xl font-extrabold capitalize sm:min-w-40 sm:flex-none" aria-live="polite">
             {formatMonth(`${month}-01`, m.locale)}
           </h2>
           <Link href={href(shiftMonth(month, 1))} aria-label={t.nextMonth} className={buttonVariants({ variant: "outline", size: "icon" })}>

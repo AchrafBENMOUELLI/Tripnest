@@ -72,7 +72,7 @@ export async function ListingsGrid({ type }: { type: "STAY" | "EXPERIENCE" }) {
   const page = await tryApi<Paginated<ListingSummary>>(`/listings?type=${type}&pageSize=4`);
   if (!page) return <Unavailable what={type === "STAY" ? "stays" : "experiences"} />;
   return (
-    <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+    <div className="relative -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
       {page.items.map((l) => (
         <div key={l.id} className="w-[78%] shrink-0 snap-start sm:w-auto">
           <ListingCard listing={l} />

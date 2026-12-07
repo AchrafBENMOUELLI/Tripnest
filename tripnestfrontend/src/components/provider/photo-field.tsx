@@ -101,7 +101,7 @@ export function PhotoField({ initial, invalid, describedBy }: { initial: string[
           <ImagePlusIcon data-icon="inline-start" aria-hidden="true" />
           {pending ? t.uploading : t.uploadPhotos}
         </Button>
-        <div className="flex min-w-64 flex-1 items-center gap-2">
+        <div className="flex min-w-[min(16rem,100%)] flex-1 items-center gap-2">
           <label htmlFor={`${uid}-link`} className="sr-only">
             {t.addLink}
           </label>

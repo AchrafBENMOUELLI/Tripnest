@@ -14,7 +14,7 @@ export function CalendarListingPicker({ listings, value, month }: { listings: { 
   const m = useMessages();
   const uid = useId();
   return (
-    <div className="flex min-w-64 flex-col gap-1.5">
+    <div className="flex min-w-[min(16rem,100%)] flex-col gap-1.5">
       <label htmlFor={`${uid}-listing`} className="text-sm font-bold">
         {m.calendar.listing}
       </label>
@@ -29,7 +29,7 @@ export function CalendarListingPicker({ listings, value, month }: { listings: { 
 }
 
 const input =
-  "h-11 w-full rounded-xl border border-input bg-card px-3 text-[15px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-11 w-full rounded-xl border border-input bg-card px-3 text-[0.9375rem] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function CloseDaysForm({ listingId, today }: { listingId: number; today: string }) {
   const m = useMessages();
