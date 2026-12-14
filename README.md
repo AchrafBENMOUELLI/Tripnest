@@ -505,6 +505,12 @@ Hosts can then list stays and experiences there, and their prices are shown in t
 
 The destination and listing photos come from [Wikimedia Commons](https://commons.wikimedia.org) and are used under their free licenses. Authors and licenses are listed on the site's **Photo credits** page (`/credits`).
 
+---
+
+## License
+
+The code is under the [MIT license](LICENSE): you can use, change and share it, as long as you keep the copyright notice. The photos keep their own licenses (see [Credits](#credits)).
+
 <p align="center">
   <img src="docs/readme/footer.svg" alt="" width="100%">
   <br><sub>Built with free tools only: Next.js, NestJS, PostgreSQL and Ollama.</sub>
