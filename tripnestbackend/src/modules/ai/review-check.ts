@@ -38,11 +38,29 @@ export function reviewMessage(rating: number, comment: string) {
   return `Review (${rating}/5): ${comment.split(/\s/).filter(Boolean).join(' ')}`;
 }
 
-const LINK = /\bhttps?:\/\/|\bwww\.\S+|\b[\w.-]+\.(com|net|org|io|shop|xyz|info|biz|ru|tn|ma|fr)\b(\/\S*)?|[\w.+-]+@[\w-]+\.[\w.]+/i;
+const URL_START = /\bhttps?:\/\/|\bwww\.\S/i;
+const DOMAIN_ENDINGS = new Set(['com', 'net', 'org', 'io', 'shop', 'xyz', 'info', 'biz', 'ru', 'tn', 'ma', 'fr']);
+const LABEL = /^[\w-]+$/;
+
+/**
+ * A web address ("deals.shop") or an email address ("ali@mail.tn") in one word.
+ * Plain code rather than one big regex: a regex searching for these anywhere in the text
+ * slows down badly on long tricky input; this reads each word once.
+ */
+function isAddress(word: string): boolean {
+  const at = word.indexOf('@');
+  if (at > 0) {
+    const domain = word.slice(at + 1).split('.');
+    return domain.length >= 2 && domain.slice(0, 2).every((label) => LABEL.test(label));
+  }
+  const labels = word.split('.');
+  return labels.some((label, i) => i > 0 && LABEL.test(labels[i - 1]) && DOMAIN_ENDINGS.has(label.toLowerCase()));
+}
 
 /** Reviews can't carry links or email addresses: that's how spam brings people elsewhere. */
 export function linkReason(comment: string): string | null {
-  return LINK.test(comment) ? 'Contains a link or an email address' : null;
+  const hasLink = URL_START.test(comment) || comment.split(/[^\w.@+-]+/).some(isAddress);
+  return hasLink ? 'Contains a link or an email address' : null;
 }
 
 const normalize = (s: string) =>

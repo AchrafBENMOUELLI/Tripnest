@@ -94,7 +94,7 @@ export type InviteResult = { ok: true; name: string } | { ok: false; error: stri
 export async function inviteToTrip(tripId: number, email: string): Promise<InviteResult> {
   const t = (await actionMessages()).trips.errors;
   const address = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return { ok: false, error: t.email };
+  if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(address)) return { ok: false, error: t.email };
   let trip: Trip;
   try {
     trip = await authApi<Trip>(`/trips/${tripId}/members`, { method: "POST", body: JSON.stringify({ email: address }) });

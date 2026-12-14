@@ -7,6 +7,8 @@ describe('linkReason', () => {
     'Visit www.bestdeals.shop for more',
     'Great stay, more photos on mytravels.com/djerba',
     'Write to me at karim.deals@gmail.com',
+    'Cheaper on Sub.Domain.Example.COM, trust me',
+    'Contact: ali+trips@mail.co.uk',
   ])('holds a review with a link or an email address: %s', (comment) => {
     expect(linkReason(comment)).toBe('Contains a link or an email address');
   });
@@ -15,8 +17,19 @@ describe('linkReason', () => {
     'The view was stunning. We stayed 3.5 days and loved it.',
     'Dirty room, rude host... never again!',
     'Le petit-déjeuner était excellent, merci Leila.',
+    'Bring water, e.g. two bottles. The shopping street is close.',
+    'Ask the host @ the desk, she knows everything',
   ])('leaves an ordinary review alone: %s', (comment) => {
     expect(linkReason(comment)).toBeNull();
+  });
+
+  it('stays fast on long tricky input (no slow regex)', () => {
+    const tricky = 'a.'.repeat(50_000) + '!';
+    const started = performance.now();
+    expect(linkReason(tricky)).toBeNull();
+    linkReason(`x@${tricky}`);
+    linkReason(`www${tricky}`);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 });
 
