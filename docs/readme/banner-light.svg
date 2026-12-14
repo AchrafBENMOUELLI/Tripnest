@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="t">
+  <title id="t">TripNest: a dotted route drawing itself from Marrakech to Sidi Bou Said</title>
+  <style>
+    .bg { fill: #faf8f4; }
+    .grid { fill: #1d4d3a; opacity: .09; }
+    .mark { fill: #1d4d3a; }
+    .arch { stroke: #ffffff; }
+    .word { fill: #1d4d3a; font: 800 76px system-ui, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: -2.5px; }
+    .line { fill: #16201b; opacity: .72; font: 500 22px system-ui, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .route { stroke: #c69a4c; }
+    .pin { fill: #1d4d3a; }
+    .pin-dot { fill: #faf8f4; }
+    .place { fill: #16201b; opacity: .75; font: 600 15px system-ui, "Segoe UI", Helvetica, Arial, sans-serif; }
+
+    /* Base styles are the finished picture, so it is complete with motion turned off. */
+    .draw { stroke-dasharray: 1000; animation: draw 12s ease-in-out infinite; }
+    .stop { animation: 12s ease-out infinite; }
+    .s1 { animation-name: drop1; } .s2 { animation-name: drop2; } .s3 { animation-name: drop3; }
+    .s4 { animation-name: drop4; } .s5 { animation-name: drop5; }
+    .lang { opacity: 0; animation: lang 12s ease-in-out infinite backwards; }
+    .en { opacity: 1; } .fr { animation-delay: 4s; } .ar { animation-delay: 8s; }
+
+    @keyframes draw { 0% { stroke-dashoffset: 1000; } 33% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes drop1 { 0%, 0% { opacity: 0; transform: translateY(-14px); } 4%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+    @keyframes drop2 { 0%, 9.5% { opacity: 0; transform: translateY(-14px); } 13.5%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+    @keyframes drop3 { 0%, 17% { opacity: 0; transform: translateY(-14px); } 21%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+    @keyframes drop4 { 0%, 24.5% { opacity: 0; transform: translateY(-14px); } 28.5%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+    @keyframes drop5 { 0%, 31% { opacity: 0; transform: translateY(-14px); } 35%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: none; } }
+    @keyframes lang { 0% { opacity: 0; transform: translateY(6px); } 4%, 29% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .stop, .lang { animation: none; }
+    }
+  </style>
+
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle class="grid" cx="2" cy="2" r="1.6"/></pattern>
+    <!-- The visible route is dotted; this solid copy drawn in a mask reveals it from start to end. -->
+    <mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="300">
+      <path class="draw" pathLength="1000" d="M660 218 C 735 150, 800 160, 860 186 S 960 250, 1010 222 S 1070 170, 1046 138 S 1010 92, 1082 72" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    </mask>
+    <g id="pin">
+      <path class="pin" d="M0 0 C -11 -12, -11 -30, 0 -30 C 11 -30, 11 -12, 0 0 Z"/>
+      <circle class="pin-dot" cx="0" cy="-20" r="4.2"/>
+    </g>
+  </defs>
+
+  <rect class="bg" width="1200" height="300" rx="24"/>
+  <rect x="560" y="0" width="640" height="300" fill="url(#dots)"/>
+
+  <!-- Logo and name -->
+  <g transform="translate(64 78)">
+    <rect class="mark" width="92" height="92" rx="28"/>
+    <g class="arch" transform="translate(16 14) scale(2.55)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/>
+    </g>
+  </g>
+  <text class="word" x="178" y="150">tripnest</text>
+
+  <!-- The same line in the site's three languages, one after the other -->
+  <text class="line lang en" x="66" y="222">Stays, local experiences and trips with friends</text>
+  <text class="line lang fr" x="66" y="222">Séjours, expériences locales et voyages entre amis</text>
+  <text class="line lang ar" x="66" y="222" direction="rtl" text-anchor="end">إقامات وتجارب محلية ورحلات مع الأصدقاء</text>
+
+  <!-- The route and its stops -->
+  <path mask="url(#reveal)" d="M660 218 C 735 150, 800 160, 860 186 S 960 250, 1010 222 S 1070 170, 1046 138 S 1010 92, 1082 72" fill="none" class="route" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 13"/>
+
+  <g class="stop s1"><use href="#pin" x="660" y="218"/><text class="place" x="660" y="246" text-anchor="middle">Marrakech</text></g>
+  <g class="stop s2"><use href="#pin" x="860" y="186"/><text class="place" x="860" y="214" text-anchor="middle">Tozeur</text></g>
+  <g class="stop s3"><use href="#pin" x="1010" y="222"/><text class="place" x="1010" y="250" text-anchor="middle">Djerba</text></g>
+  <g class="stop s4"><use href="#pin" x="1046" y="138"/><text class="place" x="1072" y="150" text-anchor="start">Sousse</text></g>
+  <g class="stop s5"><use href="#pin" x="1082" y="72"/><text class="place" x="1082" y="34" text-anchor="middle">Sidi Bou Said</text></g>
+</svg>

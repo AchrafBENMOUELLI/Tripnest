@@ -1,4 +1,9 @@
-# TripNest
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+    <img src="docs/readme/banner-light.svg" alt="TripNest" width="100%">
+  </picture>
+</h1>
 
 A travel platform where travelers find **stays and local experiences**, book them, and organize them into **trips** with a day-by-day plan. Hosts manage their listings and bookings from their own dashboard, and admins manage users, content and the list of countries.
 
@@ -473,3 +478,8 @@ Hosts can then list stays and experiences there, and their prices are shown in t
 ## Credits
 
 The destination and listing photos come from [Wikimedia Commons](https://commons.wikimedia.org) and are used under their free licenses. Authors and licenses are listed on the site's **Photo credits** page (`/credits`).
+
+<p align="center">
+  <img src="docs/readme/footer.svg" alt="" width="100%">
+  <br><sub>Built with free tools only: Next.js, NestJS, PostgreSQL and Ollama.</sub>
+</p>

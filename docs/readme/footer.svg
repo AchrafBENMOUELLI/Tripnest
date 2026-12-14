@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 110" width="1200" height="110" role="img" aria-labelledby="t">
+  <title id="t">Two dotted routes meeting at the TripNest arch</title>
+  <style>
+    /* Transparent, with colors that read on GitHub's light and dark pages alike. */
+    .route { stroke: #c69a4c; }
+    .mark { fill: #1d4d3a; }
+    .arch { stroke: #ffffff; }
+
+    /* Base styles are the finished picture, so it is complete with motion turned off. */
+    .draw { stroke-dasharray: 1000; animation: draw 10s ease-in-out infinite; }
+    .home { transform-origin: 600px 55px; animation: home 10s ease-out infinite; }
+    @keyframes draw { 0% { stroke-dashoffset: 1000; } 30% { stroke-dashoffset: 0; } 90% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes home { 0%, 26% { opacity: 0; transform: scale(.6); } 33% { opacity: 1; transform: scale(1.06); } 37%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .draw, .home { animation: none; }
+    }
+  </style>
+  <defs>
+    <mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="110">
+      <path class="draw" pathLength="1000" d="M40 70 C 200 30, 340 90, 470 62 S 545 50, 560 55" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <path class="draw" pathLength="1000" d="M1160 70 C 1000 30, 860 90, 730 62 S 655 50, 640 55" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    </mask>
+  </defs>
+
+  <g mask="url(#reveal)" fill="none" class="route" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 13">
+    <path d="M40 70 C 200 30, 340 90, 470 62 S 545 50, 560 55"/>
+    <path d="M1160 70 C 1000 30, 860 90, 730 62 S 655 50, 640 55"/>
+  </g>
+
+  <g class="home">
+    <rect class="mark" x="574" y="29" width="52" height="52" rx="16"/>
+    <g class="arch" transform="translate(583 37) scale(1.42)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/>
+    </g>
+  </g>
+</svg>
