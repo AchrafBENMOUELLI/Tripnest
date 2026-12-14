@@ -74,8 +74,8 @@ export function SearchForm({ className }: { className?: string }) {
               className="h-7 border-0 p-0 text-base font-medium shadow-none focus-visible:ring-0"
             />
           </div>
-          <div className="flex min-w-[min(18rem,100%)] flex-[1.8] divide-x divide-border rtl:divide-x-reverse rounded-2xl border border-border focus-within:border-forest">
-            <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
+          <div className="flex min-w-[min(21rem,100%)] flex-[1.8] divide-x divide-border rtl:divide-x-reverse rounded-2xl border border-border focus-within:border-forest">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
               <Label htmlFor="search-checkin" className="text-xs font-bold text-muted-foreground">
                 {type === "STAY" ? m.booking.checkIn : m.booking.date}
               </Label>
@@ -89,7 +89,7 @@ export function SearchForm({ className }: { className?: string }) {
               />
             </div>
             {type === "STAY" && (
-              <div className="flex min-w-0 flex-1 flex-col gap-1 px-4 py-2.5">
+              <div className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5">
                 <Label htmlFor="search-checkout" className="text-xs font-bold text-muted-foreground">
                   {m.booking.checkOut}
                 </Label>

@@ -24,6 +24,11 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 - **Favorites**, **reviews** after a confirmed booking, and a **profile** with a photo you upload.
 - **Toast messages** after every action (booking paid, trip saved, friend added, days closed...), in the page's language, with Undo when you remove a favorite.
 
+| | |
+|---|---|
+| <img src="docs/readme/screenshots/search.jpg" alt="Search results with filters and a map of Tunisia and Morocco"> | <img src="docs/readme/screenshots/listing.jpg" alt="Listing page of the Blue door suite in Sidi Bou Said"> |
+| **Search** with filters and the results on a map | **Listing page** with photos, host, reviews and booking |
+
 ### Hosts
 - **Dashboard** with revenue (per currency), upcoming bookings and average rating.
 - **Earnings**: per year, what was paid, refunded and kept, with a bar per month and a table per month and per listing (each currency apart). A payment counts in the month it was paid, a refund in the month of the cancellation, so a past month never changes. **Download CSV** gives one line per booking with money moving that year, in the website's language (French uses `;` and decimal commas, as French Excel expects).
@@ -34,10 +39,20 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 - **Guest reviews**: read the reviews of your listings and answer them publicly.
 - **Bookings received**, with the option to cancel one.
 
+| | |
+|---|---|
+| <img src="docs/readme/screenshots/dashboard.jpg" alt="Host dashboard with revenue, upcoming bookings, listings and rating"> | <img src="docs/readme/screenshots/earnings.jpg" alt="Host earnings page with totals and a bar per month"> |
+| **Dashboard** with revenue and what is coming up | **Earnings** per month, with CSV export |
+
 ### Admins
 - **Users**: change roles, delete accounts.
 - **Listings** and **reviews** moderation: reviews held by the review check (a link, or insulting or spam according to the local AI) wait on the admin's Reviews page to be published or deleted.
 - **Countries and destinations**: add, edit and delete them. A new country appears on the site right away, with its own currency.
+
+| | |
+|---|---|
+| <img src="docs/readme/screenshots/admin-reviews.jpg" alt="Admin reviews page with held and published reviews"> | <img src="docs/readme/screenshots/admin-places.jpg" alt="Admin page listing countries and destinations with forms to add more"> |
+| **Reviews**: the ones held by the check wait here | **Countries and places**, each country with its currency |
 
 ### Everyone
 - Sign up as a traveler or a host, sign in, and reset a forgotten password.
@@ -51,6 +66,13 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 - **Notification bell** in the header: what other people did that concerns you (a booking request on your listing, a payment, a cancellation, a friend adding you to a trip, a new review, an answer to your review, a review held for admins, two-step sign-in turned on or off). Unread count, mark one or all as read, checked every 30 seconds, and a toast when something new arrives.
 - Responsive design that works on phones, tablets and desktops.
 
+| | |
+|---|---|
+| <img src="docs/readme/screenshots/dark.jpg" alt="Listing page in dark mode with the price for 4 nights and the cancellation deadline"> | <img src="docs/readme/screenshots/arabic.jpg" alt="Home page in Arabic, right to left"> |
+| **Dark mode**, with the price night by night | **Arabic**, right to left (English and French too) |
+| <img src="docs/readme/screenshots/two-step.jpg" alt="Two-step sign-in page asking for the 6-digit code"> | <p align="center"><img src="docs/readme/screenshots/phone-normal.jpg" alt="Listing page on a phone" width="45%"> <img src="docs/readme/screenshots/phone-reading.jpg" alt="The same page with extra large text, wider spacing and the easy-to-read font" width="45%"></p> |
+| **Two-step sign-in** with an authenticator app | **On a phone**, normal and with the reading settings |
+
 ---
 
 ## Tech stack
@@ -60,6 +82,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | Backend API | [NestJS 12](https://nestjs.com) (TypeScript, ESM), `@nestjs/authentication` (JWT), `@nestjs/authorization` (roles), Zod validation |
 | Database | PostgreSQL 17 in Docker, [Prisma 7](https://www.prisma.io) ORM |
 | Frontend | [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions), React 19 |
+| Live updates | [socket.io](https://socket.io) for messages, "…is typing" and "Seen" |
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
 | AI | Search in your own words, "What guests say" review summaries and a review check, with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
@@ -82,8 +105,10 @@ Tripnest/
 ├── scripts/n8n.mjs         loads the n8n workflows (or runs one now)
 ├── tripnestbackend/        NestJS API (port 3000)
 │   ├── prisma/             schema, migrations, seed data
-│   ├── src/modules/        auth, users, countries, destinations,
-│   │                       listings, bookings, trips, reviews, automation, ai
+│   ├── src/modules/        auth, users, countries, destinations, listings, bookings,
+│   │                       calendar, trips, reviews, messages, notifications,
+│   │                       earnings, uploads, automation, ai
+│   ├── src/observability/  health, readiness and metrics
 │   └── test/               feature tests (the real API + a test database)
 └── tripnestfrontend/       Next.js website (port 3001)
     └── src/
@@ -213,7 +238,7 @@ This project is for training, so a few things are simulated:
 |---|---|
 | **Payments** | Clicking **Pay** marks the booking as paid and confirmed. No card, no payment provider. |
 | **Emails** | Booking emails and reports are sent by n8n to Mailpit, a local inbox (see [Automation](#automation-n8n--mailpit)). The email confirmation link is also printed there, on a line starting with `[email to …] Confirm your email`, so it works when n8n is off. "Forgot password" doesn't send an email. The reset link is printed in the terminal where the API runs, on a line starting with `[simulated email to …]`. Copy it into your browser. |
-| **Photos** | Listings and destinations use photo **links**. There's no file upload. |
+| **Photos** | Uploaded photos (listings, profiles) are saved on your machine in `tripnestbackend/uploads/`, not in a cloud storage. The demo listings and destinations use links to free photos from Wikimedia Commons. |
 
 ---
 
@@ -277,7 +302,7 @@ All routes are under `http://localhost:3000`. Signed-in requests send `Authoriza
 |---|---|---|
 | **Backend unit tests** (200) | Earnings (the month a payment or a refund counts in, a new year in between, currencies apart, the CSV and its formula guard), Messages (who can read and write, when a conversation closes, the sending limit, who is due an email), booking prices and rules (closed days, weekend and seasonal prices included), refunds per cancellation policy, sign-in and its limits, two-step sign-in, email confirmation links, password reset, role checks, input validation, n8n events and key, reading searches in plain words, checking review summaries, the review check, who gets each notification, the Ollama client. A fake database, so they run in seconds | `tripnestbackend/src/**/*.spec.ts` |
 | **Backend feature tests** (146) | Every feature through the real API and a real PostgreSQL database: host earnings and the CSV (own money only, refunds coming off), messages with real socket.io clients (live messages, typing and "Seen" reach the two people only, passes work once, a deleted account is disconnected, the unread-message emails), sign-up and email confirmation (no booking or listing before it), sign-in limits, two-step sign-in (codes computed like an authenticator app, and the package's own checks on the database store), search with dates, bookings and payment, weekend and seasonal prices, cancellation policies and refunds, trips and trip sharing, reviews, held reviews and host replies, notifications, the host calendar, photo uploads, map points, favorites, host listings, admin, health and metrics, the n8n endpoints, AI search when Ollama is off | `tripnestbackend/test/*.e2e-spec.ts` |
-| **Frontend unit tests** (101) | Reading settings (the saved choice and the script that applies it), the earnings chart's axis, Conversations (each message once, "Seen", day groups), Price formatting per currency, the theme choice and the script that applies it before the page shows, adding a seasonal price, cancellation deadlines and what a host keeps after a refund, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
+| **Frontend unit tests** (101) | Reading settings (the saved choice and the script that applies it), the earnings chart's axis, conversations (each message once, "Seen", day groups), price formatting per currency, the theme choice and the script that applies it before the page shows, adding a seasonal price, cancellation deadlines and what a host keeps after a refund, dates and "5 minutes ago", the calendar month grid, search filters, booking statuses, pagination, the API client, search by description, language detection, the three dictionaries having the same texts, translated API errors, toasts after a redirect, which paths the proxy handles | `tripnestfrontend/src/**/*.test.ts` |
 
 The feature tests use their **own database, `tripnest_test`**, which they create and reseed automatically. Your data in the `tripnest` database is never touched.
 
@@ -359,6 +384,8 @@ To stop: `docker compose --profile monitoring stop`.
 
 On the home page, the **Describe it** tab takes one sentence, for example *"a riad in Morocco from 10 to 14 May for 2"*, and opens the results with the matching filters (country, dates, guests, price, stay or experience). The filters show as chips, so you can see what was understood and remove any.
 
+<p align="center"><img src="docs/readme/screenshots/home.jpg" alt="The Describe it tab on the home page with the sentence: a riad in Morocco from 10 to 14 May for 2, under 900 MAD a night" width="80%"></p>
+
 It's **free**: the sentence is read by [Ollama](https://ollama.com), a model running on your own computer. No account, no API key, nothing leaves the machine.
 
 **Set it up once:**
@@ -395,7 +422,6 @@ New reviews are checked before they stay public:
 - **Checked like the rest:** the model must quote the words that break the rules, and the quote must really be in the review, or the review stays published. Rules and tests: [review-check.ts](tripnestbackend/src/modules/ai/review-check.ts).
 - A held review is hidden from the listing, its rating, "What guests say" and the host. Its author sees "waiting for a check" on **My bookings**; the admin publishes or deletes it on **Admin > Reviews**, where the reason is shown.
 - With Ollama off, reviews stay published and are read the next time the API starts with Ollama on.
-
 
 ---
 
