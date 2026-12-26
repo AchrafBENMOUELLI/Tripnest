@@ -7,7 +7,7 @@
 
 A travel platform where travelers find **stays and local experiences**, book them, and organize them into **trips** with a day-by-day plan. Hosts manage their listings and bookings from their own dashboard, and admins manage users, content and the list of countries.
 
-TripNest is a **local training project**. It runs entirely on your machine, and payments and emails are simulated, not real. It starts with Tunisia and is built to add more countries, each with its own currency.
+TripNest is a **local training project**. It runs entirely on your machine, and payments and emails are simulated, not real. It starts with Tunisia and Morocco and is built to add more countries, each with its own currency.
 
 [![CI](https://github.com/AchrafBENMOUELLI/Tripnest/actions/workflows/ci.yml/badge.svg)](https://github.com/AchrafBENMOUELLI/Tripnest/actions/workflows/ci.yml) ![Stack](https://img.shields.io/badge/NestJS-12-E0234E) ![Stack](https://img.shields.io/badge/Next.js-16-000000) ![Stack](https://img.shields.io/badge/PostgreSQL-17-336791) ![Stack](https://img.shields.io/badge/Prisma-7-2D3748)
 
@@ -86,7 +86,7 @@ TripNest is a **local training project**. It runs entirely on your machine, and 
 | UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, lucide icons |
 | Code quality | SonarQube (local, Docker) with test coverage |
 | AI | Search in your own words, "What guests say" review summaries and a review check, with a free local model ([Ollama](https://ollama.com), llama3.2): nothing paid, nothing leaves the machine |
-| Automation | [n8n](https://n8n.io) workflows (booking, trip and review-reply emails, daily report, unpaid bookings), Mailpit as a local inbox |
+| Automation | [n8n](https://n8n.io) workflows (booking, trip and review-reply emails, daily report, unpaid bookings, unread messages), Mailpit as a local inbox |
 | Monitoring | `/health`, `/ready` (`@nestjs/terminus`), `/metrics` (`prom-client`), Prometheus, Grafana |
 | Tests | Vitest: unit tests (backend and frontend) and feature tests of the whole API against PostgreSQL, run by GitHub Actions |
 
@@ -137,8 +137,8 @@ The maps load their tiles from OpenStreetMap, so they need an internet connectio
 
 | Feature | What you need | Disk space | Section |
 |---|---|---|---|
-| Search in your own words, "What guests say" | [Ollama](https://ollama.com) + the model: `ollama pull llama3.2` | about 2 GB (model) | [Free local AI](#free-local-ai-ollama) |
-| Emails, daily report, unpaid booking reminders | Docker images `n8nio/n8n` and `axllent/mailpit`, downloaded by `docker compose --profile automation up -d` | about 2.5 GB | [Automation](#automation-n8n--mailpit) |
+| Search in your own words, "What guests say", the review check | [Ollama](https://ollama.com) + the model: `ollama pull llama3.2` | about 2 GB (model) | [Free local AI](#free-local-ai-ollama) |
+| Emails, daily report, unpaid booking reminders, unread message emails | Docker images `n8nio/n8n` and `axllent/mailpit`, downloaded by `docker compose --profile automation up -d` | about 2.5 GB | [Automation](#automation-n8n--mailpit) |
 | Monitoring dashboard | Docker images `prom/prometheus` and `grafana/grafana`, downloaded by `docker compose --profile monitoring up -d` | about 2.3 GB | [Monitoring](#monitoring-prometheus--grafana) |
 | Code quality analysis | Docker images `sonarqube:community` and `sonarsource/sonar-scanner-cli` | about 4 GB | [Code quality](#code-quality-sonarqube) |
 
@@ -427,7 +427,7 @@ New reviews are checked before they stay public:
 
 ## Automation (n8n + Mailpit)
 
-[n8n](https://n8n.io) runs three workflows. Their emails go to **Mailpit**, a local inbox: nothing is really sent, and everything stays on your machine.
+[n8n](https://n8n.io) runs four workflows. Their emails go to **Mailpit**, a local inbox: nothing is really sent, and everything stays on your machine.
 
 | Workflow | When | What it does |
 |---|---|---|
